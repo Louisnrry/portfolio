@@ -35,6 +35,8 @@ function drawText(text: HTMLElement, track: HTMLElement) {
   if (ctx) {
     ctx.scale(dpr, dpr);
     ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    // Même espacement des lettres que le <h1> (sinon le texte dessiné serait plus large)
+    if ("letterSpacing" in ctx) ctx.letterSpacing = style.letterSpacing;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#fff";

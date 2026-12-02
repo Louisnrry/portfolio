@@ -14,7 +14,7 @@ portfolio/
 │   ├── flower/                 # ink.png + growth.png (générés par le script)
 │   └── projects/<slug>/        # Images d'un projet (à venir)
 ├── src/
-│   ├── app/                    # Routes (App Router) ; fonts.ts : polices next/font
+│   ├── app/                    # Routes (App Router)
 │   │   ├── layout.tsx          # Layout racine : <html>, polices, header, footer, metadata par défaut
 │   │   ├── page.tsx            # Accueil
 │   │   ├── projets/

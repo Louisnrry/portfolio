@@ -16,6 +16,13 @@
   /* Typographie — TODO(design) : polices à choisir (docs/05-design.md, questions ouvertes) */
   --font-display: ui-serif, Georgia, "Times New Roman", serif;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /*
+   * SF Pro pour le nom. Sa licence interdit de l'héberger sur le web : on passe par
+   * la police système (SF Pro sur Mac / iPhone / iPad ; Segoe UI, Roboto… ailleurs).
+   */
+  --font-sf:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
 
   /* Animation */
   --ease-ink: cubic-bezier(0.22, 1, 0.36, 1);
@@ -23,11 +30,6 @@
   --duration-fast: 300ms;
   --duration-base: 700ms;
   --duration-slow: 1400ms;
-}
-
-/* Police pinceau du nom, chargée par next/font (src/app/fonts.ts) */
-@theme inline {
-  --font-brush: var(--font-zhi-mang-xing), ui-serif, serif;
 }
 
 @layer base {

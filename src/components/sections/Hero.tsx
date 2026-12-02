@@ -91,7 +91,7 @@ export function Hero() {
     >
       <div
         ref={stageRef}
-        className="hero-stage relative flex items-center justify-center font-brush text-[clamp(2.75rem,9vw,8rem)]"
+        className="hero-stage relative flex items-center justify-center font-sf text-[clamp(2.5rem,8vw,7rem)]"
         // Marge transparente autour du dessin : on la compense pour que les fleurs se touchent
         style={{ "--glue": `${(flower.margin / flower.width) * 100}%` } as CSSProperties}
       >
@@ -107,7 +107,7 @@ export function Hero() {
             <h1
               id="hero-title"
               ref={nameRef}
-              className="hero-name leading-none font-normal whitespace-nowrap"
+              className="hero-name leading-none font-semibold tracking-tight whitespace-nowrap"
             >
               {site.name}
             </h1>

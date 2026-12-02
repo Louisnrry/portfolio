@@ -59,7 +59,7 @@ Technique :
 
 - **Le nom est un vrai `<h1>`** (accessibilité, SEO). En Complet / Allégé, son texte est transparent et il est redessiné en WebGL (`components/canvas/name/`) : le texte est rendu dans un canvas 2D avec la police et la position du `<h1>`, puis passé au shader `src/shaders/name.ts`.
 - **Déformation** : petite simulation de fluide sur GPU (`InkFluid`, `src/shaders/fluid.ts`), en ping-pong entre deux textures demi-flottantes : advection semi-lagrangienne, diffusion, dissipation ; le curseur injecte vitesse et densité. Le shader du nom déplace l'encre selon la vitesse, l'étale et la dilue selon la densité. Pas de projection de pression : bien moins coûteux, suffisant pour un tourbillon d'encre.
-- **Police** : *Zhi Mang Xing* (pinceau, via `next/font`, token `font-brush`). **Choix provisoire** : alternatives envisagées *Kaushan Script*, *Yuji Boku*.
+- **Police** : **SF Pro** (choix de Louis), semi-gras, légèrement resserrée (token `font-sf`). Sa licence interdit de l'héberger sur le web : elle passe par la pile de polices système, donc SF Pro sur Mac / iPhone / iPad, et Segoe UI, Roboto… ailleurs. Le texte redessiné en WebGL reprend la police, la graisse et l'espacement calculés du `<h1>`.
 - **Niveaux** : Allégé = même séquence sans déformation au survol ; Statique et sans JS = état final directement (fleurs écartées, nom en HTML). Une sécurité ouvre la séquence si une fleur ne signale jamais sa fin.
 - En développement, **R** rejoue toute l'arrivée.
 
@@ -137,6 +137,6 @@ Le site doit rester beau et utilisable partout. Trois niveaux, choisis automatiq
 ## Questions ouvertes
 
 - [ ] Une couleur d'accent ponctuelle (ex. rouge sceau) ou 100 % noir et blanc ?
-- [ ] Typographies : serif expressive, calligraphique, grotesque brute… ? (provisoire : *Zhi Mang Xing* pour le nom)
+- [ ] Typographies : serif expressive, calligraphique, grotesque brute… ? (nom : **SF Pro**, via la police système)
 - [ ] Style des visuels de projets : traités en noir et blanc ou laissés en couleur ?
 - [ ] Faut-il un écran de chargement (preloader) mis en scène, ou un affichage immédiat ?
