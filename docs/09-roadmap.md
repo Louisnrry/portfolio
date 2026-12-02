@@ -37,7 +37,7 @@
 
 ## Étape 3 — Pages et contenu
 
-- [ ] Accueil (hero en place, sections Projets et Contact à remplir)
+- [ ] Accueil — pour l'instant, la page ne montre que la fleur (nom en `<h1>` masqué pour les lecteurs d'écran) ; textes, projets et contact à remettre plus tard
 - [ ] Chargement des projets MDX (`src/lib/projects.ts`) + page liste + page détail
 - [ ] À propos
 - [ ] Contact

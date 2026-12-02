@@ -31,7 +31,7 @@ Le site est pensé comme une **feuille de papier sur laquelle l'encre vit** : el
 
 ### La fleur du hero
 
-Un dessin à l'encre de Louis (`assets/flower/source.webp`) pousse à l'arrivée sur la page : les tiges se tracent depuis leur base, puis chaque fleur éclot depuis son cœur.
+Un dessin à l'encre de Louis (`assets/flower/source.webp`) pousse à l'arrivée sur la page : les tiges se tracent depuis leur base, puis chaque fleur éclot depuis son cœur. Pour l'instant, c'est le seul élément visible de l'accueil, centré à l'écran (`src/app/page.tsx`).
 
 - **Carte de croissance** (`public/flower/growth.png`) : chaque pixel du dessin y a un temps d'apparition (0 → 1). Elle est générée par `pnpm flower:map` (`scripts/flower/gen_growth_map.py`) : distance le long de l'encre depuis la base des tiges, puis distance depuis le cœur de chaque fleur. Les réglages (bases des tiges, cœurs, rayons, ordre et durée d'éclosion) sont en tête du script.
 - **Shader** (`src/shaders/flower.ts`) : un front d'encre bruité avance sur la carte ; juste derrière, l'encre est « fraîche » (diluée, un peu étalée) puis sèche ; autour de chaque cœur, la fleur s'ouvre (rotation + agrandissement).
