@@ -17,15 +17,16 @@ export const durations = {
   fast: 0.3,
   base: 0.7,
   slow: 1.4,
-  /** Floraison complète de la fleur du hero. */
-  bloom: 7,
+  /** Dessin complet de la fleur du hero, trait par trait. */
+  draw: 10,
 } as const;
 
 /** Courbes équivalentes à --ease-ink / --ease-drop, au format GSAP. */
 export const eases = {
   ink: "expo.out",
   drop: "power3.inOut",
-  bloom: "power1.inOut",
+  /** Vitesse de pinceau constante : les rythmes sont dans la carte de tracé. */
+  draw: "none",
 } as const;
 
 /**

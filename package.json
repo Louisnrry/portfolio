@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "flower:map": "python3 scripts/flower/gen_growth_map.py"
+    "flower:map": "scripts/flower/.venv/bin/python scripts/flower/gen_growth_map.py",
+    "flower:setup": "python3 -m venv scripts/flower/.venv && scripts/flower/.venv/bin/pip install -r scripts/flower/requirements.txt"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

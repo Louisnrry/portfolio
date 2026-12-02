@@ -4,7 +4,7 @@
 
 - [Node.js](https://nodejs.org/) ≥ 22 (conseillé : via `nvm` ou `fnm`)
 - [pnpm](https://pnpm.io/) 10 : `corepack enable` (si la commande échoue faute de droits, `npx pnpm@10 <commande>` fonctionne aussi)
-- Python 3 avec `numpy` et `Pillow`, seulement pour régénérer les textures de la fleur
+- Python 3, seulement pour régénérer les textures de la fleur (`pnpm flower:setup` installe numpy, Pillow, scipy et scikit-image dans `scripts/flower/.venv`)
 - Git
 
 ## Démarrer
@@ -28,6 +28,7 @@ Le site est accessible sur http://localhost:3000.
 | `pnpm typecheck` | Génère les types des routes (`next typegen`) puis vérifie les types (`tsc --noEmit`) |
 | `pnpm lint` | ESLint |
 | `pnpm format` | Prettier (écriture) — `pnpm format:check` pour vérifier |
+| `pnpm flower:setup` | Une fois : crée l'environnement Python du script de la fleur |
 | `pnpm flower:map` | Régénère `public/flower/*` et `src/data/flower.json` depuis `assets/flower/source.webp` |
 
 ## Tester les niveaux d'effets

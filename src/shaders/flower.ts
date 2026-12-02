@@ -1,17 +1,13 @@
 /**
- * Shader de floraison de la fleur du hero.
+ * Shader de tracé de la fleur du hero : les traits se dessinent un par un.
  *
- * Principe : chaque pixel du dessin a un « temps d'apparition » lu dans une carte
- * de croissance (public/flower/growth.png, générée par scripts/flower/gen_growth_map.py).
- * Un front d'encre avance de 0 à 1 : les tiges se tracent d'abord, puis chaque
- * fleur éclot depuis son cœur.
- * - bruit sur le front → l'encre bave au lieu d'avoir un bord net ;
- * - encre « fraîche » juste derrière le front → plus diluée et légèrement étalée, puis elle sèche ;
- * - autour de chaque fleur, les coordonnées sont tournées et dilatées pendant
- *   l'éclosion → la fleur s'ouvre au lieu d'être simplement dévoilée.
+ * Chaque pixel du dessin a un « moment de tracé » lu dans une carte
+ * (public/flower/growth.png, 16 bits, générée par scripts/flower/gen_growth_map.py) :
+ * les traits y sont rangés les uns après les autres, chacun allant de son départ
+ * à sa pointe. uProgress avance de 0 à 1 et « passe le pinceau » :
+ * - bord du pinceau légèrement irrégulier (bruit fin, à l'échelle d'un seul trait) ;
+ * - encre fraîche juste tracée : un peu plus diluée, puis elle sèche.
  */
-
-export const FLOWER_COUNT = 3;
 
 export const flowerVertexShader = /* glsl */ `
 varying vec2 vUv;
@@ -26,20 +22,19 @@ void main() {
 export const flowerFragmentShader = /* glsl */ `
 precision highp float;
 
-#define FLOWER_COUNT ${FLOWER_COUNT}
-
 uniform sampler2D uInk;      // dessin : alpha = quantité d'encre
-uniform sampler2D uGrowth;   // temps d'apparition (0..1)
-uniform float uProgress;     // 0 → 1 : avancement de la floraison
-uniform float uTime;         // secondes, pour faire vivre le bruit
+uniform sampler2D uGrowth;   // moment de tracé, 16 bits (R = octet fort, G = octet faible)
+uniform float uProgress;     // 0 → 1 : avancement du dessin
 uniform float uAspect;       // largeur / hauteur du dessin
-uniform vec2 uTexel;         // taille d'un pixel du dessin en UV
 uniform vec3 uInkColor;
-uniform vec4 uFlowers[FLOWER_COUNT]; // xy : cœur (UV), z : rayon (part de la hauteur), w : début
-uniform float uFlowerDuration;
-uniform float uOctaves;      // 4 en niveau Complet, 2 en Allégé
 
 varying vec2 vUv;
+
+// En part de la durée totale. Un trait dure en moyenne ~1/100 :
+// le bord du pinceau reste à l'échelle d'un seul trait.
+const float EDGE = 0.0025;   // largeur du bord du pinceau
+const float JITTER = 0.004;  // irrégularité du bord
+const float DRYING = 0.05;   // temps de séchage de l'encre fraîche
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -58,64 +53,23 @@ float noise(vec2 p) {
   );
 }
 
-float fbm(vec2 p) {
-  float value = 0.0;
-  float amplitude = 0.5;
-  for (int i = 0; i < 4; i++) {
-    if (float(i) >= uOctaves) break;
-    value += amplitude * noise(p);
-    p *= 2.03;
-    amplitude *= 0.5;
-  }
-  return value / (1.0 - pow(0.5, uOctaves));
-}
-
-mat2 rotate(float a) {
-  float s = sin(a);
-  float c = cos(a);
-  return mat2(c, -s, s, c);
-}
-
 void main() {
-  // Le front parcourt [-0.05, 1.25] : tout est révélé et sec quand uProgress = 1
-  float front = mix(-0.05, 1.25, uProgress);
-  vec2 aspect = vec2(uAspect, 1.0);
+  vec3 g = texture2D(uGrowth, vUv).rgb;
+  float t = (g.r * 65280.0 + g.g * 255.0) / 65535.0;
 
-  // 1. Éclosion : autour de chaque cœur, on échantillonne plus loin (fleur plus petite)
-  //    et légèrement tourné, puis on relâche vers la position finale.
-  vec2 uv = vUv;
-  for (int i = 0; i < FLOWER_COUNT; i++) {
-    vec4 flower = uFlowers[i];
-    vec2 d = (vUv - flower.xy) * aspect;
-    float influence = smoothstep(flower.z, flower.z * 0.5, length(d));
-    float local = clamp((front - flower.w) / uFlowerDuration, 0.0, 1.0);
-    float open = 1.0 - pow(1.0 - local, 3.0);
-    float direction = mod(float(i), 2.0) * 2.0 - 1.0;
-    vec2 unfolded = rotate((1.0 - open) * 0.4 * direction) * d * mix(1.5, 1.0, open);
-    uv += (flower.xy + unfolded / aspect - vUv) * influence;
-  }
+  // Le front parcourt un peu plus que [0, 1] : tout est tracé et sec à la fin
+  float front = mix(-EDGE - JITTER, 1.0 + DRYING, uProgress);
 
-  // 2. Front d'encre bruité
-  float t = texture2D(uGrowth, uv).r;
-  vec2 np = uv * aspect * 7.0;
-  float n = fbm(np + vec2(0.0, uTime * 0.04));
-  float lead = front - (t + (n - 0.5) * 0.08);
-  float revealed = smoothstep(0.0, 0.025, lead);
-  float wet = 1.0 - smoothstep(0.0, 0.14, lead);
+  vec2 p = vUv * vec2(uAspect, 1.0);
+  float n = noise(p * 90.0) * 0.6 + noise(p * 230.0) * 0.4;
+  float lead = front - t + (n - 0.5) * JITTER;
+  float drawn = smoothstep(0.0, EDGE, lead);
+  float wet = 1.0 - smoothstep(0.0, DRYING, lead);
 
-  // 3. Encre fraîche : un peu étalée (flou léger) et plus diluée, puis elle sèche
-  float ink = texture2D(uInk, uv).a;
-  vec2 spread = uTexel * (1.0 + 3.0 * wet);
-  float blurred = 0.25 * (
-    texture2D(uInk, uv + vec2(spread.x, 0.0)).a +
-    texture2D(uInk, uv - vec2(spread.x, 0.0)).a +
-    texture2D(uInk, uv + vec2(0.0, spread.y)).a +
-    texture2D(uInk, uv - vec2(0.0, spread.y)).a
-  );
-  ink = mix(ink, max(ink, blurred), wet);
-  float dilution = mix(1.0, 0.45 + 0.3 * fbm(np * 3.0), wet);
+  float ink = texture2D(uInk, vUv).a;
+  float dilution = mix(1.0, 0.55 + 0.25 * n, wet);
 
-  float alpha = ink * revealed * dilution;
+  float alpha = ink * drawn * dilution;
   if (alpha < 0.002) discard;
   gl_FragColor = vec4(uInkColor, alpha);
 }

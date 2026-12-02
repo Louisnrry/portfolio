@@ -1,27 +1,5 @@
 {
   "width": 699,
   "height": 1128,
-  "flowers": [
-    {
-      "name": "bas",
-      "center": [0.46924, 0.19149],
-      "radius": 0.23936,
-      "start": 0.3191,
-      "duration": 0.5319
-    },
-    {
-      "name": "haut",
-      "center": [0.71817, 0.81117],
-      "radius": 0.15514,
-      "start": 0.383,
-      "duration": 0.5319
-    },
-    {
-      "name": "gauche",
-      "center": [0.29328, 0.61436],
-      "radius": 0.18174,
-      "start": 0.4681,
-      "duration": 0.5319
-    }
-  ]
+  "strokes": 74
 }

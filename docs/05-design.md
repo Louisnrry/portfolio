@@ -31,13 +31,17 @@ Le site est pensé comme une **feuille de papier sur laquelle l'encre vit** : el
 
 ### La fleur du hero
 
-Un dessin à l'encre de Louis (`assets/flower/source.webp`) pousse à l'arrivée sur la page : les tiges se tracent depuis leur base, puis chaque fleur éclot depuis son cœur. Pour l'instant, c'est le seul élément visible de l'accueil, centré à l'écran (`src/app/page.tsx`).
+Un dessin à l'encre de Louis (`assets/flower/source.webp`) se **dessine trait par trait** à l'arrivée sur la page, comme tracé au pinceau : la tige depuis sa base, puis chaque fleur, pétale après pétale. Chaque trait part de sa base (ou du cœur de la fleur) et s'allonge jusqu'à sa pointe ; rien n'apparaît « d'un coup ». Pour l'instant, c'est le seul élément visible de l'accueil, centré à l'écran (`src/app/page.tsx`).
 
-- **Carte de croissance** (`public/flower/growth.png`) : chaque pixel du dessin y a un temps d'apparition (0 → 1). Elle est générée par `pnpm flower:map` (`scripts/flower/gen_growth_map.py`) : distance le long de l'encre depuis la base des tiges, puis distance depuis le cœur de chaque fleur. Les réglages (bases des tiges, cœurs, rayons, ordre et durée d'éclosion) sont en tête du script.
-- **Shader** (`src/shaders/flower.ts`) : un front d'encre bruité avance sur la carte ; juste derrière, l'encre est « fraîche » (diluée, un peu étalée) puis sèche ; autour de chaque cœur, la fleur s'ouvre (rotation + agrandissement).
-- **Durée** : `durations.bloom` dans `src/lib/tokens.ts` (7 s). En développement, la touche **R** rejoue la floraison.
-- **Niveaux** : Complet et Allégé jouent l'animation (moins d'octaves de bruit et résolution réduite en Allégé) ; Statique et sans JavaScript affichent `public/flower/ink.png`.
-- À régler : les feuilles collées à la tige près de la fleur de gauche apparaissent avec cette fleur, en dernier.
+- **Carte de tracé** (`public/flower/growth.png`, 16 bits) : le moment où chaque pixel est tracé. Générée par `pnpm flower:map` (`scripts/flower/gen_growth_map.py`) :
+  1. découpage du dessin en traits (watershed sur la distance à l'encre : grosses taches coupées en pétales, traits fins en tronçons) ;
+  2. ordre : tiges depuis leur base, puis les fleurs dans l'ordre configuré, pétales du centre puis en tournant ;
+  3. chaque trait est tracé à vitesse de pinceau constante (durée selon sa longueur), avec une courte pause entre deux traits ;
+  4. les petites taches apparaissent quand le pinceau passe à côté.
+  Réglages en tête du script (bases des tiges, cœurs et rayons des fleurs, ordre, découpage, vitesse, pauses). `scripts/flower/strokes-preview.png` montre les traits numérotés dans leur ordre.
+- **Shader** (`src/shaders/flower.ts`) : un « pinceau » avance sur la carte ; bord légèrement irrégulier ; l'encre juste tracée est plus diluée puis sèche.
+- **Durée** : `durations.draw` dans `src/lib/tokens.ts` (10 s, vitesse constante). En développement, la touche **R** rejoue le dessin.
+- **Niveaux** : Complet et Allégé jouent l'animation ; Statique et sans JavaScript affichent `public/flower/ink.png`.
 
 ### Alternance encre / papier
 

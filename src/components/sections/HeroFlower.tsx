@@ -43,9 +43,7 @@ export function HeroFlower({ maxHeight = "88svh", className }: Props) {
         loading="eager"
         className="effects-static-only size-full object-contain"
       />
-      {animated && (
-        <FlowerView lite={level === "lite"} className="effects-animated-only absolute inset-0" />
-      )}
+      {animated && <FlowerView className="effects-animated-only absolute inset-0" />}
     </div>
   );
 }

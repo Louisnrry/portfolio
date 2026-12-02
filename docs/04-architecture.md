@@ -7,7 +7,7 @@ portfolio/
 ├── docs/                       # Cette documentation
 ├── assets/                     # Sources des visuels, non servies (ex. flower/source.webp)
 ├── scripts/
-│   └── flower/gen_growth_map.py # Génère les textures de la fleur du hero (voir 05-design)
+│   └── flower/                 # gen_growth_map.py + requirements.txt : textures de la fleur du hero (voir 05-design)
 ├── content/
 │   └── projects/               # Un fichier .mdx par projet (à venir)
 ├── public/                     # Fichiers servis tels quels (favicon, CV, images de projets)
@@ -37,7 +37,7 @@ portfolio/
 │   ├── hooks/                  # useEffectsLevel, useReducedMotion…
 │   ├── data/
 │   │   ├── site.ts             # Nom, liens sociaux, navigation
-│   │   └── flower.json         # Centres et timings des fleurs (généré par le script)
+│   │   └── flower.json         # Dimensions du dessin de la fleur (généré par le script)
 │   └── lib/
 │       ├── projects.ts         # Lecture + validation (Zod) des fichiers MDX
 │       ├── tokens.ts           # Design tokens partagés avec GSAP et les shaders

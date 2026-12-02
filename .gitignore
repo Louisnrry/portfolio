@@ -29,4 +29,5 @@ pnpm-debug.log*
 /coverage
 *.pem
 /build
-scripts/flower/growth-preview.png
+scripts/flower/.venv/
+scripts/flower/strokes-preview.png

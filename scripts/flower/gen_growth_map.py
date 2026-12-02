@@ -1,190 +1,203 @@
-"""Génère la carte de croissance (growth map) de la fleur du hero.
+"""Génère la carte de tracé de la fleur du hero : les traits se dessinent un par un.
 
-Chaque pixel reçoit un « temps d'apparition » entre 0 et 1 :
-- les tiges : distance géodésique depuis leur base, à travers l'encre
-  (le papier coûte plus cher, ce qui permet de franchir les petits vides) ;
-- les fleurs : distance géodésique depuis leur cœur, démarrant quand la tige y arrive.
+1. Le dessin est découpé en traits (watershed sur la distance à l'encre : les grosses
+   taches sont coupées en pétales, les traits fins en tronçons).
+2. Les traits sont ordonnés comme un dessinateur le ferait : la tige depuis sa base,
+   puis chaque fleur, pétale après pétale en tournant autour du cœur.
+3. Chaque trait est tracé de son point de départ (côté base ou côté cœur) jusqu'à sa
+   pointe, à vitesse de pinceau constante : sa durée dépend de sa longueur.
+4. Les petites taches (éclaboussures, points) apparaissent quand le pinceau passe à côté.
 
 Entrée : assets/flower/source.webp (dessin noir sur fond blanc)
-Sorties :
-- public/flower/ink.png    : le dessin en noir sur transparent (texture + image du niveau Statique)
-- public/flower/growth.png : temps d'apparition en niveaux de gris 8 bits, mi-résolution
-  (le bruit du shader masque les paliers ; filtrage linéaire à l'affichage)
-Les sorties sont recadrées sur le dessin (+ marge).
-- src/data/flower.json     : centres, rayons et timings des fleurs (uniforms du shader)
-- scripts/flower/growth-preview.png : aperçu lisible de la carte (non versionné)
+Sorties (recadrées sur le dessin + marge) :
+- public/flower/ink.png    : le dessin en noir sur transparent (texture + niveau Statique)
+- public/flower/growth.png : moment où chaque pixel est tracé, 16 bits (R = octet fort, G = faible)
+- src/data/flower.json     : dimensions et nombre de traits
+- scripts/flower/strokes-preview.png : aperçu des traits et de leur ordre (non versionné)
 
-Usage (depuis la racine du repo) : python3 scripts/flower/gen_growth_map.py
-Dépendances : numpy, Pillow
+Usage (depuis la racine du repo) :
+  pnpm flower:setup   # une fois : crée scripts/flower/.venv avec les dépendances
+  pnpm flower:map
 """
 
-import heapq
 import json
 import math
 import os
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
+from scipy import ndimage as ndi
+from skimage.feature import peak_local_max
+from skimage.graph import MCP_Geometric
+from skimage.segmentation import watershed
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SRC = os.path.join(ROOT, "assets/flower/source.webp")
 OUT_INK = os.path.join(ROOT, "public/flower/ink.png")
 OUT_GROWTH = os.path.join(ROOT, "public/flower/growth.png")
 OUT_PARAMS = os.path.join(ROOT, "src/data/flower.json")
-OUT_PREVIEW = os.path.join(ROOT, "scripts/flower/growth-preview.png")
-SCALE = 0.5  # calcul à mi-résolution, puis remise à l'échelle
-INK_COST = 1.0
-PAPER_COST = 7.0
+OUT_PREVIEW = os.path.join(ROOT, "scripts/flower/strokes-preview.png")
 
-# Coordonnées en pixels de l'image source (1125 x 2000)
-STEM_SOURCES = [((785, 1188), 0.0), ((605, 1562), 0.10)]  # (point, délai en part du temps tige)
-# start : moment où la fleur commence à éclore (0..1)
-# y_max : au-delà (vers le bas), on laisse la main aux tiges (pixels source)
+# --- Réglages (coordonnées en pixels de l'image source 1125 × 2000) ---------------
+
+MARGIN = 40  # marge autour du dessin
+INK_THRESHOLD = 0.35  # opacité à partir de laquelle un pixel compte comme de l'encre
+
+# Bases des tiges : le tracé des tiges part d'ici
+STEM_BASES = [(785, 1188), (605, 1562)]
+
+# Fleurs, dans l'ordre où elles sont dessinées (après les tiges).
+# Un trait appartient à une fleur si son centre est à moins de `radius` du cœur
+# (et au-dessus de `y_max` si précisé : en dessous, ce sont des tiges).
 FLOWERS = [
-    {"name": "bas", "center": (548, 1392), "radius": 270, "start": 0.30, "y_max": 1490},
-    {"name": "haut", "center": (722, 693), "radius": 175, "start": 0.36},
-    {"name": "gauche", "center": (425, 915), "radius": 205, "start": 0.44},
+    {"name": "bas", "center": (548, 1392), "radius": 250, "y_max": 1490},
+    {"name": "haut", "center": (722, 693), "radius": 175},
+    {"name": "gauche", "center": (425, 915), "radius": 190},
 ]
 
-MARGIN = 40  # marge autour du dessin, en pixels source
-STEM_PHASE = 0.42  # les tiges se dessinent sur [0, 0.42]
-FLOWER_DURATION = 0.50  # durée d'éclosion d'une fleur
+PEAK_MIN_DISTANCE = 20  # espacement des germes du découpage : plus petit = traits plus courts
+MIN_STROKE_AREA = 300  # en px : en dessous, c'est une tache qui suit le pinceau voisin
+SPEED_EXPONENT = 0.8  # durée ∝ longueur^exposant (< 1 : les longs traits vont plus vite)
+STROKE_GAP = 0.35  # pause entre deux traits, en part de la durée moyenne d'un trait
+GROUP_GAP = 1.5  # pause entre la tige et une fleur, ou entre deux fleurs (idem)
 
 
-def load_ink(path):
-    im = Image.open(path).convert("L")
-    w, h = im.size
-    small = im.resize((int(w * SCALE), int(h * SCALE)), Image.BILINEAR)
-    lum = np.asarray(small, dtype=np.float32) / 255.0
-    return (w, h), lum < 0.5
-
-
-def geodesic(ink, sources, box=None):
-    """Dijkstra 8-connexe. sources: liste de ((x, y), coût initial). box: (x0, y0, x1, y1)."""
-    h, w = ink.shape
-    x0, y0, x1, y1 = box if box else (0, 0, w, h)
-    cost = np.where(ink, INK_COST, PAPER_COST).astype(np.float32)
-    dist = np.full((h, w), np.inf, dtype=np.float64)
-    heap = []
-    for (sx, sy), d0 in sources:
-        dist[sy, sx] = d0
-        heapq.heappush(heap, (d0, sx, sy))
-    nbrs = [(-1, 0, 1.0), (1, 0, 1.0), (0, -1, 1.0), (0, 1, 1.0),
-            (-1, -1, math.sqrt(2)), (1, -1, math.sqrt(2)), (-1, 1, math.sqrt(2)), (1, 1, math.sqrt(2))]
-    while heap:
-        d, x, y = heapq.heappop(heap)
-        if d > dist[y, x]:
-            continue
-        c = cost[y, x]
-        for dx, dy, step in nbrs:
-            nx, ny = x + dx, y + dy
-            if x0 <= nx < x1 and y0 <= ny < y1:
-                nd = d + step * 0.5 * (c + cost[ny, nx])
-                if nd < dist[ny, nx]:
-                    dist[ny, nx] = nd
-                    heapq.heappush(heap, (nd, nx, ny))
-    return dist
-
-
-def box_blur(a, r):
-    k = 2 * r + 1
-    p = np.pad(a, r, mode="edge")
-    c = p.cumsum(0)
-    c = np.vstack([np.zeros((1, c.shape[1])), c])
-    a = (c[k:] - c[:-k]) / k
-    c = a.cumsum(1)
-    c = np.hstack([np.zeros((c.shape[0], 1)), c])
-    return (c[:, k:] - c[:, :-k]) / k
-
-
-def smoothstep(e0, e1, x):
-    t = np.clip((x - e0) / (e1 - e0), 0, 1)
-    return t * t * (3 - 2 * t)
+def geodesic(mask, starts):
+    """Distance géodésique dans `mask` depuis les points `starts` [(ligne, colonne)]."""
+    cost = np.where(mask, 1.0, np.inf)
+    dist, _ = MCP_Geometric(cost).find_costs(starts)
+    return np.where(np.isfinite(dist), dist, np.nan)
 
 
 def main():
-    (W, H), ink = load_ink(SRC)
-    h, w = ink.shape
-    s = lambda p: (int(p[0] * SCALE), int(p[1] * SCALE))
-
-    # 1. Tiges
-    stem = geodesic(ink, [(s(p), 0.0) for p, _ in STEM_SOURCES])
-    # délais par source : on relance avec le délai converti en distance
-    stem_max = np.percentile(stem[ink], 99)
-    stem = geodesic(ink, [(s(p), delay * stem_max) for p, delay in STEM_SOURCES])
-    stem_max = np.percentile(stem[ink], 99)
-    t_stem = np.clip(stem / stem_max, 0, 1.2) * STEM_PHASE
-
-    yy, xx = np.mgrid[0:h, 0:w]
-    t = t_stem.copy()
-    flowers = []
-
-    # 2. Fleurs
-    for f in FLOWERS:
-        cx, cy = s(f["center"])
-        r = f["radius"] * SCALE
-        start = f["start"]
-        box = (max(0, int(cx - r * 1.3)), max(0, int(cy - r * 1.3)),
-               min(w, int(cx + r * 1.3)), min(h, int(cy + r * 1.3)))
-        d = geodesic(ink, [((cx, cy), 0.0)], box)
-        finite = np.isfinite(d)
-        dmax = np.percentile(d[finite & ink & (np.hypot(xx - cx, yy - cy) < r)], 98)
-        t_flower = start + np.clip(d / dmax, 0, 1.0) * FLOWER_DURATION
-        rr = np.hypot(xx - cx, yy - cy)
-        # Poids de la fleur : disque autour du cœur, étendu à tout pétale relié
-        # au cœur (sinon les pointes au bord du disque prennent le temps des tiges)
-        petal = smoothstep(dmax * 1.2, dmax * 1.05, np.nan_to_num(d, posinf=1e9)) * (rr < r * 1.3)
-        wgt = np.maximum(smoothstep(r, r * 0.75, rr), petal) * finite
-        if "y_max" in f:
-            ym = f["y_max"] * SCALE
-            wgt = wgt * smoothstep(ym + 25 * SCALE, ym - 25 * SCALE, yy)
-        t = np.where(finite, t * (1 - wgt) + np.nan_to_num(t_flower, posinf=1) * wgt, t)
-        flowers.append({
-            "name": f["name"],
-            # UV du shader : origine en bas à gauche, rayon en part de la hauteur
-            "center": [round(f["center"][0] / W, 5), round(1 - f["center"][1] / H, 5)],
-            "radius": round(f["radius"] / H, 5),
-            "start": start,
-            "duration": FLOWER_DURATION,
-        })
-        print(f"fleur {f['name']}: début {start:.3f}")
-
-    # 3. Normalisation, lissage, recadrage, encodage
-    norm = float(np.percentile(t[ink], 99.8))
-    t = np.clip(t / norm, 0, 1)
-    for fl in flowers:
-        fl["start"] = round(fl["start"] / norm, 4)
-        fl["duration"] = round(fl["duration"] / norm, 4)
-    t = box_blur(t, 2)
-    # Cadre : boîte englobante de l'encre (pleine résolution) + marge
     lum = np.asarray(Image.open(SRC).convert("L"), dtype=np.float32) / 255.0
-    alpha = np.clip((1.0 - lum - 0.04) / 0.9, 0, 1)
-    ys, xs = np.nonzero(alpha > 0.05)
-    m = MARGIN
-    x0, y0 = max(0, xs.min() - m), max(0, ys.min() - m)
-    x1, y1 = min(W, xs.max() + m), min(H, ys.max() + m)
-    cw, ch = x1 - x0, y1 - y0
+    alpha_full = np.clip((1.0 - lum - 0.04) / 0.9, 0, 1)
+    H_src, W_src = alpha_full.shape
 
-    tc = t[int(y0 * SCALE):int(y1 * SCALE), int(x0 * SCALE):int(x1 * SCALE)]
-    g = np.round(np.clip(tc, 0, 1) * 255).astype(np.uint8)
+    # Recadrage sur le dessin
+    ys, xs = np.nonzero(alpha_full > 0.05)
+    x0, y0 = max(0, xs.min() - MARGIN), max(0, ys.min() - MARGIN)
+    x1, y1 = min(W_src, xs.max() + MARGIN), min(H_src, ys.max() + MARGIN)
+    alpha = alpha_full[y0:y1, x0:x1]
+    H, W = alpha.shape
+    ink = alpha > INK_THRESHOLD
+
+    def to_local(p):  # (x, y) source -> (ligne, colonne) recadrées
+        return (int(p[1] - y0), int(p[0] - x0))
+
+    # 1. Découpage en traits
+    dist = ndi.distance_transform_edt(ink)
+    components, _ = ndi.label(ink, structure=np.ones((3, 3)))
+    peaks = peak_local_max(
+        dist, min_distance=PEAK_MIN_DISTANCE, labels=components, exclude_border=False
+    )
+    markers = np.zeros_like(components)
+    markers[tuple(peaks.T)] = np.arange(1, len(peaks) + 1)
+    seg = watershed(-dist, markers, mask=ink)
+    # Composantes sans germe (très petites) : un trait chacune
+    orphans, n_orphans = ndi.label(ink & (seg == 0), structure=np.ones((3, 3)))
+    seg = np.where(orphans > 0, orphans + seg.max(), seg)
+
+    labels = np.unique(seg[seg > 0])
+    ones = np.ones_like(seg)
+    areas = ndi.sum_labels(ones, seg, labels)
+    centroids = ndi.center_of_mass(ones, seg, labels)
+
+    # Distance le long de l'encre depuis la base des tiges (le papier coûte plus cher)
+    stem_cost = np.where(ink, 1.0, 8.0)
+    d_stem, _ = MCP_Geometric(stem_cost).find_costs([to_local(p) for p in STEM_BASES])
+
+    flowers_local = [
+        {**f, "c": to_local(f["center"]), "y_max_l": f.get("y_max", 1e9) - y0} for f in FLOWERS
+    ]
+
+    # 2. Groupe et ordre de chaque trait
+    strokes = []
+    for lab, area, (cy, cx) in zip(labels, areas, centroids):
+        if area < MIN_STROKE_AREA:
+            continue
+        group = 0  # 0 = tiges, 1.. = fleurs
+        for i, f in enumerate(flowers_local):
+            fy, fx = f["c"]
+            if math.hypot(cy - fy, cx - fx) < f["radius"] and cy < f["y_max_l"]:
+                group = i + 1
+                break
+        mask = seg == lab
+        if group == 0:
+            d = np.where(mask, d_stem, np.inf)
+            start = np.unravel_index(np.argmin(d), d.shape)
+            key = float(d[start])
+        else:
+            f = flowers_local[group - 1]
+            fy, fx = f["c"]
+            yy, xx = np.nonzero(mask)
+            k = np.argmin((yy - fy) ** 2 + (xx - fx) ** 2)
+            start = (yy[k], xx[k])
+            # Pétales du centre d'abord, puis en tournant (sens horaire, depuis le bas)
+            ring = 0 if math.hypot(cy - fy, cx - fx) < 0.3 * f["radius"] else 1
+            angle = (math.atan2(cy - fy, cx - fx) - math.pi / 2) % (2 * math.pi)
+            key = ring * 10 + angle
+        strokes.append({"group": group, "key": key, "start": start, "mask": mask})
+
+    strokes.sort(key=lambda s: (s["group"], s["key"]))
+
+    # 3. Tracé de chaque trait depuis son départ, à vitesse constante
+    for s in strokes:
+        rows, cols = np.nonzero(s["mask"])
+        r0, r1, c0, c1 = rows.min(), rows.max() + 1, cols.min(), cols.max() + 1
+        sub = s["mask"][r0:r1, c0:c1]
+        d = geodesic(sub, [(s["start"][0] - r0, s["start"][1] - c0)])
+        length = max(float(np.nanmax(d)), 1.0)
+        s["box"] = (r0, r1, c0, c1)
+        s["local"] = np.nan_to_num(d / length, nan=1.0)
+        s["duration"] = length**SPEED_EXPONENT
+
+    mean = float(np.mean([s["duration"] for s in strokes]))
+    t = 0.0
+    previous_group = 0
+    time = np.full((H, W), np.nan)
+    for s in strokes:
+        if s["group"] != previous_group:
+            t += GROUP_GAP * mean
+            previous_group = s["group"]
+        r0, r1, c0, c1 = s["box"]
+        sub = time[r0:r1, c0:c1]
+        m = s["mask"][r0:r1, c0:c1]
+        sub[m] = t + s["local"][m] * s["duration"]
+        t += s["duration"] + STROKE_GAP * mean
+    total = t - STROKE_GAP * mean
+    time /= total
+
+    # 4. Taches et papier : moment du pixel tracé le plus proche
+    known = ~np.isnan(time)
+    _, (iy, ix) = ndi.distance_transform_edt(~known, return_indices=True)
+    time = time[iy, ix]
+
+    # 5. Écriture
+    v = np.round(np.clip(time, 0, 1) * 65535).astype(np.uint32)
+    rgb = np.stack([(v >> 8) & 255, v & 255, np.zeros_like(v)], -1).astype(np.uint8)
     os.makedirs(os.path.dirname(OUT_GROWTH), exist_ok=True)
-    Image.fromarray(g).save(OUT_GROWTH, optimize=True)
-    Image.fromarray(g).save(OUT_PREVIEW)
+    Image.fromarray(rgb).save(OUT_GROWTH, optimize=True)
 
-    # 4. Dessin en noir sur transparent, recadré
-    rgba = np.zeros((ch, cw, 4), dtype=np.uint8)
-    rgba[..., 3] = np.round(alpha[y0:y1, x0:x1] * 255).astype(np.uint8)
+    rgba = np.zeros((H, W, 4), dtype=np.uint8)
+    rgba[..., 3] = np.round(alpha * 255).astype(np.uint8)
     Image.fromarray(rgba).save(OUT_INK, optimize=True)
 
-    # Centres et rayons exprimés dans le cadre recadré
-    for fl, f in zip(flowers, FLOWERS):
-        cx, cy = f["center"]
-        fl["center"] = [round((cx - x0) / cw, 5), round(1 - (cy - y0) / ch, 5)]
-        fl["radius"] = round(f["radius"] / ch, 5)
-
     with open(OUT_PARAMS, "w") as fh:
-        json.dump({"width": int(cw), "height": int(ch), "flowers": flowers}, fh, indent=2)
+        json.dump({"width": int(W), "height": int(H), "strokes": len(strokes)}, fh, indent=2)
         fh.write("\n")
+
+    # Aperçu : couleur = moment du tracé (bleu → rouge), numéro = ordre du trait
+    hue = np.clip(time, 0, 1)
+    color = np.stack([hue, 1 - np.abs(hue - 0.5) * 2, 1 - hue], -1) * 255
+    preview = Image.fromarray(np.where(ink[..., None], color, 255).astype(np.uint8))
+    draw = ImageDraw.Draw(preview)
+    for i, s in enumerate(strokes):
+        y, x = s["start"]
+        draw.text((int(x) + 2, int(y) - 4), str(i + 1), fill=(0, 0, 0))
+    preview.save(OUT_PREVIEW)
+
+    print(f"{len(strokes)} traits ({n_orphans} composantes sans germe), {W}×{H}")
     print("ok :", OUT_INK, OUT_GROWTH, OUT_PARAMS)
 
 
