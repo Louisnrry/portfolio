@@ -1,0 +1,23 @@
+# Dépendances
+node_modules/
+
+# Build
+dist/
+.astro/
+.vercel/
+
+# Environnement
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Système / éditeurs
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

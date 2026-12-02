@@ -1,0 +1,33 @@
+# Journal des décisions (ADR)
+
+Chaque décision technique importante est consignée dans un fichier `NNNN-titre-court.md`.
+
+## Statuts
+
+- **Proposé** — en discussion
+- **Accepté** — fait foi
+- **Remplacé par NNNN** — obsolète
+
+## Modèle
+
+```markdown
+# NNNN — Titre
+
+- Statut : Proposé
+- Date : AAAA-MM-JJ
+
+## Contexte
+Quel problème, quelles contraintes ?
+
+## Décision
+Ce qu'on choisit.
+
+## Conséquences
+Ce que ça implique (positif et négatif).
+```
+
+## Liste
+
+| N° | Titre | Statut |
+|----|-------|--------|
+| [0001](0001-choix-de-la-stack.md) | Choix de la stack | Proposé |

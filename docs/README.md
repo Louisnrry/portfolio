@@ -1,0 +1,24 @@
+# Documentation du portfolio
+
+Point d'entrée de toute la documentation du projet. Avant de contribuer (humain ou agent IA), lis ces fichiers dans l'ordre :
+
+| # | Fichier | Contenu |
+|---|---------|---------|
+| 1 | [01-vision.md](01-vision.md) | Objectif du portfolio, public visé, périmètre |
+| 2 | [02-contenu.md](02-contenu.md) | Pages, sections et contenus attendus |
+| 3 | [03-stack-technique.md](03-stack-technique.md) | Technologies choisies et pourquoi |
+| 4 | [04-architecture.md](04-architecture.md) | Arborescence du code et organisation |
+| 5 | [05-design.md](05-design.md) | Direction artistique, design tokens, accessibilité |
+| 6 | [06-installation.md](06-installation.md) | Lancer le projet en local |
+| 7 | [07-conventions.md](07-conventions.md) | Code, commits, branches, pull requests |
+| 8 | [08-deploiement.md](08-deploiement.md) | Mise en ligne et CI |
+| 9 | [09-roadmap.md](09-roadmap.md) | Étapes du projet et tâches à venir |
+| — | [decisions/](decisions/) | Journal des décisions techniques (ADR) |
+
+## Statut
+
+> 🟡 **Projet en phase de cadrage.** Les choix marqués *« proposé »* ne sont pas encore validés par Louis. Ne pas les considérer comme définitifs tant qu'un ADR « Accepté » n'existe pas dans `decisions/`.
+
+## Règle d'or
+
+Toute décision qui change la stack, l'architecture ou le design doit être documentée **ici** (mise à jour du fichier concerné + nouvel ADR si nécessaire) dans la même pull request que le code.

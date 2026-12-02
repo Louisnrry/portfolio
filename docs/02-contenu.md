@@ -1,0 +1,67 @@
+# 02 — Contenu
+
+## Plan du site (proposé)
+
+```
+/                → Accueil (hero, aperçu des projets, CTA contact)
+/projets         → Liste de tous les projets (filtrables par catégorie)
+/projets/[slug]  → Étude de cas d'un projet
+/a-propos        → Parcours, compétences, CV
+/contact         → Liens et formulaire (ou simple mailto)
+/404             → Page introuvable
+```
+
+## Accueil
+
+- **Hero** : nom, titre en une ligne, phrase d'accroche, bouton vers les projets et vers le contact
+- **Projets mis en avant** : 3 à 4 projets (champ `featured: true`)
+- **Compétences clés** : liste courte
+- **Pied de page** : liens sociaux, copyright, lien vers le code source du site
+
+## Fiche projet
+
+Chaque projet est un fichier de contenu (Markdown/MDX) avec ce frontmatter :
+
+```yaml
+---
+title: "Nom du projet"
+slug: "nom-du-projet"
+date: 2026-01-15          # date de fin ou de publication
+category: "web"           # web | design | 3d | autre
+tags: ["Astro", "Figma"]
+summary: "Une phrase qui résume le projet."
+cover: "./cover.jpg"      # image principale (16:9)
+role: "Développeur front-end"
+duration: "3 semaines"
+links:
+  live: "https://..."     # optionnel
+  repo: "https://..."     # optionnel
+featured: true
+draft: false
+---
+```
+
+Corps de la fiche (structure recommandée) :
+
+1. **Contexte** — le problème ou la demande
+2. **Mon rôle** — ce que j'ai fait concrètement
+3. **Démarche** — étapes, choix, outils
+4. **Résultat** — visuels, chiffres, retours
+5. **Ce que j'en retiens**
+
+## À propos
+
+- Photo
+- Court texte de présentation (5–8 lignes)
+- Parcours (formations, expériences) sous forme de frise
+- Compétences groupées (langages, outils, soft skills)
+- CV en PDF : `public/cv-louis-nourry.pdf`
+
+## Contenus à fournir par Louis
+
+- [ ] Texte d'accroche et bio
+- [ ] Liste des projets (titre, résumé, visuels, liens)
+- [ ] Photo
+- [ ] CV PDF
+- [ ] Liens réseaux (LinkedIn, GitHub, autres)
+- [ ] Adresse email de contact publique
