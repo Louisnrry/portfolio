@@ -91,7 +91,7 @@ export function Hero() {
     >
       <div
         ref={stageRef}
-        className="hero-stage relative flex items-center justify-center font-sf text-[clamp(2.5rem,8vw,7rem)]"
+        className="hero-stage relative flex items-center justify-center font-sf text-[clamp(3.5rem,12vw,11rem)]"
         // Marge transparente autour du dessin : on la compense pour que les fleurs se touchent
         style={{ "--glue": `${(flower.margin / flower.width) * 100}%` } as CSSProperties}
       >
@@ -107,9 +107,15 @@ export function Hero() {
             <h1
               id="hero-title"
               ref={nameRef}
-              className="hero-name leading-none font-semibold tracking-tight whitespace-nowrap"
+              // Maquette Figma : très gras, lettres qui se touchent, « Nourry » collé sous « Louis »
+              className="hero-name text-left leading-[0.68] font-extrabold tracking-[-0.08em] whitespace-nowrap"
             >
-              {site.name}
+              {site.name.split(" ").map((line, i) => (
+                <span key={line} data-line className="block">
+                  {i > 0 && " "}
+                  {line}
+                </span>
+              ))}
             </h1>
             {animated && (
               <NameView

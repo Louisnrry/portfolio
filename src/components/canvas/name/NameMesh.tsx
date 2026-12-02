@@ -21,10 +21,12 @@ type Props = {
 
 const MAX_DPR = 2;
 
-/** Dessine le texte du <h1> dans un canvas 2D, à la même place que dans la page. */
+/**
+ * Dessine le texte du <h1> dans un canvas 2D, à la même place que dans la page :
+ * chaque ligne ([data-line]) est posée sur sa ligne de base réelle.
+ */
 function drawText(text: HTMLElement, track: HTMLElement) {
   const area = track.getBoundingClientRect();
-  const box = text.getBoundingClientRect();
   const style = getComputedStyle(text);
   const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
 
@@ -37,14 +39,21 @@ function drawText(text: HTMLElement, track: HTMLElement) {
     ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
     // Même espacement des lettres que le <h1> (sinon le texte dessiné serait plus large)
     if ("letterSpacing" in ctx) ctx.letterSpacing = style.letterSpacing;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
     ctx.fillStyle = "#fff";
-    ctx.fillText(
-      text.textContent ?? "",
-      box.left - area.left + box.width / 2,
-      box.top - area.top + box.height / 2,
-    );
+
+    const lines = text.querySelectorAll<HTMLElement>("[data-line]");
+    for (const line of lines.length ? Array.from(lines) : [text]) {
+      const content = (line.textContent ?? "").trim();
+      const box = line.getBoundingClientRect();
+      // En CSS, la zone de texte (ascendante + descendante) est centrée dans la ligne
+      const metrics = ctx.measureText(content);
+      const ascent = metrics.fontBoundingBoxAscent;
+      const descent = metrics.fontBoundingBoxDescent;
+      const baseline = box.top - area.top + box.height / 2 + (ascent - descent) / 2;
+      ctx.fillText(content, box.left - area.left, baseline);
+    }
   }
   return { canvas, aspect: area.width / area.height };
 }
