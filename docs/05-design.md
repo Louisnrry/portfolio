@@ -21,6 +21,7 @@ Le site est pensé comme une **feuille de papier sur laquelle l'encre vit** : el
 | **Fleur qui pousse** (validé, en place) | Hero d'accueil | Shader + carte de croissance, voir ci-dessous |
 | Encre qui se diffuse dans l'eau (volume 3D) | À placer | Shader de fluide ou de bruit volumétrique (Three.js / React Three Fiber) |
 | Traînée d'encre qui suit le curseur | Global (desktop uniquement) | Simulation de fluide 2D en WebGL (shader) |
+| **Nom écrit à l'encre, déformé au survol** (en place) | Accueil | Texte en texture + shader + simulation de fluide GPU, voir « L'arrivée sur l'accueil » |
 | Texte qui « boit » l'encre en apparaissant | Titres | GSAP SplitText + masque ou filtre SVG (`feTurbulence` + `feDisplacementMap`) |
 | Transition de page en lavis d'encre | Changement de page | Overlay WebGL ou masque SVG animé, orchestré par GSAP |
 | Images de projets révélées par une tache | Cartes et pages projets | Shader de révélation par bruit sur un plan texturé |
@@ -31,7 +32,7 @@ Le site est pensé comme une **feuille de papier sur laquelle l'encre vit** : el
 
 ### La fleur du hero
 
-Un dessin à l'encre de Louis (`assets/flower/source.webp`) se **dessine trait par trait** à l'arrivée sur la page, comme tracé au pinceau. **Toutes les branches d'abord** (tiges, feuilles, traits fins), depuis la base ; **les pétales seulement une fois les branches finies**, fleur par fleur. Chaque trait part de sa base (ou du cœur de la fleur) et s'allonge jusqu'à sa pointe ; rien n'apparaît « d'un coup ». Pour l'instant, c'est le seul élément visible de l'accueil (`src/app/page.tsx`) : le dessin y est **en deux exemplaires côte à côte**, l'original à gauche et son miroir à droite (fleurs tournées vers la droite, prop `mirrored`), tracés en même temps.
+Un dessin à l'encre de Louis (`assets/flower/source.webp`) se **dessine trait par trait** à l'arrivée sur la page, comme tracé au pinceau. **Toutes les branches d'abord** (tiges, feuilles, traits fins), depuis la base ; **les pétales seulement une fois les branches finies**, fleur par fleur. Chaque trait part de sa base (ou du cœur de la fleur) et s'allonge jusqu'à sa pointe ; rien n'apparaît « d'un coup ». Le dessin est **en deux exemplaires collés** au centre de l'accueil, l'original à gauche et son miroir à droite (fleurs tournées vers la droite, prop `mirrored`), tracés en même temps. Voir « L'arrivée sur l'accueil » ci-dessous pour la suite.
 
 - **Carte de tracé** (`public/flower/growth.png`, 16 bits) : le moment où chaque pixel est tracé. Générée par `pnpm flower:map` (`scripts/flower/gen_growth_map.py`) :
   1. découpage du dessin en traits (watershed sur la distance à l'encre : grosses taches coupées en pétales, traits fins en tronçons) ;
@@ -44,6 +45,23 @@ Un dessin à l'encre de Louis (`assets/flower/source.webp`) se **dessine trait p
 - **Durée** : `durations.draw` dans `src/lib/tokens.ts` (3,5 s, vitesse constante ; environ 1/3 pour les branches, 2/3 pour les pétales). En développement, la touche **R** rejoue le dessin.
 - **Miroir** : `mirrored` retourne les coordonnées dans le vertex shader (animé) ou l'image en CSS (`-scale-x-100`, Statique).
 - **Niveaux** : Complet et Allégé jouent l'animation ; Statique et sans JavaScript affichent `public/flower/ink.png`.
+
+### L'arrivée sur l'accueil
+
+`src/components/sections/Hero.tsx`, orchestré via `src/lib/intro.ts` :
+
+1. **Les deux fleurs collées se dessinent** (3,5 s). La marge transparente du dessin est compensée (`--glue`) pour qu'elles se touchent.
+2. **Quand les deux ont fini** (événement `flower-drawn`), **elles s'écartent** (`durations.part`, 1,2 s) : GSAP anime la variable CSS `--parted` de 0 à 1, les fleurs ne bougent que par `translate`. L'écart est calculé sur la largeur réelle du nom (mesurée en JS, `--name-w`).
+3. **« Louis Nourry » s'écrit à l'encre** entre elles (`durations.nameWrite`, 1,4 s) : de gauche à droite, front irrégulier, encre fraîche diluée qui sèche.
+4. **Au survol** (niveau Complet, souris uniquement), les lettres se déforment comme de l'encre dans l'eau, puis se reposent en ~1 s.
+
+Technique :
+
+- **Le nom est un vrai `<h1>`** (accessibilité, SEO). En Complet / Allégé, son texte est transparent et il est redessiné en WebGL (`components/canvas/name/`) : le texte est rendu dans un canvas 2D avec la police et la position du `<h1>`, puis passé au shader `src/shaders/name.ts`.
+- **Déformation** : petite simulation de fluide sur GPU (`InkFluid`, `src/shaders/fluid.ts`), en ping-pong entre deux textures demi-flottantes : advection semi-lagrangienne, diffusion, dissipation ; le curseur injecte vitesse et densité. Le shader du nom déplace l'encre selon la vitesse, l'étale et la dilue selon la densité. Pas de projection de pression : bien moins coûteux, suffisant pour un tourbillon d'encre.
+- **Police** : *Zhi Mang Xing* (pinceau, via `next/font`, token `font-brush`). **Choix provisoire** : alternatives envisagées *Kaushan Script*, *Yuji Boku*.
+- **Niveaux** : Allégé = même séquence sans déformation au survol ; Statique et sans JS = état final directement (fleurs écartées, nom en HTML). Une sécurité ouvre la séquence si une fleur ne signale jamais sa fin.
+- En développement, **R** rejoue toute l'arrivée.
 
 ### Alternance encre / papier
 
@@ -119,6 +137,6 @@ Le site doit rester beau et utilisable partout. Trois niveaux, choisis automatiq
 ## Questions ouvertes
 
 - [ ] Une couleur d'accent ponctuelle (ex. rouge sceau) ou 100 % noir et blanc ?
-- [ ] Typographies : serif expressive, calligraphique, grotesque brute… ?
+- [ ] Typographies : serif expressive, calligraphique, grotesque brute… ? (provisoire : *Zhi Mang Xing* pour le nom)
 - [ ] Style des visuels de projets : traités en noir et blanc ou laissés en couleur ?
 - [ ] Faut-il un écran de chargement (preloader) mis en scène, ou un affichage immédiat ?

@@ -25,6 +25,11 @@
   --duration-slow: 1400ms;
 }
 
+/* Police pinceau du nom, chargée par next/font (src/app/fonts.ts) */
+@theme inline {
+  --font-brush: var(--font-zhi-mang-xing), ui-serif, serif;
+}
+
 @layer base {
   html {
     background-color: var(--color-paper);
@@ -54,4 +59,35 @@ html[data-effects="lite"] .effects-static-only {
 
 html:not([data-effects="full"]):not([data-effects="lite"]) .effects-animated-only {
   display: none;
+}
+
+/*
+ * Accueil (src/components/sections/Hero.tsx) : deux fleurs collées qui s'écartent
+ * pour laisser apparaître le nom. --parted va de 0 (collées) à 1 (écartées) ;
+ * seul `translate` change, jamais la mise en page.
+ * L'état par défaut est l'état final : c'est celui du niveau Statique et sans JS.
+ */
+.hero-stage {
+  --parted: 1;
+  --name-w: 4.8em; /* largeur du nom ; mesurée en JS, valeur de secours sans JS */
+  --part: calc(var(--name-w) / 2 + 0.3em);
+}
+
+.hero-flower-left {
+  translate: calc(var(--glue) - var(--parted) * var(--part)) 0;
+}
+
+.hero-flower-right {
+  translate: calc(-1 * var(--glue) + var(--parted) * var(--part)) 0;
+}
+
+html[data-effects="full"] .hero-stage,
+html[data-effects="lite"] .hero-stage {
+  --parted: 0;
+}
+
+/* Animé : le nom est dessiné à l'encre par WebGL, le texte HTML reste pour l'accessibilité */
+html[data-effects="full"] .hero-name,
+html[data-effects="lite"] .hero-name {
+  color: transparent;
 }

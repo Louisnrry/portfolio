@@ -29,6 +29,7 @@ La DA « encre » ([05-design.md](05-design.md)) repose sur des animations pouss
 | **@react-three/drei** | Helpers R3F (caméras, textures, `PerformanceMonitor`, `View`…) | Évite de réécrire l'existant | N'importer que ce qui sert |
 | **@react-three/postprocessing** | Effets d'image (grain, bruit, déformation) | Grain de papier et bavures d'encre en post-traitement | Coûteux sur mobile → désactivé en niveau Allégé |
 | **Shaders GLSL** (maison) | Effets d'encre : diffusion, fluide, révélation par bruit | Contrôle total sur le rendu, c'est là que se joue l'identité du site | Demande des compétences shader ; à tester sur GPU faible. Écrits en chaînes TypeScript (`src/shaders/*.ts`) pour éviter un loader GLSL dans Turbopack |
+| **Simulation de fluide** (maison) | Déformation d'encre au survol du nom | Rendu en textures demi-flottantes (`WebGLRenderTarget`), aucune dépendance en plus | Désactivée en niveau Allégé |
 | **tunnel-rat** | Faire passer les scènes de la page vers le canvas global | Petit, utilisé par le starter officiel `react-three-next` | — |
 | **GSAP** (+ ScrollTrigger, SplitText, `@gsap/react`) | Timelines, animations liées au scroll, animation du texte | Le plus puissant et précis pour l'orchestration ; tous les plugins sont gratuits | Impératif (pas déclaratif) → toujours passer par `useGSAP()` pour le nettoyage |
 | **Lenis** | Défilement fluide | Léger, se synchronise avec ScrollTrigger | Doit respecter `prefers-reduced-motion` et ne pas casser les ancres |

@@ -31,6 +31,10 @@ Le site est accessible sur http://localhost:3000.
 | `pnpm flower:setup` | Une fois : crée l'environnement Python du script de la fleur |
 | `pnpm flower:map` | Régénère `public/flower/*` et `src/data/flower.json` depuis `assets/flower/source.webp` |
 
+## Dépannage
+
+- Une modification de `src/app/globals.css` n'apparaît pas ? Turbopack garde parfois l'ancienne version en cache : relancer `pnpm dev`.
+
 ## Tester les niveaux d'effets
 
 Ajouter `?effects=full`, `?effects=lite` ou `?effects=static` à l'URL pour forcer un niveau (sinon il est choisi automatiquement : `prefers-reduced-motion`, WebGL, taille d'écran, nombre de cœurs).

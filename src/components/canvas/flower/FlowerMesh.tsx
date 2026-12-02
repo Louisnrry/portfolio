@@ -12,6 +12,7 @@ import {
 
 import flower from "@/data/flower.json";
 import { gsap, useGSAP } from "@/lib/gsap";
+import { INTRO_RESET, introEvents, notifyFlowerDrawn } from "@/lib/intro";
 import { colors, durations, eases, hexToRgb01 } from "@/lib/tokens";
 import { flowerFragmentShader, flowerVertexShader } from "@/shaders/flower";
 
@@ -59,13 +60,22 @@ export function FlowerMesh({ mirrored = false }: Props) {
       const tween = gsap.fromTo(
         material.uniforms.uProgress,
         { value: 0 },
-        { value: 1, duration: durations.draw, ease: eases.draw, delay: 0.3 },
+        {
+          value: 1,
+          duration: durations.draw,
+          ease: eases.draw,
+          delay: 0.3,
+          // Les deux fleurs finies → elles s'écartent et le nom s'écrit (Hero)
+          onComplete: notifyFlowerDrawn,
+        },
       );
 
       if (process.env.NODE_ENV !== "development") return;
-      // Dev : touche R pour rejouer le dessin
+      // Dev : touche R pour rejouer toute l'intro
       const onKey = (event: KeyboardEvent) => {
-        if (event.key.toLowerCase() === "r" && !event.metaKey && !event.ctrlKey) tween.restart();
+        if (event.key.toLowerCase() !== "r" || event.metaKey || event.ctrlKey) return;
+        introEvents.dispatchEvent(new Event(INTRO_RESET));
+        tween.restart(true);
       };
       window.addEventListener("keydown", onKey);
       return () => window.removeEventListener("keydown", onKey);

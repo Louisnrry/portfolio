@@ -3,6 +3,7 @@ import "lenis/dist/lenis.css";
 import "./globals.css";
 
 import { site } from "@/data/site";
+import { brush } from "./fonts";
 import { effectsLevelScript } from "@/lib/effectsLevel";
 import { CanvasRoot } from "@/providers/CanvasRoot";
 import { EffectsLevelProvider } from "@/providers/EffectsLevelProvider";
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // data-effects est posé par le script inline avant l'hydratation
-    <html lang="fr" suppressHydrationWarning>
+    <html lang="fr" className={brush.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: effectsLevelScript }} />
       </head>

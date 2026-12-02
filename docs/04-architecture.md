@@ -14,7 +14,7 @@ portfolio/
 │   ├── flower/                 # ink.png + growth.png (générés par le script)
 │   └── projects/<slug>/        # Images d'un projet (à venir)
 ├── src/
-│   ├── app/                    # Routes (App Router)
+│   ├── app/                    # Routes (App Router) ; fonts.ts : polices next/font
 │   │   ├── layout.tsx          # Layout racine : <html>, polices, header, footer, metadata par défaut
 │   │   ├── page.tsx            # Accueil
 │   │   ├── projets/
@@ -26,7 +26,7 @@ portfolio/
 │   │   ├── sitemap.ts          # sitemap.xml généré
 │   │   ├── robots.ts           # robots.txt généré
 │   │   └── globals.css         # Tailwind + design tokens
-│   ├── components/
+│   ├── components/             # canvas/flower : fleur ; canvas/name : nom à l'encre + fluide
 │   │   ├── ui/                 # Briques génériques (Button, Tag, Card…)
 │   │   ├── sections/           # Sections de page (Hero, ProjectGrid, Footer…)
 │   │   ├── canvas/             # Scènes et objets 3D (R3F), tous "use client"
@@ -44,6 +44,7 @@ portfolio/
 │       ├── gsap.ts             # Enregistrement unique des plugins GSAP
 │       ├── effectsLevel.ts     # Niveaux d'effets + script inline de détection
 │       ├── r3fTunnel.ts        # Tunnel vers le canvas global (tunnel-rat)
+│       ├── intro.ts            # Séquence d'arrivée sur l'accueil (fleurs → écartement → nom)
 │       └── utils.ts            # Fonctions utilitaires (cn(), formatage de dates…)
 ├── .github/workflows/          # CI
 ├── next.config.ts

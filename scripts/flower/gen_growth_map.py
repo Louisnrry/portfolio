@@ -214,7 +214,11 @@ def main():
     Image.fromarray(rgba).save(OUT_INK, optimize=True)
 
     with open(OUT_PARAMS, "w") as fh:
-        json.dump({"width": int(W), "height": int(H), "strokes": len(strokes)}, fh, indent=2)
+        json.dump(
+            {"width": int(W), "height": int(H), "margin": MARGIN, "strokes": len(strokes)},
+            fh,
+            indent=2,
+        )
         fh.write("\n")
 
     # Aperçu : branches en bleu, pétales en rouge (clair = tôt, foncé = tard),

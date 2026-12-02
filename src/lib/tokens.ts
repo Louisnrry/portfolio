@@ -19,6 +19,10 @@ export const durations = {
   slow: 1.4,
   /** Dessin complet de la fleur du hero, trait par trait. */
   draw: 3.5,
+  /** Écartement des deux fleurs, une fois dessinées. */
+  part: 1.2,
+  /** Écriture du nom à l'encre. */
+  nameWrite: 1.4,
 } as const;
 
 /** Courbes équivalentes à --ease-ink / --ease-drop, au format GSAP. */
