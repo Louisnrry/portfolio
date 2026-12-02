@@ -18,7 +18,7 @@ _À définir._ Une fois acheté : l'ajouter dans Vercel et renseigner `metadataB
 
 ## Intégration continue (GitHub Actions)
 
-Workflow `.github/workflows/ci.yml` à créer, déclenché sur chaque PR et push sur `main` :
+Workflow `.github/workflows/ci.yml`, déclenché sur chaque PR et push sur `main` :
 
 1. `pnpm install --frozen-lockfile`
 2. `pnpm lint`

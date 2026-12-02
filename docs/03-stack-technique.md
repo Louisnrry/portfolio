@@ -28,7 +28,8 @@ La DA « encre » ([05-design.md](05-design.md)) repose sur des animations pouss
 | **@react-three/fiber** (R3F) | Écrire la scène Three.js en composants React | S'intègre naturellement à Next.js | Composants client uniquement (`"use client"`) |
 | **@react-three/drei** | Helpers R3F (caméras, textures, `PerformanceMonitor`, `View`…) | Évite de réécrire l'existant | N'importer que ce qui sert |
 | **@react-three/postprocessing** | Effets d'image (grain, bruit, déformation) | Grain de papier et bavures d'encre en post-traitement | Coûteux sur mobile → désactivé en niveau Allégé |
-| **Shaders GLSL** (maison) | Effets d'encre : diffusion, fluide, révélation par bruit | Contrôle total sur le rendu, c'est là que se joue l'identité du site | Demande des compétences shader ; à tester sur GPU faible |
+| **Shaders GLSL** (maison) | Effets d'encre : diffusion, fluide, révélation par bruit | Contrôle total sur le rendu, c'est là que se joue l'identité du site | Demande des compétences shader ; à tester sur GPU faible. Écrits en chaînes TypeScript (`src/shaders/*.ts`) pour éviter un loader GLSL dans Turbopack |
+| **tunnel-rat** | Faire passer les scènes de la page vers le canvas global | Petit, utilisé par le starter officiel `react-three-next` | — |
 | **GSAP** (+ ScrollTrigger, SplitText, `@gsap/react`) | Timelines, animations liées au scroll, animation du texte | Le plus puissant et précis pour l'orchestration ; tous les plugins sont gratuits | Impératif (pas déclaratif) → toujours passer par `useGSAP()` pour le nettoyage |
 | **Lenis** | Défilement fluide | Léger, se synchronise avec ScrollTrigger | Doit respecter `prefers-reduced-motion` et ne pas casser les ancres |
 | **Motion** (ex-Framer Motion) | Micro-interactions de composants (survol, apparition/disparition d'éléments d'UI) | Déclaratif, très simple pour l'état d'UI | Ne pas l'utiliser pour le scroll ou les timelines → c'est le rôle de GSAP |
@@ -57,8 +58,10 @@ La DA « encre » ([05-design.md](05-design.md)) repose sur des animations pouss
 
 ## Versions
 
-- Node.js ≥ 22 LTS (fichier `.nvmrc` à créer à l'initialisation)
-- pnpm ≥ 9
+- Node.js ≥ 22 LTS (`.nvmrc`)
+- pnpm 10 (champ `packageManager` du `package.json`)
+- Next.js 16 (Turbopack, `cacheComponents`), React 19, Tailwind CSS 4, Three.js r187, R3F 9, drei 10, GSAP 3.15, Lenis 1.3
+- Next 16 a des API différentes des versions précédentes : sa doc est dans `node_modules/next/dist/docs/` (voir `AGENTS.md`)
 
 ## Points de vigilance
 

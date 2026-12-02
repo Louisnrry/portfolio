@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens — voir docs/05-design.md.
+ * Les mêmes valeurs sont exportées pour GSAP et les shaders dans src/lib/tokens.ts.
+ */
+@theme {
+  /* Encre et papier (valeurs de départ, à ajuster en maquette) */
+  --color-paper: #f4f1ea;
+  --color-ink: #0b0b0c;
+  --color-ink-90: #1e1e20;
+  --color-ink-60: #5c5c60;
+  --color-ink-30: #a9a8a4;
+  --color-ink-10: #dedbd3;
+
+  /* Typographie — TODO(design) : polices à choisir (docs/05-design.md, questions ouvertes) */
+  --font-display: ui-serif, Georgia, "Times New Roman", serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Animation */
+  --ease-ink: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-drop: cubic-bezier(0.55, 0, 0.1, 1);
+  --duration-fast: 300ms;
+  --duration-base: 700ms;
+  --duration-slow: 1400ms;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+/*
+ * Niveaux d'effets : <html data-effects="full | lite | static"> est posé avant
+ * le premier rendu par le script de src/lib/effectsLevel.ts.
+ * Sans JavaScript (attribut absent), on reste sur le rendu statique.
+ */
+html[data-effects="full"] .effects-static-only,
+html[data-effects="lite"] .effects-static-only {
+  display: none;
+}
+
+html:not([data-effects="full"]):not([data-effects="lite"]) .effects-animated-only {
+  display: none;
+}

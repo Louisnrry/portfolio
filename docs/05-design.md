@@ -18,7 +18,8 @@ Le site est pensé comme une **feuille de papier sur laquelle l'encre vit** : el
 
 | Motif | Où | Technique pressentie |
 |-------|----|----------------------|
-| Encre qui se diffuse dans l'eau (volume 3D) | Hero d'accueil | Shader de fluide ou de bruit volumétrique (Three.js / React Three Fiber) |
+| **Fleur qui pousse** (validé, en place) | Hero d'accueil | Shader + carte de croissance, voir ci-dessous |
+| Encre qui se diffuse dans l'eau (volume 3D) | À placer | Shader de fluide ou de bruit volumétrique (Three.js / React Three Fiber) |
 | Traînée d'encre qui suit le curseur | Global (desktop uniquement) | Simulation de fluide 2D en WebGL (shader) |
 | Texte qui « boit » l'encre en apparaissant | Titres | GSAP SplitText + masque ou filtre SVG (`feTurbulence` + `feDisplacementMap`) |
 | Transition de page en lavis d'encre | Changement de page | Overlay WebGL ou masque SVG animé, orchestré par GSAP |
@@ -28,6 +29,16 @@ Le site est pensé comme une **feuille de papier sur laquelle l'encre vit** : el
 
 > Ces motifs sont des pistes : chacun sera validé en maquette ou en prototype avant d'être développé.
 
+### La fleur du hero
+
+Un dessin à l'encre de Louis (`assets/flower/source.webp`) pousse à l'arrivée sur la page : les tiges se tracent depuis leur base, puis chaque fleur éclot depuis son cœur.
+
+- **Carte de croissance** (`public/flower/growth.png`) : chaque pixel du dessin y a un temps d'apparition (0 → 1). Elle est générée par `pnpm flower:map` (`scripts/flower/gen_growth_map.py`) : distance le long de l'encre depuis la base des tiges, puis distance depuis le cœur de chaque fleur. Les réglages (bases des tiges, cœurs, rayons, ordre et durée d'éclosion) sont en tête du script.
+- **Shader** (`src/shaders/flower.ts`) : un front d'encre bruité avance sur la carte ; juste derrière, l'encre est « fraîche » (diluée, un peu étalée) puis sèche ; autour de chaque cœur, la fleur s'ouvre (rotation + agrandissement).
+- **Durée** : `durations.bloom` dans `src/lib/tokens.ts` (7 s). En développement, la touche **R** rejoue la floraison.
+- **Niveaux** : Complet et Allégé jouent l'animation (moins d'octaves de bruit et résolution réduite en Allégé) ; Statique et sans JavaScript affichent `public/flower/ink.png`.
+- À régler : les feuilles collées à la tige près de la fleur de gauche apparaissent avec cette fleur, en dernier.
+
 ### Alternance encre / papier
 
 Pas de « mode sombre » classique. Les sections alternent **encre sur papier** (fond clair) et **papier sur encre** (fond noir), comme si l'encre recouvrait la page. Le passage de l'un à l'autre est lui-même une animation.
@@ -35,7 +46,7 @@ Pas de « mode sombre » classique. Les sections alternent **encre sur papier** 
 ## Maquettes
 
 - Lien Figma : _à ajouter_
-- Prototypes d'animation : _à ajouter_ (CodePen, vidéos ou branches de test)
+- Prototypes d'animation : fleur du hero intégrée directement au site (voir ci-dessus)
 
 ## Design tokens
 

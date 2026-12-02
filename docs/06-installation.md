@@ -1,11 +1,10 @@
 # 06 — Installation locale
 
-> Ces commandes s'appliqueront une fois le projet Next.js initialisé (voir [09-roadmap.md](09-roadmap.md), étape 1).
-
 ## Prérequis
 
 - [Node.js](https://nodejs.org/) ≥ 22 (conseillé : via `nvm` ou `fnm`)
-- [pnpm](https://pnpm.io/) ≥ 9 : `corepack enable`
+- [pnpm](https://pnpm.io/) 10 : `corepack enable` (si la commande échoue faute de droits, `npx pnpm@10 <commande>` fonctionne aussi)
+- Python 3 avec `numpy` et `Pillow`, seulement pour régénérer les textures de la fleur
 - Git
 
 ## Démarrer
@@ -26,9 +25,14 @@ Le site est accessible sur http://localhost:3000.
 | `pnpm dev` | Serveur de développement avec rechargement à chaud |
 | `pnpm build` | Build de production dans `.next/` |
 | `pnpm start` | Sert le build de production en local |
-| `pnpm typecheck` | Vérification des types (`tsc --noEmit`) |
+| `pnpm typecheck` | Génère les types des routes (`next typegen`) puis vérifie les types (`tsc --noEmit`) |
 | `pnpm lint` | ESLint |
-| `pnpm format` | Prettier (écriture) |
+| `pnpm format` | Prettier (écriture) — `pnpm format:check` pour vérifier |
+| `pnpm flower:map` | Régénère `public/flower/*` et `src/data/flower.json` depuis `assets/flower/source.webp` |
+
+## Tester les niveaux d'effets
+
+Ajouter `?effects=full`, `?effects=lite` ou `?effects=static` à l'URL pour forcer un niveau (sinon il est choisi automatiquement : `prefers-reduced-motion`, WebGL, taille d'écran, nombre de cœurs).
 
 ## Variables d'environnement
 

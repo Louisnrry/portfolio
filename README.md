@@ -2,7 +2,7 @@
 
 Portfolio personnel : présentation, projets et contact.
 
-> 🟡 En phase de cadrage — le code n'est pas encore initialisé. Stack : Next.js + TypeScript + Tailwind CSS.
+> 🟡 Socle en place, page d'accueil en cours. Stack : Next.js + TypeScript + Tailwind CSS, GSAP, Lenis, React Three Fiber.
 
 ## Documentation
 

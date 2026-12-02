@@ -11,20 +11,23 @@
 
 ## Étape 1 — Socle technique
 
-- [ ] Initialiser Next.js (App Router) + TypeScript strict + Tailwind
-- [ ] ESLint, Prettier, `.nvmrc`
-- [ ] CI GitHub Actions
+- [x] Initialiser Next.js (App Router) + TypeScript strict + Tailwind
+- [x] ESLint, Prettier, `.nvmrc`
+- [x] CI GitHub Actions
 - [ ] Connexion Vercel + premier déploiement
-- [ ] `layout.tsx` racine avec metadata SEO par défaut
-- [ ] Socle animation : GSAP + `useGSAP`, Lenis synchronisé avec ScrollTrigger
-- [ ] Socle 3D : canvas global R3F chargé à la demande, `useEffectsLevel()`
+- [x] `layout.tsx` racine avec metadata SEO par défaut
+- [x] Socle animation : GSAP + `useGSAP`, Lenis synchronisé avec ScrollTrigger
+- [x] Socle 3D : canvas global R3F chargé à la demande, `useEffectsLevel()`
+- [ ] Baisse automatique du niveau d'effets si les FPS chutent (`PerformanceMonitor`)
 
 ## Étape 2 — Design et prototypes d'encre
 
 - [ ] Maquettes Figma (mobile + desktop) des pages principales
 - [ ] Choix des typographies
 - [ ] Design tokens définitifs (couleurs encre/papier, courbes et durées)
-- [ ] Prototype : encre qui se diffuse (hero 3D)
+- [x] Hero : fleur qui pousse (carte de croissance + shader)
+- [ ] Fleur : régler le rythme (feuilles de la tige, ordre des fleurs) et décider si elle suit le scroll
+- [ ] Prototype : encre qui se diffuse
 - [ ] Prototype : texte qui boit l'encre
 - [ ] Prototype : transition de page en lavis
 - [ ] Prototype : traînée d'encre au curseur
@@ -34,7 +37,7 @@
 
 ## Étape 3 — Pages et contenu
 
-- [ ] Accueil
+- [ ] Accueil (hero en place, sections Projets et Contact à remplir)
 - [ ] Chargement des projets MDX (`src/lib/projects.ts`) + page liste + page détail
 - [ ] À propos
 - [ ] Contact

@@ -18,7 +18,7 @@ Point d'entrée de toute la documentation du projet. Avant de contribuer (humain
 
 ## Statut
 
-> 🟡 **Projet en phase de cadrage.** Stack validée : **Next.js + Tailwind**. Les autres choix marqués *« proposé »* ou *« à définir »* ne sont pas encore validés.
+> 🟡 **Socle technique en place, accueil en cours** (hero avec la fleur qui pousse). Stack validée : **Next.js + Tailwind**. Les autres choix marqués *« proposé »* ou *« à définir »* ne sont pas encore validés.
 
 ## Règle d'or
 

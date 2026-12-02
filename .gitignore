@@ -24,3 +24,9 @@ pnpm-debug.log*
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Tests / divers
+/coverage
+*.pem
+/build
+scripts/flower/growth-preview.png

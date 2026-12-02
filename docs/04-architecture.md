@@ -1,14 +1,18 @@
 # 04 — Architecture
 
-> Arborescence cible une fois le projet Next.js initialisé.
+> Arborescence du projet. Les éléments marqués _(à venir)_ n'existent pas encore.
 
 ```
 portfolio/
 ├── docs/                       # Cette documentation
+├── assets/                     # Sources des visuels, non servies (ex. flower/source.webp)
+├── scripts/
+│   └── flower/gen_growth_map.py # Génère les textures de la fleur du hero (voir 05-design)
 ├── content/
-│   └── projects/               # Un fichier .mdx par projet
+│   └── projects/               # Un fichier .mdx par projet (à venir)
 ├── public/                     # Fichiers servis tels quels (favicon, CV, images de projets)
-│   └── projects/<slug>/        # Images d'un projet
+│   ├── flower/                 # ink.png + growth.png (générés par le script)
+│   └── projects/<slug>/        # Images d'un projet (à venir)
 ├── src/
 │   ├── app/                    # Routes (App Router)
 │   │   ├── layout.tsx          # Layout racine : <html>, polices, header, footer, metadata par défaut
@@ -28,15 +32,18 @@ portfolio/
 │   │   ├── canvas/             # Scènes et objets 3D (R3F), tous "use client"
 │   │   ├── motion/             # Composants d'animation réutilisables (InkText, InkReveal…)
 │   │   └── scroll/             # HorizontalSection, StackedSection, ScrollProgress…
-│   ├── shaders/                # Shaders GLSL (.vert / .frag) : diffusion, fluide, grain
+│   ├── shaders/                # Shaders GLSL, en chaînes TypeScript (ex. flower.ts)
 │   ├── providers/              # SmoothScroll (Lenis + ScrollTrigger), EffectsLevel, Canvas global
 │   ├── hooks/                  # useEffectsLevel, useReducedMotion…
 │   ├── data/
-│   │   └── site.ts             # Nom, liens sociaux, navigation
+│   │   ├── site.ts             # Nom, liens sociaux, navigation
+│   │   └── flower.json         # Centres et timings des fleurs (généré par le script)
 │   └── lib/
 │       ├── projects.ts         # Lecture + validation (Zod) des fichiers MDX
 │       ├── tokens.ts           # Design tokens partagés avec GSAP et les shaders
 │       ├── gsap.ts             # Enregistrement unique des plugins GSAP
+│       ├── effectsLevel.ts     # Niveaux d'effets + script inline de détection
+│       ├── r3fTunnel.ts        # Tunnel vers le canvas global (tunnel-rat)
 │       └── utils.ts            # Fonctions utilitaires (cn(), formatage de dates…)
 ├── .github/workflows/          # CI
 ├── next.config.ts
@@ -53,8 +60,10 @@ portfolio/
 3. **Tout est statique.** Chaque page est générée au build ; les pages projets via `generateStaticParams`.
 4. **Composants petits et prévisibles.** Un composant = un rôle. Props typées.
 5. **SEO par page.** Chaque `page.tsx` exporte `metadata` ou `generateMetadata` ; les valeurs par défaut sont dans `layout.tsx`.
-6. **La 3D est isolée.** Tout le code WebGL vit dans `components/canvas/` et `shaders/`, est chargé via `next/dynamic` (`ssr: false`) et n'est jamais nécessaire pour lire le contenu. Un seul canvas global partagé (drei `View`).
-7. **Les animations respectent le niveau d'effets.** Tout composant animé lit `useEffectsLevel()` (Complet / Allégé / Statique, voir [05-design.md](05-design.md)).
+6. **La 3D est isolée.** Tout le code WebGL vit dans `components/canvas/` et `shaders/`, est chargé via `next/dynamic` (`ssr: false`) et n'est jamais nécessaire pour lire le contenu. Un seul canvas global partagé (`components/canvas/GlobalCanvas.tsx`).
+   - Pour placer une scène dans la page : une `<div ref>` repère + `<r3f.In><View track={ref}>…</View></r3f.In>` (voir `components/canvas/flower/FlowerView.tsx`). Ne pas utiliser `<View>` hors du canvas avec `View.Port` : avec les chunks chargés à la demande, son tunnel interne ne transmettait rien.
+   - Three.js clone les `uniforms` passés à `<shaderMaterial>` : animer `materialRef.current.uniforms`, pas l'objet d'origine.
+7. **Les animations respectent le niveau d'effets.** Tout composant animé lit `useEffectsLevel()` (Complet / Allégé / Statique, voir [05-design.md](05-design.md)). Le niveau est posé sur `<html data-effects>` par un script inline avant le premier rendu ; les classes `effects-static-only` / `effects-animated-only` affichent la bonne version sans flash.
 8. **Accessibilité native.** HTML sémantique d'abord (`header`, `main`, `nav`, `article`), ARIA seulement en complément.
 
 ## Ajouter un projet

@@ -1,0 +1,38 @@
+/**
+ * Design tokens partagés avec GSAP et les shaders.
+ * Doivent rester identiques aux variables de src/app/globals.css (bloc @theme).
+ */
+
+export const colors = {
+  paper: "#f4f1ea",
+  ink: "#0b0b0c",
+  ink90: "#1e1e20",
+  ink60: "#5c5c60",
+  ink30: "#a9a8a4",
+  ink10: "#dedbd3",
+} as const;
+
+/** Durées en secondes (unité de GSAP). */
+export const durations = {
+  fast: 0.3,
+  base: 0.7,
+  slow: 1.4,
+  /** Floraison complète de la fleur du hero. */
+  bloom: 7,
+} as const;
+
+/** Courbes équivalentes à --ease-ink / --ease-drop, au format GSAP. */
+export const eases = {
+  ink: "expo.out",
+  drop: "power3.inOut",
+  bloom: "power1.inOut",
+} as const;
+
+/**
+ * Convertit une couleur hexadécimale en composantes 0..1, sans conversion
+ * d'espace colorimétrique (les shaders écrivent directement en sRGB).
+ */
+export function hexToRgb01(hex: string): [number, number, number] {
+  const value = parseInt(hex.replace("#", ""), 16);
+  return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
+}
