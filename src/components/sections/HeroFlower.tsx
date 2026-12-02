@@ -14,6 +14,8 @@ const FlowerView = dynamic(() => import("@/components/canvas/flower/FlowerView")
 type Props = {
   /** Hauteur maximale (CSS). La largeur suit les proportions du dessin, sans dépasser le conteneur. */
   maxHeight?: string;
+  /** Retourne le dessin horizontalement (fleurs tournées vers la droite). */
+  mirrored?: boolean;
   className?: string;
 };
 
@@ -22,7 +24,7 @@ type Props = {
  * - Complet / Allégé : floraison animée dans le canvas WebGL global.
  * - Statique ou sans JavaScript : le dessin final, en image fixe.
  */
-export function HeroFlower({ maxHeight = "88svh", className }: Props) {
+export function HeroFlower({ maxHeight = "88svh", mirrored = false, className }: Props) {
   const level = useEffectsLevel();
   const animated = level === "full" || level === "lite";
 
@@ -41,9 +43,11 @@ export function HeroFlower({ maxHeight = "88svh", className }: Props) {
         width={flower.width}
         height={flower.height}
         loading="eager"
-        className="effects-static-only size-full object-contain"
+        className={cn("effects-static-only size-full object-contain", mirrored && "-scale-x-100")}
       />
-      {animated && <FlowerView className="effects-animated-only absolute inset-0" />}
+      {animated && (
+        <FlowerView mirrored={mirrored} className="effects-animated-only absolute inset-0" />
+      )}
     </div>
   );
 }

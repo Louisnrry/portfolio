@@ -27,8 +27,13 @@ function configureTextures(textures: Texture | Texture[]) {
   growth.minFilter = growth.magFilter = NearestFilter;
 }
 
+type Props = {
+  /** Retourne le dessin horizontalement (fleurs tournées vers la droite). */
+  mirrored?: boolean;
+};
+
 /** Plan plein cadre qui dessine la fleur trait par trait. Doit vivre dans une <View>. */
-export function FlowerMesh() {
+export function FlowerMesh({ mirrored = false }: Props) {
   const [ink, growth] = useTexture(["/flower/ink.png", "/flower/growth.png"], configureTextures);
   const materialRef = useRef<ShaderMaterial>(null);
 
@@ -38,9 +43,10 @@ export function FlowerMesh() {
       uGrowth: { value: growth },
       uProgress: { value: 0 },
       uAspect: { value: flower.width / flower.height },
+      uMirror: { value: mirrored ? 1 : 0 },
       uInkColor: { value: hexToRgb01(colors.ink) },
     }),
-    [ink, growth],
+    [ink, growth, mirrored],
   );
 
   // Dessin joué une fois, à l'arrivée sur la page.

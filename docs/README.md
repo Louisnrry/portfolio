@@ -18,7 +18,7 @@ Point d'entrée de toute la documentation du projet. Avant de contribuer (humain
 
 ## Statut
 
-> 🟡 **Socle technique en place, accueil en cours** (la page ne montre que la fleur, dessinée trait par trait). Stack validée : **Next.js + Tailwind**. Les autres choix marqués *« proposé »* ou *« à définir »* ne sont pas encore validés.
+> 🟡 **Socle technique en place, accueil en cours** (la page ne montre que deux fleurs en miroir, dessinées trait par trait). Stack validée : **Next.js + Tailwind**. Les autres choix marqués *« proposé »* ou *« à définir »* ne sont pas encore validés.
 
 ## Règle d'or
 

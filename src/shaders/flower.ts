@@ -10,10 +10,11 @@
  */
 
 export const flowerVertexShader = /* glsl */ `
+uniform float uMirror;  // 1.0 : dessin retourné horizontalement
 varying vec2 vUv;
 
 void main() {
-  vUv = uv;
+  vUv = vec2(mix(uv.x, 1.0 - uv.x, uMirror), uv.y);
   // Plan 1×1 étiré sur tout le viewport de la <View> : pas de caméra nécessaire
   gl_Position = vec4(position.xy * 2.0, 0.0, 1.0);
 }

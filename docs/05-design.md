@@ -31,7 +31,7 @@ Le site est pensé comme une **feuille de papier sur laquelle l'encre vit** : el
 
 ### La fleur du hero
 
-Un dessin à l'encre de Louis (`assets/flower/source.webp`) se **dessine trait par trait** à l'arrivée sur la page, comme tracé au pinceau. **Toutes les branches d'abord** (tiges, feuilles, traits fins), depuis la base ; **les pétales seulement une fois les branches finies**, fleur par fleur. Chaque trait part de sa base (ou du cœur de la fleur) et s'allonge jusqu'à sa pointe ; rien n'apparaît « d'un coup ». Pour l'instant, c'est le seul élément visible de l'accueil, centré à l'écran (`src/app/page.tsx`).
+Un dessin à l'encre de Louis (`assets/flower/source.webp`) se **dessine trait par trait** à l'arrivée sur la page, comme tracé au pinceau. **Toutes les branches d'abord** (tiges, feuilles, traits fins), depuis la base ; **les pétales seulement une fois les branches finies**, fleur par fleur. Chaque trait part de sa base (ou du cœur de la fleur) et s'allonge jusqu'à sa pointe ; rien n'apparaît « d'un coup ». Pour l'instant, c'est le seul élément visible de l'accueil (`src/app/page.tsx`) : le dessin y est **en deux exemplaires côte à côte**, l'original à gauche et son miroir à droite (fleurs tournées vers la droite, prop `mirrored`), tracés en même temps.
 
 - **Carte de tracé** (`public/flower/growth.png`, 16 bits) : le moment où chaque pixel est tracé. Générée par `pnpm flower:map` (`scripts/flower/gen_growth_map.py`) :
   1. découpage du dessin en traits (watershed sur la distance à l'encre : grosses taches coupées en pétales, traits fins en tronçons) ;
@@ -41,7 +41,8 @@ Un dessin à l'encre de Louis (`assets/flower/source.webp`) se **dessine trait p
   5. les petites taches apparaissent quand le pinceau passe à côté.
   Réglages en tête du script (bases des tiges, cœurs et rayons des fleurs, ordre, découpage, vitesse, pauses). `scripts/flower/strokes-preview.png` montre les traits numérotés dans leur ordre (branches en bleu, pétales en rouge).
 - **Shader** (`src/shaders/flower.ts`) : un « pinceau » avance sur la carte ; bord légèrement irrégulier ; l'encre juste tracée est plus diluée puis sèche.
-- **Durée** : `durations.draw` dans `src/lib/tokens.ts` (5,5 s, vitesse constante ; environ 1/3 pour les branches, 2/3 pour les pétales). En développement, la touche **R** rejoue le dessin.
+- **Durée** : `durations.draw` dans `src/lib/tokens.ts` (3,5 s, vitesse constante ; environ 1/3 pour les branches, 2/3 pour les pétales). En développement, la touche **R** rejoue le dessin.
+- **Miroir** : `mirrored` retourne les coordonnées dans le vertex shader (animé) ou l'image en CSS (`-scale-x-100`, Statique).
 - **Niveaux** : Complet et Allégé jouent l'animation ; Statique et sans JavaScript affichent `public/flower/ink.png`.
 
 ### Alternance encre / papier
