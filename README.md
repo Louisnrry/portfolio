@@ -2,7 +2,7 @@
 
 Portfolio personnel : présentation, projets et contact.
 
-> 🟡 En phase de cadrage — le code n'est pas encore initialisé.
+> 🟡 En phase de cadrage — le code n'est pas encore initialisé. Stack : Next.js + TypeScript + Tailwind CSS.
 
 ## Documentation
 

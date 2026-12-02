@@ -8,7 +8,7 @@
 
 ## Design tokens
 
-Toutes les valeurs visuelles passent par des variables CSS dans `src/styles/global.css`. Aucune couleur ou taille « en dur » dans les composants.
+Toutes les valeurs visuelles passent par des variables CSS dans `src/app/globals.css` (bloc `@theme` de Tailwind 4). Aucune couleur ou taille « en dur » dans les composants.
 
 ```css
 :root {
@@ -49,7 +49,7 @@ Toutes les valeurs visuelles passent par des variables CSS dans `src/styles/glob
 
 | Nom | Largeur min |
 |-----|-------------|
-| `sm` | 640 px |
+| `sm` (Tailwind) | 640 px |
 | `md` | 768 px |
 | `lg` | 1024 px |
 | `xl` | 1280 px |

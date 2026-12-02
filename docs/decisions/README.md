@@ -30,4 +30,4 @@ Ce que ça implique (positif et négatif).
 
 | N° | Titre | Statut |
 |----|-------|--------|
-| [0001](0001-choix-de-la-stack.md) | Choix de la stack | Proposé |
+| [0001](0001-choix-de-la-stack.md) | Choix de la stack (Next.js + Tailwind) | Accepté |

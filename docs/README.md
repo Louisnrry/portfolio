@@ -17,8 +17,10 @@ Point d'entrée de toute la documentation du projet. Avant de contribuer (humain
 
 ## Statut
 
-> 🟡 **Projet en phase de cadrage.** Les choix marqués *« proposé »* ne sont pas encore validés par Louis. Ne pas les considérer comme définitifs tant qu'un ADR « Accepté » n'existe pas dans `decisions/`.
+> 🟡 **Projet en phase de cadrage.** Stack validée : **Next.js + Tailwind**. Les autres choix marqués *« proposé »* ou *« à définir »* ne sont pas encore validés.
 
 ## Règle d'or
+
+Les règles Git (commit à chaque changement, push seulement avec accord) sont dans [`CLAUDE.md`](../CLAUDE.md).
 
 Toute décision qui change la stack, l'architecture ou le design doit être documentée **ici** (mise à jour du fichier concerné + nouvel ADR si nécessaire) dans la même pull request que le code.

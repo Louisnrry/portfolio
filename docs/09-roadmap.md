@@ -5,15 +5,15 @@
 - [x] Création du repo GitHub
 - [x] Documentation initiale (`docs/`)
 - [ ] Répondre aux questions ouvertes ([01-vision](01-vision.md), [05-design](05-design.md))
-- [ ] Valider la stack (ADR 0001)
+- [x] Valider la stack : Next.js + Tailwind (ADR 0001)
 
 ## Étape 1 — Socle technique
 
-- [ ] Initialiser Astro + TypeScript strict + Tailwind
+- [ ] Initialiser Next.js (App Router) + TypeScript strict + Tailwind
 - [ ] ESLint, Prettier, `.nvmrc`
 - [ ] CI GitHub Actions
 - [ ] Connexion Vercel + premier déploiement
-- [ ] `BaseLayout` avec SEO
+- [ ] `layout.tsx` racine avec metadata SEO par défaut
 
 ## Étape 2 — Design
 
@@ -24,7 +24,7 @@
 ## Étape 3 — Pages et contenu
 
 - [ ] Accueil
-- [ ] Collection `projects` + page liste + page détail
+- [ ] Chargement des projets MDX (`src/lib/projects.ts`) + page liste + page détail
 - [ ] À propos
 - [ ] Contact
 - [ ] 404

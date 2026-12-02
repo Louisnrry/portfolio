@@ -8,13 +8,13 @@
 
 - Push sur `main` → déploiement en production
 - Chaque pull request → URL de preview automatique
-- Commande de build : `pnpm build` — dossier de sortie : `dist/`
+- Framework détecté automatiquement (Next.js) — commande de build : `pnpm build`
 
-Alternatives équivalentes : Netlify, Cloudflare Pages, GitHub Pages (via action `withastro/action`).
+Alternatives : Netlify ou Cloudflare Pages (support Next.js correct mais moins complet que Vercel).
 
 ## Nom de domaine
 
-_À définir._ Une fois acheté : l'ajouter dans Vercel et renseigner `site` dans `astro.config.mjs` (nécessaire pour le sitemap et les URLs canoniques).
+_À définir._ Une fois acheté : l'ajouter dans Vercel et renseigner `metadataBase` dans `src/app/layout.tsx` (nécessaire pour les URLs canoniques et les images Open Graph) et l'URL de base dans `sitemap.ts`.
 
 ## Intégration continue (GitHub Actions)
 
@@ -22,14 +22,14 @@ Workflow `.github/workflows/ci.yml` à créer, déclenché sur chaque PR et push
 
 1. `pnpm install --frozen-lockfile`
 2. `pnpm lint`
-3. `pnpm check`
+3. `pnpm typecheck`
 4. `pnpm build`
 
 ## Checklist avant mise en production
 
 - [ ] Lighthouse ≥ 95 sur les 4 catégories
 - [ ] Balises meta + image Open Graph sur chaque page
-- [ ] `sitemap.xml` (`@astrojs/sitemap`) et `robots.txt`
+- [ ] `sitemap.xml` et `robots.txt` (via `src/app/sitemap.ts` et `robots.ts`)
 - [ ] Favicon et icônes
 - [ ] Page 404
 - [ ] Aucun lien cassé

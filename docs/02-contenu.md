@@ -20,7 +20,7 @@
 
 ## Fiche projet
 
-Chaque projet est un fichier de contenu (Markdown/MDX) avec ce frontmatter :
+Chaque projet est un fichier `content/projects/<slug>.mdx` avec ce frontmatter (validé par un schéma Zod dans `src/lib/projects.ts`) :
 
 ```yaml
 ---
@@ -28,9 +28,9 @@ title: "Nom du projet"
 slug: "nom-du-projet"
 date: 2026-01-15          # date de fin ou de publication
 category: "web"           # web | design | 3d | autre
-tags: ["Astro", "Figma"]
+tags: ["Next.js", "Figma"]
 summary: "Une phrase qui résume le projet."
-cover: "./cover.jpg"      # image principale (16:9)
+cover: "/projects/nom-du-projet/cover.jpg"  # image principale (16:9), dans public/
 role: "Développeur front-end"
 duration: "3 semaines"
 links:
