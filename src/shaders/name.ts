@@ -53,11 +53,11 @@ void main() {
   vec4 fluid = texture2D(uFluid, vUv) * uFluidOn;
   float stir = fluid.z;
   vec2 uv = vUv - fluid.xy * 0.045;
-  uv += (vec2(noise(p * 18.0 + fluid.xy * 4.0), noise(p * 18.0 + 7.3)) - 0.5) * 0.03 * stir;
+  uv += (vec2(noise(p * 24.0 + fluid.xy * 4.0), noise(p * 24.0 + 7.3)) - 0.5) * 0.015 * stir;
 
   // 2. Encre remuée : elle s'étale (flou) et se dilue
   float ink = texture2D(uText, uv).a;
-  vec2 r = uTexel * (1.0 + 7.0 * stir);
+  vec2 r = uTexel * (1.0 + 3.0 * stir);
   float spread = 0.25 * (
     texture2D(uText, uv + vec2(r.x, 0.0)).a +
     texture2D(uText, uv - vec2(r.x, 0.0)).a +

@@ -20,7 +20,7 @@ Le site est pensé comme une **feuille de papier sur laquelle l'encre vit** : el
 |-------|----|----------------------|
 | **Fleur qui pousse** (validé, en place) | Hero d'accueil | Shader + carte de croissance, voir ci-dessous |
 | Encre qui se diffuse dans l'eau (volume 3D) | À placer | Shader de fluide ou de bruit volumétrique (Three.js / React Three Fiber) |
-| Traînée d'encre qui suit le curseur | Global (desktop uniquement) | Simulation de fluide 2D en WebGL (shader) |
+| **Curseur d'encre** (en place) | Global (niveau Complet, souris) | Rond + petite traînée, shaders maison, voir « Le curseur d'encre » |
 | **Nom écrit à l'encre, déformé au survol** (en place) | Accueil | Texte en texture + shader + simulation de fluide GPU, voir « L'arrivée sur l'accueil » |
 | Texte qui « boit » l'encre en apparaissant | Titres | GSAP SplitText + masque ou filtre SVG (`feTurbulence` + `feDisplacementMap`) |
 | Transition de page en lavis d'encre | Changement de page | Overlay WebGL ou masque SVG animé, orchestré par GSAP |
@@ -53,7 +53,7 @@ Un dessin à l'encre de Louis (`assets/flower/source.webp`) se **dessine trait p
 1. **Les deux fleurs collées se dessinent** (3,5 s). La marge transparente du dessin est compensée (`--glue`) pour qu'elles se touchent.
 2. **Quand les deux ont fini** (événement `flower-drawn`), **elles s'écartent** (`durations.part`, 1,2 s) : GSAP anime la variable CSS `--parted` de 0 à 1, les fleurs ne bougent que par `translate`. L'écart est calculé sur la largeur réelle du nom (mesurée en JS, `--name-w`).
 3. **« Louis Nourry » s'écrit à l'encre** entre elles (`durations.nameWrite`, 1,4 s) : de gauche à droite, front irrégulier, encre fraîche diluée qui sèche.
-4. **Au survol** (niveau Complet, souris uniquement), les lettres se déforment comme de l'encre dans l'eau, puis se reposent en ~1 s.
+4. **Au survol** (niveau Complet, souris uniquement), les lettres se déforment comme de l'encre dans l'eau, très localement autour du curseur, puis se reposent en ~1 s.
 
 Technique :
 
@@ -62,6 +62,15 @@ Technique :
 - **Police et mise en forme** (maquette Figma de Louis) : **SF Pro** Heavy (token `font-sf`), sur deux lignes alignées à gauche, « Nourry » collé sous « Louis » (interligne 0,68), lettres serrées jusqu'à se toucher (-0,08 em). Sa licence interdit de l'héberger sur le web : elle passe par la pile de polices système, donc SF Pro sur Mac / iPhone / iPad, et Segoe UI, Roboto… ailleurs. Le texte redessiné en WebGL reprend la police, la graisse et l'espacement calculés du `<h1>`, ligne par ligne (`[data-line]`), posé sur la ligne de base réelle de chaque ligne.
 - **Niveaux** : Allégé = même séquence sans déformation au survol ; Statique et sans JS = état final directement (fleurs écartées, nom en HTML). Une sécurité ouvre la séquence si une fleur ne signale jamais sa fin.
 - En développement, **R** rejoue toute l'arrivée.
+
+### Le curseur d'encre
+
+En niveau Complet (desktop, souris), le curseur natif est remplacé par **un rond d'encre qui laisse une petite traînée** (`components/canvas/cursor/`, shaders `src/shaders/cursor.ts`) :
+
+- **Trace** (`InkTrail`, ping-pong de textures demi-flottantes à mi-résolution) : à chaque image, la trace s'estompe (durée de vie ~0,12 s) et s'étale légèrement ; le curseur tamponne un segment arrondi entre sa position précédente et l'actuelle (pas de trou quand la souris va vite).
+- **Affichage** : seuil bruité sur la trace → bords d'encre irréguliers, traînée qui s'amincit et pâlit en séchant ; le rond (7 px de rayon) est net, avec un liseré couleur papier pour rester visible sur l'encre noire.
+- Le curseur natif est masqué (`html.ink-cursor`) seulement quand ce curseur est actif ; Allégé, Statique et clavier ne sont pas touchés.
+- Pour passer au-dessus du contenu, **le canvas global est au-dessus de `<main>`** (`z-index: 20`, `pointer-events: none`) ; la vue du curseur est dessinée en dernier (`index` 10).
 
 ### Alternance encre / papier
 

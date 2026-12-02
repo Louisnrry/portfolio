@@ -18,8 +18,9 @@ export default function GlobalCanvas({ level }: Props) {
   return (
     <Canvas
       aria-hidden="true"
-      // R3F pose position: relative en style inline : on le remplace ici
-      style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 0 }}
+      // R3F pose position: relative en style inline : on le remplace ici.
+      // Au-dessus du contenu (le curseur d'encre doit passer par-dessus), sans capter la souris.
+      style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 20 }}
       dpr={level === "full" ? [1, 2] : [1, 1.5]}
       gl={{ alpha: true, antialias: false, powerPreference: "high-performance" }}
     >

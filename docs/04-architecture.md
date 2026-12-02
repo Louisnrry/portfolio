@@ -26,7 +26,7 @@ portfolio/
 │   │   ├── sitemap.ts          # sitemap.xml généré
 │   │   ├── robots.ts           # robots.txt généré
 │   │   └── globals.css         # Tailwind + design tokens
-│   ├── components/             # canvas/flower : fleur ; canvas/name : nom à l'encre + fluide
+│   ├── components/             # canvas/flower : fleur ; canvas/name : nom à l'encre + fluide ; canvas/cursor : curseur d'encre
 │   │   ├── ui/                 # Briques génériques (Button, Tag, Card…)
 │   │   ├── sections/           # Sections de page (Hero, ProjectGrid, Footer…)
 │   │   ├── canvas/             # Scènes et objets 3D (R3F), tous "use client"
@@ -61,7 +61,7 @@ portfolio/
 3. **Tout est statique.** Chaque page est générée au build ; les pages projets via `generateStaticParams`.
 4. **Composants petits et prévisibles.** Un composant = un rôle. Props typées.
 5. **SEO par page.** Chaque `page.tsx` exporte `metadata` ou `generateMetadata` ; les valeurs par défaut sont dans `layout.tsx`.
-6. **La 3D est isolée.** Tout le code WebGL vit dans `components/canvas/` et `shaders/`, est chargé via `next/dynamic` (`ssr: false`) et n'est jamais nécessaire pour lire le contenu. Un seul canvas global partagé (`components/canvas/GlobalCanvas.tsx`).
+6. **La 3D est isolée.** Le canvas global est au-dessus du contenu (`z-index: 20`) mais ne capte jamais la souris (`pointer-events: none`). Tout le code WebGL vit dans `components/canvas/` et `shaders/`, est chargé via `next/dynamic` (`ssr: false`) et n'est jamais nécessaire pour lire le contenu. Un seul canvas global partagé (`components/canvas/GlobalCanvas.tsx`).
    - Pour placer une scène dans la page : une `<div ref>` repère + `<r3f.In><View track={ref}>…</View></r3f.In>` (voir `components/canvas/flower/FlowerView.tsx`). Ne pas utiliser `<View>` hors du canvas avec `View.Port` : avec les chunks chargés à la demande, son tunnel interne ne transmettait rien.
    - Three.js clone les `uniforms` passés à `<shaderMaterial>` : animer `materialRef.current.uniforms`, pas l'objet d'origine.
 7. **Les animations respectent le niveau d'effets.** Tout composant animé lit `useEffectsLevel()` (Complet / Allégé / Statique, voir [05-design.md](05-design.md)). Le niveau est posé sur `<html data-effects>` par un script inline avant le premier rendu ; les classes `effects-static-only` / `effects-animated-only` affichent la bonne version sans flash.

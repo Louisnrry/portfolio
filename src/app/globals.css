@@ -93,3 +93,9 @@ html[data-effects="full"] .hero-name,
 html[data-effects="lite"] .hero-name {
   color: transparent;
 }
+
+/* Curseur d'encre (components/canvas/cursor) : le curseur natif est masqué tant qu'il est actif */
+html.ink-cursor,
+html.ink-cursor * {
+  cursor: none !important;
+}

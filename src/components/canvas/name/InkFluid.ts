@@ -56,7 +56,7 @@ export class InkFluid {
         uPointer: { value: new Vector2() },
         uVelocity: { value: new Vector2() },
         uActive: { value: 0 },
-        uRadius: { value: 0.18 },
+        uRadius: { value: 0.06 }, // rayon d'injection, en part de la hauteur de la zone
       },
       depthTest: false,
       depthWrite: false,

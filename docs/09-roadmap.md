@@ -30,7 +30,7 @@
 - [ ] Prototype : encre qui se diffuse
 - [ ] Prototype : texte qui boit l'encre
 - [ ] Prototype : transition de page en lavis
-- [ ] Prototype : traînée d'encre au curseur
+- [x] Curseur d'encre : rond + petite traînée (shaders maison)
 - [ ] Storyboard de scroll de chaque page (axes, longueurs, transitions — voir [10-scroll](10-scroll.md))
 - [ ] Prototype : section horizontale épinglée + changement d'axe en lavis (desktop et mobile)
 - [ ] Composants UI de base
