@@ -7,6 +7,7 @@
 - [ ] Répondre aux questions ouvertes ([01-vision](01-vision.md), [05-design](05-design.md))
 - [x] Valider la stack : Next.js + Tailwind (ADR 0001)
 - [x] Direction artistique : l'encre, noir et blanc, animations et 3D (ADR 0002)
+- [x] Scroll mixte vertical + horizontal (ADR 0003)
 
 ## Étape 1 — Socle technique
 
@@ -27,6 +28,8 @@
 - [ ] Prototype : texte qui boit l'encre
 - [ ] Prototype : transition de page en lavis
 - [ ] Prototype : traînée d'encre au curseur
+- [ ] Storyboard de scroll de chaque page (axes, longueurs, transitions — voir [10-scroll](10-scroll.md))
+- [ ] Prototype : section horizontale épinglée + changement d'axe en lavis (desktop et mobile)
 - [ ] Composants UI de base
 
 ## Étape 3 — Pages et contenu

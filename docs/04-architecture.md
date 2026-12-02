@@ -26,7 +26,8 @@ portfolio/
 │   │   ├── ui/                 # Briques génériques (Button, Tag, Card…)
 │   │   ├── sections/           # Sections de page (Hero, ProjectGrid, Footer…)
 │   │   ├── canvas/             # Scènes et objets 3D (R3F), tous "use client"
-│   │   └── motion/             # Composants d'animation réutilisables (InkText, InkReveal…)
+│   │   ├── motion/             # Composants d'animation réutilisables (InkText, InkReveal…)
+│   │   └── scroll/             # HorizontalSection, StackedSection, ScrollProgress…
 │   ├── shaders/                # Shaders GLSL (.vert / .frag) : diffusion, fluide, grain
 │   ├── providers/              # SmoothScroll (Lenis + ScrollTrigger), EffectsLevel, Canvas global
 │   ├── hooks/                  # useEffectsLevel, useReducedMotion…

@@ -13,6 +13,7 @@ Point d'entrée de toute la documentation du projet. Avant de contribuer (humain
 | 7 | [07-conventions.md](07-conventions.md) | Code, commits, branches, pull requests |
 | 8 | [08-deploiement.md](08-deploiement.md) | Mise en ligne et CI |
 | 9 | [09-roadmap.md](09-roadmap.md) | Étapes du projet et tâches à venir |
+| 10 | [10-scroll.md](10-scroll.md) | Expérience de scroll (vertical + horizontal) |
 | — | [decisions/](decisions/) | Journal des décisions techniques (ADR) |
 
 ## Statut
