@@ -24,11 +24,18 @@ portfolio/
 │   │   └── globals.css         # Tailwind + design tokens
 │   ├── components/
 │   │   ├── ui/                 # Briques génériques (Button, Tag, Card…)
-│   │   └── sections/           # Sections de page (Hero, ProjectGrid, Footer…)
+│   │   ├── sections/           # Sections de page (Hero, ProjectGrid, Footer…)
+│   │   ├── canvas/             # Scènes et objets 3D (R3F), tous "use client"
+│   │   └── motion/             # Composants d'animation réutilisables (InkText, InkReveal…)
+│   ├── shaders/                # Shaders GLSL (.vert / .frag) : diffusion, fluide, grain
+│   ├── providers/              # SmoothScroll (Lenis + ScrollTrigger), EffectsLevel, Canvas global
+│   ├── hooks/                  # useEffectsLevel, useReducedMotion…
 │   ├── data/
 │   │   └── site.ts             # Nom, liens sociaux, navigation
 │   └── lib/
 │       ├── projects.ts         # Lecture + validation (Zod) des fichiers MDX
+│       ├── tokens.ts           # Design tokens partagés avec GSAP et les shaders
+│       ├── gsap.ts             # Enregistrement unique des plugins GSAP
 │       └── utils.ts            # Fonctions utilitaires (cn(), formatage de dates…)
 ├── .github/workflows/          # CI
 ├── next.config.ts
@@ -45,7 +52,9 @@ portfolio/
 3. **Tout est statique.** Chaque page est générée au build ; les pages projets via `generateStaticParams`.
 4. **Composants petits et prévisibles.** Un composant = un rôle. Props typées.
 5. **SEO par page.** Chaque `page.tsx` exporte `metadata` ou `generateMetadata` ; les valeurs par défaut sont dans `layout.tsx`.
-6. **Accessibilité native.** HTML sémantique d'abord (`header`, `main`, `nav`, `article`), ARIA seulement en complément.
+6. **La 3D est isolée.** Tout le code WebGL vit dans `components/canvas/` et `shaders/`, est chargé via `next/dynamic` (`ssr: false`) et n'est jamais nécessaire pour lire le contenu. Un seul canvas global partagé (drei `View`).
+7. **Les animations respectent le niveau d'effets.** Tout composant animé lit `useEffectsLevel()` (Complet / Allégé / Statique, voir [05-design.md](05-design.md)).
+8. **Accessibilité native.** HTML sémantique d'abord (`header`, `main`, `nav`, `article`), ARIA seulement en complément.
 
 ## Ajouter un projet
 

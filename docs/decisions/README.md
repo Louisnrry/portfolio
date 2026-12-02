@@ -31,3 +31,4 @@ Ce que ça implique (positif et négatif).
 | N° | Titre | Statut |
 |----|-------|--------|
 | [0001](0001-choix-de-la-stack.md) | Choix de la stack (Next.js + Tailwind) | Accepté |
+| [0002](0002-animations-et-3d.md) | Animations et 3D (DA « encre ») | Accepté |

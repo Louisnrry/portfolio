@@ -8,8 +8,7 @@
 | Langage | **TypeScript** (strict) | Typage du contenu et des composants, moins d'erreurs |
 | Styles | **Tailwind CSS 4** + variables CSS | Rapide à écrire, design tokens centralisés via `@theme` |
 | Rendu | **Server Components par défaut**, pages générées statiquement (SSG) | HTML pré-généré → rapide et bon pour le SEO. `"use client"` seulement quand c'est indispensable. |
-| Animations | CSS d'abord, **Motion** (ex-Framer Motion) pour les animations avancées | Respecter `prefers-reduced-motion` |
-| 3D (optionnel) | **React Three Fiber** | Seulement si un besoin réel apparaît, chargé à la demande |
+| Animations et 3D | **GSAP**, **Lenis**, **Three.js / React Three Fiber**, **Motion**, shaders GLSL | Cœur de la direction artistique « encre » : voir la section dédiée ci-dessous et [ADR 0002](decisions/0002-animations-et-3d.md) |
 | Contenu | **MDX** avec frontmatter, validé par **Zod** | Contenu versionné dans le repo, typé |
 | Images | `next/image` | Redimensionnement, lazy loading et formats modernes automatiques |
 | Polices | `next/font` | Auto-hébergées, pas de saut de mise en page |
@@ -18,6 +17,43 @@
 | Gestionnaire de paquets | **pnpm** | Rapide, lockfile fiable |
 | Hébergement | **Vercel** | Créateur de Next.js : zéro configuration, previews par PR |
 | CI | **GitHub Actions** | Lint + typecheck + build sur chaque PR |
+
+## Animations et 3D
+
+La DA « encre » ([05-design.md](05-design.md)) repose sur des animations poussées et de la 3D. Chaque librairie a **un rôle précis** pour éviter que deux outils fassent la même chose.
+
+| Librairie | Rôle | Point fort | Point faible / vigilance |
+|-----------|------|------------|--------------------------|
+| **Three.js** | Moteur 3D WebGL | Référence du web 3D, énorme communauté | Lourd (~150 Ko gzip) → toujours chargé à la demande |
+| **@react-three/fiber** (R3F) | Écrire la scène Three.js en composants React | S'intègre naturellement à Next.js | Composants client uniquement (`"use client"`) |
+| **@react-three/drei** | Helpers R3F (caméras, textures, `PerformanceMonitor`, `View`…) | Évite de réécrire l'existant | N'importer que ce qui sert |
+| **@react-three/postprocessing** | Effets d'image (grain, bruit, déformation) | Grain de papier et bavures d'encre en post-traitement | Coûteux sur mobile → désactivé en niveau Allégé |
+| **Shaders GLSL** (maison) | Effets d'encre : diffusion, fluide, révélation par bruit | Contrôle total sur le rendu, c'est là que se joue l'identité du site | Demande des compétences shader ; à tester sur GPU faible |
+| **GSAP** (+ ScrollTrigger, SplitText, `@gsap/react`) | Timelines, animations liées au scroll, animation du texte | Le plus puissant et précis pour l'orchestration ; tous les plugins sont gratuits | Impératif (pas déclaratif) → toujours passer par `useGSAP()` pour le nettoyage |
+| **Lenis** | Défilement fluide | Léger, se synchronise avec ScrollTrigger | Doit respecter `prefers-reduced-motion` et ne pas casser les ancres |
+| **Motion** (ex-Framer Motion) | Micro-interactions de composants (survol, apparition/disparition d'éléments d'UI) | Déclaratif, très simple pour l'état d'UI | Ne pas l'utiliser pour le scroll ou les timelines → c'est le rôle de GSAP |
+
+### Répartition des rôles
+
+- **GSAP** : tout ce qui suit une timeline ou le scroll (sections, titres, transitions de page).
+- **Motion** : petites animations d'état d'un composant (menu, bouton, carte au survol).
+- **R3F + shaders** : tout ce qui est dessiné dans un `<canvas>`.
+- **CSS** : transitions triviales (couleur au survol, focus).
+
+### Outils de développement
+
+- **leva** : panneau de réglages en direct pour ajuster les paramètres des shaders (dev uniquement).
+- **r3f-perf** : affiche les FPS, appels de dessin et mémoire GPU (dev uniquement).
+- **detect-gpu** ou `PerformanceMonitor` de drei : choisir le niveau d'effets (Complet / Allégé / Statique).
+
+### Règles de performance
+
+- Un **seul `<canvas>` WebGL** partagé pour tout le site (via `View` de drei) plutôt qu'un canvas par section.
+- Le code 3D est chargé avec `next/dynamic` (`ssr: false`) **après** l'affichage du contenu texte.
+- Budget JS initial (hors 3D) : **< 200 Ko gzip**. Le chunk 3D se charge ensuite.
+- Cible : **60 FPS** sur desktop, **≥ 30 FPS** sur mobile milieu de gamme ; sinon on passe en niveau Allégé.
+- Textures compressées (KTX2 / WebP), géométries légères, pas de modèle 3D > 1 Mo sans raison.
+- Mettre le rendu en pause quand le canvas n'est pas visible ou que l'onglet est en arrière-plan.
 
 ## Versions
 

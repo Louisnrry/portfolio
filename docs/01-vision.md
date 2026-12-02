@@ -16,10 +16,13 @@ Créer le portfolio personnel de Louis Nourry : un site qui présente son profil
 2. **Montrer des projets concrets** avec contexte, rôle, résultat et visuels.
 3. **Faciliter le contact** (email, LinkedIn, GitHub, CV téléchargeable).
 4. **Refléter le niveau technique** : le site lui-même est un projet de démonstration (rapide, soigné, accessible).
+5. **Marquer les esprits** : une direction artistique forte autour de l'encre, en noir et blanc, avec des animations et de la 3D très poussées (voir [05-design.md](05-design.md)).
 
 ## Critères de réussite
 
-- Score Lighthouse ≥ 95 sur Performance, Accessibilité, Bonnes pratiques et SEO
+- Score Lighthouse ≥ 85 en Performance (3D et animations comprises), ≥ 95 en Accessibilité, Bonnes pratiques et SEO
+- 60 FPS sur desktop, ≥ 30 FPS sur mobile milieu de gamme
+- Contenu lisible et site utilisable même sans WebGL ni animations
 - Lisible et utilisable sur mobile (dès 360 px de large)
 - Temps de chargement initial < 2 s en 4G
 - Contenu modifiable sans toucher aux composants (fichiers de contenu séparés)
@@ -34,6 +37,6 @@ Créer le portfolio personnel de Louis Nourry : un site qui présente son profil
 ## Questions ouvertes
 
 - [ ] Positionnement principal : développeur, designer, créatif 3D, autre ?
-- [ ] Ton : sobre/professionnel ou plus expérimental/créatif ?
+- [x] Ton : expérimental / créatif — DA « encre », noir et blanc, animations et 3D poussées
 - [ ] Nom de domaine ?
 - [ ] Langue principale du site : FR ou EN ?

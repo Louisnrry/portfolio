@@ -1,49 +1,70 @@
 # 05 — Design
 
-> Statut : **à définir**. Les maquettes de référence (Figma) seront liées ici.
+> Statut : **direction artistique validée : l'encre**. Les détails (polices, maquettes) restent à définir.
+
+## Direction artistique : l'encre
+
+Le site est pensé comme une **feuille de papier sur laquelle l'encre vit** : elle coule, se diffuse, éclabousse, se rétracte. Le visiteur ne lit pas une page figée, il regarde l'encre se poser.
+
+### Principes
+
+1. **Noir et blanc avant tout.** L'encre et le papier. Les nuances viennent de la dilution (gris), pas de la couleur.
+2. **Le mouvement est le langage.** Chaque apparition, transition ou interaction a une raison « encre » : diffusion, goutte, trait de pinceau, tache qui se forme.
+3. **Organique, pas mécanique.** Courbes d'animation douces et irrégulières, bruit (noise), bords imparfaits. Éviter les animations trop lisses ou trop numériques.
+4. **Contraste fort, beaucoup de vide.** Le blanc du papier est un élément de composition, pas un fond par défaut.
+5. **La 3D sert la matière.** Elle rend l'encre (fluide, volume dans l'eau, relief du papier), elle n'est pas là pour faire « effet 3D ».
+
+### Motifs visuels et interactions envisagés
+
+| Motif | Où | Technique pressentie |
+|-------|----|----------------------|
+| Encre qui se diffuse dans l'eau (volume 3D) | Hero d'accueil | Shader de fluide ou de bruit volumétrique (Three.js / React Three Fiber) |
+| Traînée d'encre qui suit le curseur | Global (desktop uniquement) | Simulation de fluide 2D en WebGL (shader) |
+| Texte qui « boit » l'encre en apparaissant | Titres | GSAP SplitText + masque ou filtre SVG (`feTurbulence` + `feDisplacementMap`) |
+| Transition de page en lavis d'encre | Changement de page | Overlay WebGL ou masque SVG animé, orchestré par GSAP |
+| Images de projets révélées par une tache | Cartes et pages projets | Shader de révélation par bruit sur un plan texturé |
+| Grain de papier | Global | Texture en overlay (CSS ou shader léger) |
+| Défilement fluide | Global | Lenis + GSAP ScrollTrigger |
+
+> Ces motifs sont des pistes : chacun sera validé en maquette ou en prototype avant d'être développé.
+
+### Alternance encre / papier
+
+Pas de « mode sombre » classique. Les sections alternent **encre sur papier** (fond clair) et **papier sur encre** (fond noir), comme si l'encre recouvrait la page. Le passage de l'un à l'autre est lui-même une animation.
 
 ## Maquettes
 
 - Lien Figma : _à ajouter_
+- Prototypes d'animation : _à ajouter_ (CodePen, vidéos ou branches de test)
 
 ## Design tokens
 
-Toutes les valeurs visuelles passent par des variables CSS dans `src/app/globals.css` (bloc `@theme` de Tailwind 4). Aucune couleur ou taille « en dur » dans les composants.
+Toutes les valeurs visuelles passent par des variables CSS dans `src/app/globals.css` (bloc `@theme` de Tailwind 4). Aucune couleur, durée ou courbe d'animation « en dur » dans les composants.
 
 ```css
-:root {
-  /* Couleurs — à définir */
-  --color-bg: #ffffff;
-  --color-fg: #111111;
-  --color-muted: #6b6b6b;
-  --color-accent: #3b5bdb;
-  --color-border: #e5e5e5;
+@theme {
+  /* Encre et papier (valeurs de départ, à ajuster en maquette) */
+  --color-paper: #f4f1ea;      /* blanc papier, légèrement chaud */
+  --color-ink: #0b0b0c;        /* noir encre */
+  --color-ink-90: #1e1e20;     /* encre très peu diluée */
+  --color-ink-60: #5c5c60;     /* lavis moyen */
+  --color-ink-30: #a9a8a4;     /* lavis léger */
+  --color-ink-10: #dedbd3;     /* trace d'encre */
 
-  /* Typographie */
-  --font-sans: "Inter", system-ui, sans-serif;
-  --font-display: var(--font-sans);
+  /* Typographie (à définir) */
+  --font-display: "À définir", serif;
+  --font-sans: "À définir", system-ui, sans-serif;
 
-  /* Espacements (échelle de 4 px) */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-4: 1rem;
-  --space-8: 2rem;
-  --space-16: 4rem;
-
-  /* Rayons */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #0e0e0e;
-    --color-fg: #f2f2f2;
-    --color-muted: #9a9a9a;
-    --color-border: #262626;
-  }
+  /* Animation */
+  --ease-ink: cubic-bezier(0.22, 1, 0.36, 1);      /* diffusion : départ rapide, fin très lente */
+  --ease-drop: cubic-bezier(0.55, 0, 0.1, 1);      /* goutte : chute puis impact */
+  --duration-fast: 300ms;
+  --duration-base: 700ms;
+  --duration-slow: 1400ms;
 }
 ```
+
+Les mêmes valeurs sont exportées en TypeScript (`src/lib/tokens.ts`) pour être utilisées dans GSAP et dans les shaders (uniforms).
 
 ## Points de rupture (responsive)
 
@@ -54,20 +75,33 @@ Toutes les valeurs visuelles passent par des variables CSS dans `src/app/globals
 | `lg` | 1024 px |
 | `xl` | 1280 px |
 
-Conception **mobile first**.
+Conception **mobile first**. Sur mobile, les effets les plus lourds sont simplifiés (voir ci-dessous).
+
+## Niveaux d'effets
+
+Le site doit rester beau et utilisable partout. Trois niveaux, choisis automatiquement :
+
+| Niveau | Quand | Ce qui est affiché |
+|--------|-------|--------------------|
+| **Complet** | Desktop / GPU correct | Toute la 3D, fluides, traînée du curseur, transitions WebGL |
+| **Allégé** | Mobile, GPU faible, ou FPS qui chutent | 3D simplifiée (moins de particules, résolution réduite), pas de traînée de curseur, transitions en SVG/CSS |
+| **Statique** | `prefers-reduced-motion: reduce` ou WebGL indisponible | Images fixes d'encre (rendus exportés), apparitions en simple fondu, aucun mouvement continu |
 
 ## Accessibilité (obligatoire)
 
-- Contraste texte ≥ 4.5:1 (AA)
-- Navigation complète au clavier, focus visible
+- Contraste texte ≥ 4.5:1 (AA) — vérifier aussi le texte posé sur les zones animées
+- Navigation complète au clavier, focus visible (style encre, mais toujours net)
 - Toutes les images informatives ont un `alt` ; décoratives : `alt=""`
-- Animations désactivées ou réduites si `prefers-reduced-motion: reduce`
+- Les canvas 3D sont décoratifs : `aria-hidden="true"`, et le contenu ne dépend jamais d'eux
+- `prefers-reduced-motion: reduce` → niveau **Statique**
+- Rien ne clignote plus de 3 fois par seconde
+- Le défilement fluide ne doit pas casser les ancres, la touche Tab ni le zoom navigateur
 - Un seul `<h1>` par page, hiérarchie de titres respectée
 - Lien « Aller au contenu » en début de page
 
 ## Questions ouvertes
 
-- [ ] Palette de couleurs
-- [ ] Typographies (titres / texte)
-- [ ] Mode sombre : automatique, bouton de bascule, ou les deux ?
-- [ ] Style des visuels de projets (mockups, captures brutes, rendus 3D…)
+- [ ] Une couleur d'accent ponctuelle (ex. rouge sceau) ou 100 % noir et blanc ?
+- [ ] Typographies : serif expressive, calligraphique, grotesque brute… ?
+- [ ] Style des visuels de projets : traités en noir et blanc ou laissés en couleur ?
+- [ ] Faut-il un écran de chargement (preloader) mis en scène, ou un affichage immédiat ?

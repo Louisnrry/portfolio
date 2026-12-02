@@ -27,7 +27,10 @@ Workflow `.github/workflows/ci.yml` à créer, déclenché sur chaque PR et push
 
 ## Checklist avant mise en production
 
-- [ ] Lighthouse ≥ 95 sur les 4 catégories
+- [ ] Lighthouse ≥ 85 en Performance, ≥ 95 en Accessibilité, Bonnes pratiques et SEO
+- [ ] 60 FPS sur desktop, ≥ 30 FPS sur un mobile milieu de gamme réel
+- [ ] Les 3 niveaux d'effets testés (Complet / Allégé / Statique), y compris WebGL désactivé
+- [ ] `prefers-reduced-motion` vérifié
 - [ ] Balises meta + image Open Graph sur chaque page
 - [ ] `sitemap.xml` et `robots.txt` (via `src/app/sitemap.ts` et `robots.ts`)
 - [ ] Favicon et icônes

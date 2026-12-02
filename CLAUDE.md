@@ -10,7 +10,8 @@ Instructions pour les agents IA (Claude Code et autres) qui travaillent sur ce r
 ## Avant de modifier quoi que ce soit
 
 - Lire [docs/README.md](docs/README.md), puis le fichier de doc lié à la tâche.
-- Stack : **Next.js (App Router) + TypeScript + Tailwind CSS** (voir [docs/03-stack-technique.md](docs/03-stack-technique.md)).
+- Stack : **Next.js (App Router) + TypeScript + Tailwind CSS**, avec **GSAP, Lenis, Motion et Three.js / React Three Fiber** pour les animations et la 3D (voir [docs/03-stack-technique.md](docs/03-stack-technique.md)).
+- Direction artistique : **l'encre**, noir et blanc (voir [docs/05-design.md](docs/05-design.md)). Tout effet doit prévoir ses niveaux Allégé et Statique.
 - Ne pas changer de stack, de dépendance majeure ou d'architecture sans ADR validé dans `docs/decisions/`.
 - Ne jamais inventer de contenu personnel (bio, projets, dates, chiffres) : laisser un `TODO(contenu)` à la place.
 - Si un comportement change, mettre à jour `docs/` dans le même commit.

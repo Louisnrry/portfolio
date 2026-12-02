@@ -6,6 +6,7 @@
 - [x] Documentation initiale (`docs/`)
 - [ ] Répondre aux questions ouvertes ([01-vision](01-vision.md), [05-design](05-design.md))
 - [x] Valider la stack : Next.js + Tailwind (ADR 0001)
+- [x] Direction artistique : l'encre, noir et blanc, animations et 3D (ADR 0002)
 
 ## Étape 1 — Socle technique
 
@@ -14,11 +15,18 @@
 - [ ] CI GitHub Actions
 - [ ] Connexion Vercel + premier déploiement
 - [ ] `layout.tsx` racine avec metadata SEO par défaut
+- [ ] Socle animation : GSAP + `useGSAP`, Lenis synchronisé avec ScrollTrigger
+- [ ] Socle 3D : canvas global R3F chargé à la demande, `useEffectsLevel()`
 
-## Étape 2 — Design
+## Étape 2 — Design et prototypes d'encre
 
 - [ ] Maquettes Figma (mobile + desktop) des pages principales
-- [ ] Design tokens définitifs
+- [ ] Choix des typographies
+- [ ] Design tokens définitifs (couleurs encre/papier, courbes et durées)
+- [ ] Prototype : encre qui se diffuse (hero 3D)
+- [ ] Prototype : texte qui boit l'encre
+- [ ] Prototype : transition de page en lavis
+- [ ] Prototype : traînée d'encre au curseur
 - [ ] Composants UI de base
 
 ## Étape 3 — Pages et contenu
@@ -32,8 +40,9 @@
 
 ## Étape 4 — Finitions
 
-- [ ] Animations (avec `prefers-reduced-motion`)
-- [ ] Audit accessibilité et performance
+- [ ] Intégration des animations et effets validés sur toutes les pages
+- [ ] Niveaux Allégé et Statique (mobile, GPU faible, `prefers-reduced-motion`, sans WebGL)
+- [ ] Audit accessibilité et performance (FPS sur appareils réels)
 - [ ] Checklist de mise en production ([08-deploiement](08-deploiement.md))
 - [ ] Nom de domaine
 
@@ -41,4 +50,4 @@
 
 - Version anglaise
 - Blog
-- Mode sombre avec bascule manuelle
+- Effets sonores discrets (pinceau, goutte), désactivés par défaut
