@@ -25,7 +25,7 @@
 - [ ] Maquettes Figma (mobile + desktop) des pages principales
 - [ ] Choix des typographies
 - [ ] Design tokens définitifs (couleurs encre/papier, courbes et durées)
-- [x] Hero : fleur dessinée trait par trait (découpage en traits + carte de tracé + shader)
+- [x] Hero : fleur dessinée trait par trait, branches puis pétales (découpage en traits + carte de tracé + shader)
 - [ ] Fleur : régler le rythme (durée, ordre des traits) et décider si elle suit le scroll
 - [ ] Prototype : encre qui se diffuse
 - [ ] Prototype : texte qui boit l'encre

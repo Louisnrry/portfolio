@@ -2,8 +2,10 @@
 
 1. Le dessin est découpé en traits (watershed sur la distance à l'encre : les grosses
    taches sont coupées en pétales, les traits fins en tronçons).
-2. Les traits sont ordonnés comme un dessinateur le ferait : la tige depuis sa base,
-   puis chaque fleur, pétale après pétale en tournant autour du cœur.
+2. Chaque trait est classé « branche » (tige, feuille, trait fin) ou « pétale » (tache
+   large et ramassée). Toutes les branches sont tracées d'abord, depuis la base des
+   tiges ; les pétales ne commencent qu'une fois la dernière branche finie, fleur par
+   fleur, en tournant autour du cœur.
 3. Chaque trait est tracé de son point de départ (côté base ou côté cœur) jusqu'à sa
    pointe, à vitesse de pinceau constante : sa durée dépend de sa longueur.
 4. Les petites taches (éclaboussures, points) apparaissent quand le pinceau passe à côté.
@@ -46,8 +48,8 @@ INK_THRESHOLD = 0.35  # opacité à partir de laquelle un pixel compte comme de 
 # Bases des tiges : le tracé des tiges part d'ici
 STEM_BASES = [(785, 1188), (605, 1562)]
 
-# Fleurs, dans l'ordre où elles sont dessinées (après les tiges).
-# Un trait appartient à une fleur si son centre est à moins de `radius` du cœur
+# Fleurs, dans l'ordre où leurs pétales sont dessinés (après toutes les branches).
+# Un trait peut être un pétale si son centre est à moins de `radius` du cœur
 # (et au-dessus de `y_max` si précisé : en dessous, ce sont des tiges).
 FLOWERS = [
     {"name": "bas", "center": (548, 1392), "radius": 250, "y_max": 1490},
@@ -55,11 +57,16 @@ FLOWERS = [
     {"name": "gauche", "center": (425, 915), "radius": 190},
 ]
 
+# Classement branche / pétale (un trait hors des fleurs est toujours une branche)
+BRANCH_MAX_WIDTH = 9  # demi-épaisseur max (px) : en dessous, c'est une branche
+BRANCH_MIN_ELONGATION = 8  # longueur / demi-épaisseur : au-dessus, c'est une branche (feuille)
+BRANCH_MIN_LENGTH = 60  # dans une fleur, un trait fin plus court (point, étamine) va avec les pétales
+
 PEAK_MIN_DISTANCE = 20  # espacement des germes du découpage : plus petit = traits plus courts
-MIN_STROKE_AREA = 300  # en px : en dessous, c'est une tache qui suit le pinceau voisin
+MIN_STROKE_AREA = 80  # en px : en dessous, c'est une tache qui suit le pinceau voisin
 SPEED_EXPONENT = 0.8  # durée ∝ longueur^exposant (< 1 : les longs traits vont plus vite)
-STROKE_GAP = 0.35  # pause entre deux traits, en part de la durée moyenne d'un trait
-GROUP_GAP = 1.5  # pause entre la tige et une fleur, ou entre deux fleurs (idem)
+STROKE_GAP = 0.1  # pause entre deux traits, en part de la durée moyenne d'un trait
+GROUP_GAP = 0.8  # pause entre les branches et les pétales, et entre deux fleurs (idem)
 
 
 def geodesic(mask, starts):
@@ -111,46 +118,64 @@ def main():
         {**f, "c": to_local(f["center"]), "y_max_l": f.get("y_max", 1e9) - y0} for f in FLOWERS
     ]
 
-    # 2. Groupe et ordre de chaque trait
+    # 2. Classement et ordre de chaque trait
     strokes = []
     for lab, area, (cy, cx) in zip(labels, areas, centroids):
         if area < MIN_STROKE_AREA:
             continue
-        group = 0  # 0 = tiges, 1.. = fleurs
+        mask = seg == lab
+        rows, cols = np.nonzero(mask)
+        r0, r1, c0, c1 = rows.min(), rows.max() + 1, cols.min(), cols.max() + 1
+        sub = mask[r0:r1, c0:c1]
+        width = float(dist[mask].max())
+        # Longueur : diamètre géodésique (aller au plus loin, puis encore au plus loin)
+        d = geodesic(sub, [(rows[0] - r0, cols[0] - c0)])
+        far = np.unravel_index(np.nanargmax(d), d.shape)
+        diameter = float(np.nanmax(geodesic(sub, [far])))
+
+        flower = None
         for i, f in enumerate(flowers_local):
             fy, fx = f["c"]
             if math.hypot(cy - fy, cx - fx) < f["radius"] and cy < f["y_max_l"]:
-                group = i + 1
+                flower = i
                 break
-        mask = seg == lab
-        if group == 0:
-            d = np.where(mask, d_stem, np.inf)
-            start = np.unravel_index(np.argmin(d), d.shape)
-            key = float(d[start])
+        is_branch = flower is None or (
+            diameter >= BRANCH_MIN_LENGTH
+            and (width <= BRANCH_MAX_WIDTH or diameter / width >= BRANCH_MIN_ELONGATION)
+        )
+
+        if is_branch:
+            group = 0
+            dd = np.where(mask, d_stem, np.inf)
+            start = np.unravel_index(np.argmin(dd), dd.shape)
+            key = float(dd[start])
         else:
-            f = flowers_local[group - 1]
+            group = flower + 1
+            f = flowers_local[flower]
             fy, fx = f["c"]
-            yy, xx = np.nonzero(mask)
-            k = np.argmin((yy - fy) ** 2 + (xx - fx) ** 2)
-            start = (yy[k], xx[k])
+            k = np.argmin((rows - fy) ** 2 + (cols - fx) ** 2)
+            start = (rows[k], cols[k])
             # Pétales du centre d'abord, puis en tournant (sens horaire, depuis le bas)
             ring = 0 if math.hypot(cy - fy, cx - fx) < 0.3 * f["radius"] else 1
             angle = (math.atan2(cy - fy, cx - fx) - math.pi / 2) % (2 * math.pi)
             key = ring * 10 + angle
-        strokes.append({"group": group, "key": key, "start": start, "mask": mask})
+
+        # 3. Tracé depuis le départ, à vitesse constante
+        d = geodesic(sub, [(start[0] - r0, start[1] - c0)])
+        length = max(float(np.nanmax(d)), 1.0)
+        strokes.append(
+            {
+                "group": group,
+                "key": key,
+                "start": start,
+                "mask": mask,
+                "box": (r0, r1, c0, c1),
+                "local": np.nan_to_num(d / length, nan=1.0),
+                "duration": length**SPEED_EXPONENT,
+            }
+        )
 
     strokes.sort(key=lambda s: (s["group"], s["key"]))
-
-    # 3. Tracé de chaque trait depuis son départ, à vitesse constante
-    for s in strokes:
-        rows, cols = np.nonzero(s["mask"])
-        r0, r1, c0, c1 = rows.min(), rows.max() + 1, cols.min(), cols.max() + 1
-        sub = s["mask"][r0:r1, c0:c1]
-        d = geodesic(sub, [(s["start"][0] - r0, s["start"][1] - c0)])
-        length = max(float(np.nanmax(d)), 1.0)
-        s["box"] = (r0, r1, c0, c1)
-        s["local"] = np.nan_to_num(d / length, nan=1.0)
-        s["duration"] = length**SPEED_EXPONENT
 
     mean = float(np.mean([s["duration"] for s in strokes]))
     t = 0.0
@@ -164,8 +189,13 @@ def main():
         sub = time[r0:r1, c0:c1]
         m = s["mask"][r0:r1, c0:c1]
         sub[m] = t + s["local"][m] * s["duration"]
+        s["t0"], s["t1"] = t, t + s["duration"]
         t += s["duration"] + STROKE_GAP * mean
     total = t - STROKE_GAP * mean
+    branch_end = max(s["t1"] for s in strokes if s["group"] == 0) / total
+    petal_start = min(s["t0"] for s in strokes if s["group"] > 0) / total
+    assert branch_end < petal_start, "des pétales commencent avant la fin des branches"
+    print(f"branches : 0 → {branch_end:.2f} ; pétales : {petal_start:.2f} → 1")
     time /= total
 
     # 4. Taches et papier : moment du pixel tracé le plus proche
@@ -187,14 +217,23 @@ def main():
         json.dump({"width": int(W), "height": int(H), "strokes": len(strokes)}, fh, indent=2)
         fh.write("\n")
 
-    # Aperçu : couleur = moment du tracé (bleu → rouge), numéro = ordre du trait
-    hue = np.clip(time, 0, 1)
-    color = np.stack([hue, 1 - np.abs(hue - 0.5) * 2, 1 - hue], -1) * 255
+    # Aperçu : branches en bleu, pétales en rouge (clair = tôt, foncé = tard),
+    # numéro = ordre du trait
+    hue = np.clip(time, 0, 1)[..., None]
+    branch_px = np.zeros((H, W), dtype=bool)
+    for s in strokes:
+        if s["group"] == 0:
+            branch_px |= s["mask"]
+    blue = np.array([120, 160, 255]) * (1 - hue) + np.array([10, 30, 140]) * hue
+    red = np.array([255, 170, 150]) * (1 - hue) + np.array([150, 20, 10]) * hue
+    color = np.where(branch_px[..., None], blue, red)
     preview = Image.fromarray(np.where(ink[..., None], color, 255).astype(np.uint8))
     draw = ImageDraw.Draw(preview)
     for i, s in enumerate(strokes):
         y, x = s["start"]
         draw.text((int(x) + 2, int(y) - 4), str(i + 1), fill=(0, 0, 0))
+    n_branches = sum(1 for s in strokes if s["group"] == 0)
+    print(f"{n_branches} branches, {len(strokes) - n_branches} pétales")
     preview.save(OUT_PREVIEW)
 
     print(f"{len(strokes)} traits ({n_orphans} composantes sans germe), {W}×{H}")

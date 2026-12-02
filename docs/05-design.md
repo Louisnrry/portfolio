@@ -31,16 +31,17 @@ Le site est pensé comme une **feuille de papier sur laquelle l'encre vit** : el
 
 ### La fleur du hero
 
-Un dessin à l'encre de Louis (`assets/flower/source.webp`) se **dessine trait par trait** à l'arrivée sur la page, comme tracé au pinceau : la tige depuis sa base, puis chaque fleur, pétale après pétale. Chaque trait part de sa base (ou du cœur de la fleur) et s'allonge jusqu'à sa pointe ; rien n'apparaît « d'un coup ». Pour l'instant, c'est le seul élément visible de l'accueil, centré à l'écran (`src/app/page.tsx`).
+Un dessin à l'encre de Louis (`assets/flower/source.webp`) se **dessine trait par trait** à l'arrivée sur la page, comme tracé au pinceau. **Toutes les branches d'abord** (tiges, feuilles, traits fins), depuis la base ; **les pétales seulement une fois les branches finies**, fleur par fleur. Chaque trait part de sa base (ou du cœur de la fleur) et s'allonge jusqu'à sa pointe ; rien n'apparaît « d'un coup ». Pour l'instant, c'est le seul élément visible de l'accueil, centré à l'écran (`src/app/page.tsx`).
 
 - **Carte de tracé** (`public/flower/growth.png`, 16 bits) : le moment où chaque pixel est tracé. Générée par `pnpm flower:map` (`scripts/flower/gen_growth_map.py`) :
   1. découpage du dessin en traits (watershed sur la distance à l'encre : grosses taches coupées en pétales, traits fins en tronçons) ;
-  2. ordre : tiges depuis leur base, puis les fleurs dans l'ordre configuré, pétales du centre puis en tournant ;
-  3. chaque trait est tracé à vitesse de pinceau constante (durée selon sa longueur), avec une courte pause entre deux traits ;
-  4. les petites taches apparaissent quand le pinceau passe à côté.
-  Réglages en tête du script (bases des tiges, cœurs et rayons des fleurs, ordre, découpage, vitesse, pauses). `scripts/flower/strokes-preview.png` montre les traits numérotés dans leur ordre.
+  2. classement : un trait est une **branche** s'il est hors des fleurs, ou s'il est long (≥ 60 px) et fin ou très allongé ; sinon c'est un **pétale** (taches larges, points et étamines au cœur des fleurs) ;
+  3. ordre : toutes les branches depuis la base des tiges, puis les pétales fleur par fleur (centre, puis en tournant). Le script vérifie qu'aucun pétale ne commence avant la fin des branches ;
+  4. chaque trait est tracé à vitesse de pinceau constante (durée selon sa longueur), avec une courte pause entre deux traits ;
+  5. les petites taches apparaissent quand le pinceau passe à côté.
+  Réglages en tête du script (bases des tiges, cœurs et rayons des fleurs, ordre, découpage, vitesse, pauses). `scripts/flower/strokes-preview.png` montre les traits numérotés dans leur ordre (branches en bleu, pétales en rouge).
 - **Shader** (`src/shaders/flower.ts`) : un « pinceau » avance sur la carte ; bord légèrement irrégulier ; l'encre juste tracée est plus diluée puis sèche.
-- **Durée** : `durations.draw` dans `src/lib/tokens.ts` (10 s, vitesse constante). En développement, la touche **R** rejoue le dessin.
+- **Durée** : `durations.draw` dans `src/lib/tokens.ts` (5,5 s, vitesse constante ; environ 1/3 pour les branches, 2/3 pour les pétales). En développement, la touche **R** rejoue le dessin.
 - **Niveaux** : Complet et Allégé jouent l'animation ; Statique et sans JavaScript affichent `public/flower/ink.png`.
 
 ### Alternance encre / papier
