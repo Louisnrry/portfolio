@@ -1,3 +1,5 @@
+import { waterSampling } from "./water";
+
 /**
  * Shader de tracé de la fleur du hero : les traits se dessinent un par un.
  *
@@ -6,7 +8,8 @@
  * les traits y sont rangés les uns après les autres, chacun allant de son départ
  * à sa pointe. uProgress avance de 0 à 1 et « passe le pinceau » :
  * - bord du pinceau légèrement irrégulier (bruit fin, à l'échelle d'un seul trait) ;
- * - encre fraîche juste tracée : un peu plus diluée, puis elle sèche.
+ * - encre fraîche juste tracée : un peu plus diluée, puis elle sèche ;
+ * - au passage du curseur, l'encre se fend comme dans l'eau (shaders/water.ts).
  */
 
 export const flowerVertexShader = /* glsl */ `
@@ -27,6 +30,7 @@ uniform sampler2D uInk;      // dessin : alpha = quantité d'encre
 uniform sampler2D uGrowth;   // moment de tracé, 16 bits (R = octet fort, G = octet faible)
 uniform float uProgress;     // 0 → 1 : avancement du dessin
 uniform float uAspect;       // largeur / hauteur du dessin
+uniform float uMirror;       // 1.0 : dessin retourné (le déplacement de l'eau l'est aussi)
 uniform vec3 uInkColor;
 
 varying vec2 vUv;
@@ -54,8 +58,13 @@ float noise(vec2 p) {
   );
 }
 
+${waterSampling}
+
 void main() {
-  vec3 g = texture2D(uGrowth, vUv).rgb;
+  vec4 water = waterAt();
+  vec2 uv = waterUv(vUv, water, uMirror);
+
+  vec3 g = texture2D(uGrowth, uv).rgb;
   float t = (g.r * 65280.0 + g.g * 255.0) / 65535.0;
 
   // Le front parcourt un peu plus que [0, 1] : tout est tracé et sec à la fin
@@ -67,8 +76,8 @@ void main() {
   float drawn = smoothstep(0.0, EDGE, lead);
   float wet = 1.0 - smoothstep(0.0, DRYING, lead);
 
-  float ink = texture2D(uInk, vUv).a;
-  float dilution = mix(1.0, 0.55 + 0.25 * n, wet);
+  float ink = texture2D(uInk, uv).a * (1.0 - waterCut(water));
+  float dilution = mix(1.0, 0.55 + 0.25 * n, wet) * waterThinning(water);
 
   float alpha = ink * drawn * dilution;
   if (alpha < 0.002) discard;

@@ -118,11 +118,7 @@ export function Hero() {
               ))}
             </h1>
             {animated && (
-              <NameView
-                textRef={nameRef}
-                interactive={level === "full"}
-                className="absolute -inset-x-[0.6em] -inset-y-[0.45em]"
-              />
+              <NameView textRef={nameRef} className="absolute -inset-x-[0.6em] -inset-y-[0.45em]" />
             )}
           </div>
         </div>

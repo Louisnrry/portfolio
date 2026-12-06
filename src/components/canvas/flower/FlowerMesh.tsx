@@ -16,6 +16,8 @@ import { INTRO_RESET, introEvents, notifyFlowerDrawn } from "@/lib/intro";
 import { colors, durations, eases, hexToRgb01 } from "@/lib/tokens";
 import { flowerFragmentShader, flowerVertexShader } from "@/shaders/flower";
 
+import { inkWaterUniforms, useInkWater } from "../useInkWater";
+
 /** Réglage des textures au chargement (données brutes, pas de mipmaps). */
 function configureTextures(textures: Texture | Texture[]) {
   const [ink, growth] = textures as Texture[];
@@ -46,9 +48,12 @@ export function FlowerMesh({ mirrored = false }: Props) {
       uAspect: { value: flower.width / flower.height },
       uMirror: { value: mirrored ? 1 : 0 },
       uInkColor: { value: hexToRgb01(colors.ink) },
+      ...inkWaterUniforms(),
     }),
     [ink, growth, mirrored],
   );
+  // L'encre se fend au passage du curseur, comme dans l'eau
+  useInkWater(materialRef);
 
   // Dessin joué une fois, à l'arrivée sur la page.
   // TODO(design) : le lier au scroll si le storyboard du hero le prévoit (docs/10-scroll.md).

@@ -1,10 +1,12 @@
+import { waterSampling } from "./water";
+
 /**
  * Shader du nom « Louis Nourry » écrit à l'encre.
  *
  * - Écriture : le nom apparaît de gauche à droite, avec un front irrégulier ;
  *   l'encre fraîche est diluée puis sèche (même langage que la fleur).
- * - Survol : la simulation de fluide (shaders/fluid.ts) déplace l'encre, l'étale
- *   et la dilue là où le curseur est passé ; elle se repose ensuite.
+ * - Survol : « encre dans l'eau » (shaders/water.ts) — le curseur fend les lettres,
+ *   les bords sont repoussés, puis la lettre se reforme en ~1 s.
  */
 
 export const nameVertexShader = /* glsl */ `
@@ -20,11 +22,8 @@ export const nameFragmentShader = /* glsl */ `
 precision highp float;
 
 uniform sampler2D uText;     // texte rendu en 2D : alpha = encre
-uniform sampler2D uFluid;    // état du fluide (rg : vitesse, b : densité)
-uniform float uFluidOn;      // 0 sans interaction (niveau Allégé)
 uniform float uReveal;       // 0 → 1 : écriture du nom
 uniform float uAspect;       // largeur / hauteur de la zone
-uniform vec2 uTexel;         // taille d'un pixel du texte en UV
 uniform vec3 uInkColor;
 
 varying vec2 vUv;
@@ -46,25 +45,15 @@ float noise(vec2 p) {
   );
 }
 
+${waterSampling}
+
 void main() {
   vec2 p = vUv * vec2(uAspect, 1.0);
 
-  // 1. Fluide : déplacement de l'encre, plus un frisson de bruit là où elle est remuée
-  vec4 fluid = texture2D(uFluid, vUv) * uFluidOn;
-  float stir = fluid.z;
-  vec2 uv = vUv - fluid.xy * 0.045;
-  uv += (vec2(noise(p * 24.0 + fluid.xy * 4.0), noise(p * 24.0 + 7.3)) - 0.5) * 0.015 * stir;
-
-  // 2. Encre remuée : elle s'étale (flou) et se dilue
-  float ink = texture2D(uText, uv).a;
-  vec2 r = uTexel * (1.0 + 3.0 * stir);
-  float spread = 0.25 * (
-    texture2D(uText, uv + vec2(r.x, 0.0)).a +
-    texture2D(uText, uv - vec2(r.x, 0.0)).a +
-    texture2D(uText, uv + vec2(0.0, r.y)).a +
-    texture2D(uText, uv - vec2(0.0, r.y)).a
-  );
-  ink = mix(ink, max(ink, spread * 0.9), stir * 0.7);
+  // 1. Eau : le curseur fend les lettres, les bords sont repoussés, puis tout se referme
+  vec4 water = waterAt();
+  vec2 uv = waterUv(vUv, water, 0.0);
+  float ink = texture2D(uText, uv).a * (1.0 - waterCut(water));
 
   // 3. Écriture de gauche à droite, front irrégulier
   float order = vUv.x * 0.88 + noise(p * 6.0) * 0.12;
@@ -74,7 +63,7 @@ void main() {
 
   // 4. Matière : grain léger, encre fraîche ou remuée plus claire
   float grain = 0.9 + 0.1 * noise(p * 160.0);
-  float dilution = mix(1.0, 0.55, wet) * mix(1.0, 0.75, stir) * grain;
+  float dilution = mix(1.0, 0.55, wet) * waterThinning(water) * grain;
 
   float alpha = ink * written * dilution;
   if (alpha < 0.002) discard;

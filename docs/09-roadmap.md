@@ -37,7 +37,7 @@
 
 ## Étape 3 — Pages et contenu
 
-- [ ] Accueil — arrivée en place (fleurs collées → écartement → nom écrit à l'encre, déformé au survol) ; reste du contenu à venir (nom en `<h1>` masqué pour les lecteurs d'écran) ; textes, projets et contact à remettre plus tard
+- [ ] Accueil — arrivée en place (fleurs collées → écartement → nom écrit à l'encre ; nom et fleurs fendus par le curseur comme de l'encre dans l'eau) ; reste du contenu à venir (nom en `<h1>` masqué pour les lecteurs d'écran) ; textes, projets et contact à remettre plus tard
 - [ ] Chargement des projets MDX (`src/lib/projects.ts`) + page liste + page détail
 - [ ] À propos
 - [ ] Contact

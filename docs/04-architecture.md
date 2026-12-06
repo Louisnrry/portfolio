@@ -26,7 +26,7 @@ portfolio/
 │   │   ├── sitemap.ts          # sitemap.xml généré
 │   │   ├── robots.ts           # robots.txt généré
 │   │   └── globals.css         # Tailwind + design tokens
-│   ├── components/             # canvas/flower : fleur ; canvas/name : nom à l'encre + fluide ; canvas/cursor : curseur d'encre
+│   ├── components/             # canvas/flower : fleur ; canvas/name : nom à l'encre ; canvas/cursor : curseur d'encre + champ « encre dans l'eau »
 │   │   ├── ui/                 # Briques génériques (Button, Tag, Card…)
 │   │   ├── sections/           # Sections de page (Hero, ProjectGrid, Footer…)
 │   │   ├── canvas/             # Scènes et objets 3D (R3F), tous "use client"
@@ -45,6 +45,7 @@ portfolio/
 │       ├── effectsLevel.ts     # Niveaux d'effets + script inline de détection
 │       ├── r3fTunnel.ts        # Tunnel vers le canvas global (tunnel-rat)
 │       ├── intro.ts            # Séquence d'arrivée sur l'accueil (fleurs → écartement → nom)
+│       ├── inkWater.ts         # Champ « encre dans l'eau » partagé (écrit par le curseur, lu par l'encre)
 │       └── utils.ts            # Fonctions utilitaires (cn(), formatage de dates…)
 ├── .github/workflows/          # CI
 ├── next.config.ts

@@ -4,20 +4,26 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { Vector2, type ShaderMaterial } from "three";
 
+import { inkWater } from "@/lib/inkWater";
 import { colors, hexToRgb01 } from "@/lib/tokens";
 import { cursorFragmentShader, cursorVertexShader } from "@/shaders/cursor";
 
 import { InkTrail } from "./InkTrail";
+import { InkWater } from "./InkWater";
 
 /** Rayon du rond (px CSS). */
 const DOT_RADIUS = 7;
 /** Rayon du tampon de la traînée (px CSS) : un peu plus petit que le rond. */
 const TRAIL_RADIUS = 6;
 
-/** Curseur d'encre plein écran. Doit vivre dans une <View> qui couvre la fenêtre. */
+/**
+ * Curseur d'encre plein écran. Doit vivre dans une <View> qui couvre la fenêtre.
+ * Pilote aussi le champ « encre dans l'eau » (InkWater) que lisent le nom et les fleurs.
+ */
 export function CursorMesh() {
   const materialRef = useRef<ShaderMaterial>(null);
   const trailRef = useRef<InkTrail | null>(null);
+  const waterRef = useRef<InkWater | null>(null);
   const pointer = useRef({ x: 0, y: 0, prevX: 0, prevY: 0, visible: false, moved: false });
   const width = useThree((state) => state.size.width);
   const height = useThree((state) => state.size.height);
@@ -36,14 +42,19 @@ export function CursorMesh() {
     [],
   );
 
-  // Trace recréée à chaque changement de taille de fenêtre
+  // Trace et champ d'eau recréés à chaque changement de taille de fenêtre
   useEffect(() => {
     const trail = new InkTrail(width, height, TRAIL_RADIUS);
+    const water = new InkWater(width, height);
     trailRef.current = trail;
+    waterRef.current = water;
     materialRef.current?.uniforms.uRes.value.set(width, height);
     return () => {
       trail.dispose();
+      water.dispose();
       trailRef.current = null;
+      waterRef.current = null;
+      inkWater.texture = null;
     };
   }, [width, height]);
 
@@ -81,7 +92,14 @@ export function CursorMesh() {
     if (!material || !trail) return;
     const p = pointer.current;
 
-    trail.step(state.gl, delta, { x: p.prevX, y: p.prevY }, p, p.visible && p.moved);
+    const from = { x: p.prevX, y: p.prevY };
+    const active = p.visible && p.moved;
+    trail.step(state.gl, delta, from, p, active);
+    const water = waterRef.current;
+    if (water) {
+      water.step(state.gl, delta, from, p, active);
+      inkWater.texture = water.texture;
+    }
     p.prevX = p.x;
     p.prevY = p.y;
     p.moved = false;

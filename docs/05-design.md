@@ -21,7 +21,8 @@ Le site est pensé comme une **feuille de papier sur laquelle l'encre vit** : el
 | **Fleur qui pousse** (validé, en place) | Hero d'accueil | Shader + carte de croissance, voir ci-dessous |
 | Encre qui se diffuse dans l'eau (volume 3D) | À placer | Shader de fluide ou de bruit volumétrique (Three.js / React Three Fiber) |
 | **Curseur d'encre** (en place) | Global (niveau Complet, souris) | Rond + petite traînée, shaders maison, voir « Le curseur d'encre » |
-| **Nom écrit à l'encre, déformé au survol** (en place) | Accueil | Texte en texture + shader + simulation de fluide GPU, voir « L'arrivée sur l'accueil » |
+| **Nom écrit à l'encre** (en place) | Accueil | Texte en texture + shader, voir « L'arrivée sur l'accueil » |
+| **Encre dans l'eau** (en place) | Nom et fleurs (niveau Complet, souris) | Champ partagé en coordonnées d'écran + shaders maison, voir « L'encre dans l'eau » |
 | Texte qui « boit » l'encre en apparaissant | Titres | GSAP SplitText + masque ou filtre SVG (`feTurbulence` + `feDisplacementMap`) |
 | Transition de page en lavis d'encre | Changement de page | Overlay WebGL ou masque SVG animé, orchestré par GSAP |
 | Images de projets révélées par une tache | Cartes et pages projets | Shader de révélation par bruit sur un plan texturé |
@@ -53,20 +54,29 @@ Un dessin à l'encre de Louis (`assets/flower/source.webp`) se **dessine trait p
 1. **Les deux fleurs collées se dessinent** (3,5 s). La marge transparente du dessin est compensée (`--glue`) pour qu'elles se touchent.
 2. **Quand les deux ont fini** (événement `flower-drawn`), **elles s'écartent** (`durations.part`, 1,2 s) : GSAP anime la variable CSS `--parted` de 0 à 1, les fleurs ne bougent que par `translate`. L'écart est calculé sur la largeur réelle du nom (mesurée en JS, `--name-w`).
 3. **« Louis Nourry » s'écrit à l'encre** entre elles (`durations.nameWrite`, 1,4 s) : de gauche à droite, front irrégulier, encre fraîche diluée qui sèche.
-4. **Au survol** (niveau Complet, souris uniquement), les lettres se déforment comme de l'encre dans l'eau, très localement autour du curseur, puis se reposent en ~1 s.
+4. **Au passage du curseur** (niveau Complet, souris uniquement), les lettres se fendent comme de l'encre dans l'eau, puis se reforment (voir « L'encre dans l'eau »).
 
 Technique :
 
 - **Le nom est un vrai `<h1>`** (accessibilité, SEO). En Complet / Allégé, son texte est transparent et il est redessiné en WebGL (`components/canvas/name/`) : le texte est rendu dans un canvas 2D avec la police et la position du `<h1>`, puis passé au shader `src/shaders/name.ts`.
-- **Déformation** : petite simulation de fluide sur GPU (`InkFluid`, `src/shaders/fluid.ts`), en ping-pong entre deux textures demi-flottantes : advection semi-lagrangienne, diffusion, dissipation ; le curseur injecte vitesse et densité. Le shader du nom déplace l'encre selon la vitesse, l'étale et la dilue selon la densité. Pas de projection de pression : bien moins coûteux, suffisant pour un tourbillon d'encre.
 - **Police et mise en forme** (maquette Figma de Louis) : **SF Pro** Heavy (token `font-sf`), sur deux lignes alignées à gauche, « Nourry » collé sous « Louis » (interligne 0,68), lettres serrées jusqu'à se toucher (-0,08 em). Sa licence interdit de l'héberger sur le web : elle passe par la pile de polices système, donc SF Pro sur Mac / iPhone / iPad, et Segoe UI, Roboto… ailleurs. Le texte redessiné en WebGL reprend la police, la graisse et l'espacement calculés du `<h1>`, ligne par ligne (`[data-line]`), posé sur la ligne de base réelle de chaque ligne.
-- **Niveaux** : Allégé = même séquence sans déformation au survol ; Statique et sans JS = état final directement (fleurs écartées, nom en HTML). Une sécurité ouvre la séquence si une fleur ne signale jamais sa fin.
+- **Niveaux** : Allégé = même séquence sans réaction au curseur ; Statique et sans JS = état final directement (fleurs écartées, nom en HTML). Une sécurité ouvre la séquence si une fleur ne signale jamais sa fin.
 - En développement, **R** rejoue toute l'arrivée.
+
+### L'encre dans l'eau
+
+Le nom **et les fleurs** se comportent comme de l'encre dans l'eau (niveau Complet, souris) : **le curseur fend l'encre comme un doigt dans l'eau** — la lettre ou le pétale s'ouvre, les bords sont repoussés de part et d'autre du passage, avec un léger sillage dans le sens du geste — puis **l'encre se reforme en ~1 s**, la fente se refermant des bords vers le centre.
+
+- **Selon la vitesse** : un passage lent (< 150 px/s) écarte à peine l'encre ; un geste rapide (≥ 1 400 px/s) coupe franchement, fente jusqu'à ~70 px de large.
+- **Champ partagé** (`InkWater`, `src/shaders/water.ts`) : une texture en coordonnées d'écran (px CSS), en ping-pong à mi-résolution, pilotée par le curseur d'encre. Canaux : `rg` = déplacement de l'encre (px), `b` = coupure. À chaque image : diffusion légère, résorption (coupure ~0,85 s, poussée ~0,6 s), puis tampon du segment parcouru par le curseur.
+- **Lecture** : chaque shader d'encre inclut `waterSampling` et lit le champ sous son pixel (`gl_FragCoord`) : il va chercher l'encre à la position déplacée, masque la fente (bords bruités) et éclaircit l'encre au bord. Le branchement se fait avec `useInkWater(materialRef)` (`components/canvas/useInkWater.ts`). Une nouvelle scène d'encre réagit donc au curseur en deux lignes.
+- Réglages : vitesses et durées en tête de `InkWater.ts` ; largeur de la fente et poussée dans `waterFragmentShader`.
 
 ### Le curseur d'encre
 
 En niveau Complet (desktop, souris), le curseur natif est remplacé par **un rond d'encre qui laisse une petite traînée** (`components/canvas/cursor/`, shaders `src/shaders/cursor.ts`) :
 
+- Il pilote aussi le champ « encre dans l'eau » ci-dessus.
 - **Trace** (`InkTrail`, ping-pong de textures demi-flottantes à mi-résolution) : à chaque image, la trace s'estompe (durée de vie ~0,12 s) et s'étale légèrement ; le curseur tamponne un segment arrondi entre sa position précédente et l'actuelle (pas de trou quand la souris va vite).
 - **Affichage** : seuil bruité sur la trace → bords d'encre irréguliers, traînée qui s'amincit et pâlit en séchant ; le rond (7 px de rayon) est net, avec un liseré couleur papier pour rester visible sur l'encre noire.
 - Le curseur natif est masqué (`html.ink-cursor`) seulement quand ce curseur est actif ; Allégé, Statique et clavier ne sont pas touchés.

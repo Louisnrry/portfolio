@@ -2,21 +2,19 @@
 
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
-import { CanvasTexture, LinearFilter, NoColorSpace, Vector2, type ShaderMaterial } from "three";
+import { CanvasTexture, LinearFilter, NoColorSpace, type ShaderMaterial } from "three";
 
 import { nameReveal } from "@/lib/intro";
 import { colors, hexToRgb01 } from "@/lib/tokens";
 import { nameFragmentShader, nameVertexShader } from "@/shaders/name";
 
-import { InkFluid } from "./InkFluid";
+import { inkWaterUniforms, useInkWater } from "../useInkWater";
 
 type Props = {
   /** Le <h1> dont on reprend le texte, la police et la position. */
   textRef: RefObject<HTMLElement | null>;
   /** La zone (un peu plus grande que le texte) où le nom est dessiné. */
   trackRef: RefObject<HTMLElement | null>;
-  /** Déformation au survol (niveau Complet, souris). */
-  interactive: boolean;
 };
 
 const MAX_DPR = 2;
@@ -58,21 +56,21 @@ function drawText(text: HTMLElement, track: HTMLElement) {
   return { canvas, aspect: area.width / area.height };
 }
 
-/** Le nom écrit à l'encre, déformé comme un fluide au survol. Doit vivre dans une <View>. */
-export function NameMesh({ textRef, trackRef, interactive }: Props) {
+/**
+ * Le nom écrit à l'encre ; au passage du curseur, les lettres se fendent comme de
+ * l'encre dans l'eau puis se reforment (champ partagé, voir shaders/water.ts).
+ * Doit vivre dans une <View>.
+ */
+export function NameMesh({ textRef, trackRef }: Props) {
   const materialRef = useRef<ShaderMaterial>(null);
-  const fluidRef = useRef<InkFluid | null>(null);
-  const pointer = useRef({ x: -1, y: -1, inside: false, prevX: 0, prevY: 0, ready: false });
 
   const uniforms = useMemo(
     () => ({
       uText: { value: null as CanvasTexture | null },
-      uFluid: { value: null as unknown },
-      uFluidOn: { value: 0 },
       uReveal: { value: 0 },
       uAspect: { value: 4 },
-      uTexel: { value: new Vector2(1 / 1024, 1 / 256) },
       uInkColor: { value: hexToRgb01(colors.ink) },
+      ...inkWaterUniforms(),
     }),
     [],
   );
@@ -93,16 +91,8 @@ export function NameMesh({ textRef, trackRef, interactive }: Props) {
       texture.colorSpace = NoColorSpace;
       texture.minFilter = texture.magFilter = LinearFilter;
       texture.generateMipmaps = false;
-      const u = material.uniforms;
-      u.uText.value = texture;
-      u.uAspect.value = aspect;
-      u.uTexel.value.set(1 / canvas.width, 1 / canvas.height);
-
-      if (interactive) {
-        fluidRef.current?.dispose();
-        fluidRef.current = new InkFluid(aspect);
-        u.uFluidOn.value = 1;
-      }
+      material.uniforms.uText.value = texture;
+      material.uniforms.uAspect.value = aspect;
     };
 
     const observer = new ResizeObserver(redraw);
@@ -112,55 +102,14 @@ export function NameMesh({ textRef, trackRef, interactive }: Props) {
     return () => {
       observer.disconnect();
       texture?.dispose();
-      fluidRef.current?.dispose();
-      fluidRef.current = null;
     };
-  }, [textRef, trackRef, interactive]);
+  }, [textRef, trackRef]);
 
-  // Position du curseur (la souris seulement : rien au toucher)
-  useEffect(() => {
-    if (!interactive) return;
-    const onMove = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
-      const track = trackRef.current;
-      if (!track) return;
-      const r = track.getBoundingClientRect();
-      const p = pointer.current;
-      p.x = (event.clientX - r.left) / r.width;
-      p.y = 1 - (event.clientY - r.top) / r.height;
-      p.inside = p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1;
-    };
-    const onLeave = () => {
-      pointer.current.inside = false;
-    };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    document.documentElement.addEventListener("pointerleave", onLeave);
-    return () => {
-      window.removeEventListener("pointermove", onMove);
-      document.documentElement.removeEventListener("pointerleave", onLeave);
-    };
-  }, [interactive, trackRef]);
-
-  useFrame((state, delta) => {
+  useFrame(() => {
     const material = materialRef.current;
-    if (!material) return;
-    material.uniforms.uReveal.value = nameReveal.value;
-
-    const fluid = fluidRef.current;
-    if (!fluid) return;
-    const p = pointer.current;
-    const dt = Math.max(delta, 1e-3);
-    const velocity = p.ready
-      ? { x: (p.x - p.prevX) / dt, y: (p.y - p.prevY) / dt }
-      : { x: 0, y: 0 };
-    p.prevX = p.x;
-    p.prevY = p.y;
-    p.ready = p.inside;
-    // Le nom ne réagit qu'une fois écrit
-    const active = p.inside && nameReveal.value > 0.6;
-    fluid.step(state.gl, delta, p, velocity, active);
-    material.uniforms.uFluid.value = fluid.texture;
+    if (material) material.uniforms.uReveal.value = nameReveal.value;
   });
+  useInkWater(materialRef);
 
   return (
     <mesh frustumCulled={false}>
