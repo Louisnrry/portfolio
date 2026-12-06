@@ -15,8 +15,8 @@ import {
 
 import { waterFragmentShader, waterVertexShader } from "@/shaders/water";
 
-/** Le champ est calculé à mi-résolution de l'écran. */
-const SCALE = 0.5;
+/** Résolution du champ : pleine résolution (px CSS), pour que les coupures fines restent nettes. */
+const SCALE = 1;
 /** Temps de résorption (s) : la coupure se referme en ~1 s, l'encre repoussée revient un peu avant. */
 const CUT_LIFETIME = 0.85;
 const PUSH_LIFETIME = 0.6;

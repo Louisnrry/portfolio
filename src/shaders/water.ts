@@ -63,8 +63,8 @@ void main() {
     vec2 normal = d > 1e-3 ? offset / d : vec2(0.0);
     vec2 direction = len2 > 1e-4 ? ab * inversesqrt(len2) : vec2(0.0);
 
-    // Demi-largeur de la coupure : plus le geste est rapide, plus elle est large
-    float core = mix(12.0, 34.0, uStrength);
+    // Demi-largeur de la coupure (px) : fine, un peu plus large si le geste est rapide
+    float core = mix(3.0, 10.0, uStrength);
     float cut = exp(-(d * d) / (core * core)) * k;
 
     // Les bords sont repoussés vers l'extérieur (seulement hors de la fente, sinon

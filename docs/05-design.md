@@ -67,8 +67,8 @@ Technique :
 
 Le nom **et les fleurs** se comportent comme de l'encre dans l'eau (niveau Complet, souris) : **le curseur fend l'encre comme un doigt dans l'eau** — la lettre ou le pétale s'ouvre, les bords sont repoussés de part et d'autre du passage, avec un léger sillage dans le sens du geste — puis **l'encre se reforme en ~1 s**, la fente se refermant des bords vers le centre.
 
-- **Selon la vitesse** : un passage lent (< 150 px/s) écarte à peine l'encre ; un geste rapide (≥ 1 400 px/s) coupe franchement, fente jusqu'à ~70 px de large.
-- **Champ partagé** (`InkWater`, `src/shaders/water.ts`) : une texture en coordonnées d'écran (px CSS), en ping-pong à mi-résolution, pilotée par le curseur d'encre. Canaux : `rg` = déplacement de l'encre (px), `b` = coupure. À chaque image : diffusion légère, résorption (coupure ~0,85 s, poussée ~0,6 s), puis tampon du segment parcouru par le curseur.
+- **Selon la vitesse** : un passage lent (< 150 px/s) écarte à peine l'encre ; un geste rapide (≥ 1 400 px/s) coupe franchement. La fente reste **fine** : ~6 à ~20 px de large selon la vitesse.
+- **Champ partagé** (`InkWater`, `src/shaders/water.ts`) : une texture en coordonnées d'écran (px CSS), en ping-pong en pleine résolution (pour garder la fente nette), pilotée par le curseur d'encre. Canaux : `rg` = déplacement de l'encre (px), `b` = coupure. À chaque image : diffusion légère, résorption (coupure ~0,85 s, poussée ~0,6 s), puis tampon du segment parcouru par le curseur.
 - **Lecture** : chaque shader d'encre inclut `waterSampling` et lit le champ sous son pixel (`gl_FragCoord`) : il va chercher l'encre à la position déplacée, masque la fente (bords bruités) et éclaircit l'encre au bord. Le branchement se fait avec `useInkWater(materialRef)` (`components/canvas/useInkWater.ts`). Une nouvelle scène d'encre réagit donc au curseur en deux lignes.
 - Réglages : vitesses et durées en tête de `InkWater.ts` ; largeur de la fente et poussée dans `waterFragmentShader`.
 
