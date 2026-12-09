@@ -61,6 +61,7 @@ Technique :
 - **Le nom est un vrai `<h1>`** (accessibilité, SEO). En Complet / Allégé, son texte est transparent et il est redessiné en WebGL (`components/canvas/name/`) : le texte est rendu dans un canvas 2D avec la police et la position du `<h1>`, puis passé au shader `src/shaders/name.ts`.
 - **Police et mise en forme** (maquette Figma de Louis) : **SF Pro** Heavy (token `font-sf`), sur deux lignes alignées à gauche, « Nourry » collé sous « Louis » (interligne 0,68), lettres serrées jusqu'à se toucher (-0,08 em). Sa licence interdit de l'héberger sur le web : elle passe par la pile de polices système, donc SF Pro sur Mac / iPhone / iPad, et Segoe UI, Roboto… ailleurs. Le texte redessiné en WebGL reprend la police, la graisse et l'espacement calculés du `<h1>`, ligne par ligne (`[data-line]`), posé sur la ligne de base réelle de chaque ligne.
 - **Niveaux** : Allégé = même séquence sans réaction au curseur ; Statique et sans JS = état final directement (fleurs écartées, nom en HTML). Une sécurité ouvre la séquence si une fleur ne signale jamais sa fin.
+- **Scroll bloqué pendant l'arrivée** (Complet / Allégé) : on ne peut pas scroller tant que le nom n'est pas entièrement écrit, pour ne pas déclencher la plongée dans le « i » avant la fin de l'intro (voir `docs/10-scroll.md`).
 - En développement, **R** rejoue toute l'arrivée.
 
 ### La plongée dans le « i »

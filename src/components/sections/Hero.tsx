@@ -9,6 +9,7 @@ import { useEffectsLevel } from "@/hooks/useEffectsLevel";
 import { findGlyphDot } from "@/lib/glyphDot";
 import { FLOWER_DRAWN, heroZoom, INTRO_RESET, introEvents, nameReveal } from "@/lib/intro";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { setScrollLocked } from "@/lib/scrollLock";
 import { colors, durations } from "@/lib/tokens";
 
 import { HeroFlower } from "./HeroFlower";
@@ -69,13 +70,15 @@ export function Hero() {
     return () => observer.disconnect();
   }, []);
 
-  // Écartement des fleurs puis écriture du nom, quand les deux fleurs sont dessinées
+  // Écartement des fleurs puis écriture du nom, quand les deux fleurs sont dessinées.
+  // Le scroll reste bloqué jusqu'à ce que le nom soit entièrement écrit.
   useGSAP(
     () => {
       if (!animated || !stageRef.current) return;
       nameReveal.value = 0;
+      setScrollLocked(true);
       const timeline = gsap
-        .timeline({ paused: true })
+        .timeline({ paused: true, onComplete: () => setScrollLocked(false) })
         .to(stageRef.current, { "--parted": 1, duration: durations.part, ease: "power3.inOut" })
         .to(
           nameReveal,
@@ -94,6 +97,7 @@ export function Hero() {
       const onReset = () => {
         drawn = 0;
         timeline.pause(0);
+        setScrollLocked(true);
       };
       const safety = gsap.delayedCall(SAFETY_DELAY, open);
 
@@ -101,6 +105,7 @@ export function Hero() {
       introEvents.addEventListener(INTRO_RESET, onReset);
       return () => {
         safety.kill();
+        setScrollLocked(false);
         introEvents.removeEventListener(FLOWER_DRAWN, onDrawn);
         introEvents.removeEventListener(INTRO_RESET, onReset);
       };
