@@ -44,6 +44,7 @@ Le scroll est **l'élément central de la navigation** : le visiteur ne fait pas
 - **GSAP ScrollTrigger** : épinglage, sections horizontales, `containerAnimation`, snap, déclencheurs.
 - **Synchronisation** : Lenis pilote le temps de GSAP (`gsap.ticker`) et appelle `ScrollTrigger.update` à chaque frame. Mise en place une seule fois dans `providers/SmoothScroll.tsx`.
 - **`gsap.matchMedia()`** : définir des chorégraphies différentes selon la taille d'écran et `prefers-reduced-motion`.
+- **Pas d'élément `fixed` dans un élément épinglé** : hors de la plage d'épinglage, GSAP le décale par `transform`, et un `fixed` à l'intérieur suit alors son parent au lieu de l'écran. Les calques fixes (ex. la `<View>` de la montagne, qui doit être à l'écran dès la plongée dans le « i ») vivent hors de l'élément épinglé.
 
 ## Mobile
 

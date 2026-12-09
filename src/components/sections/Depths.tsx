@@ -136,19 +136,21 @@ export function Depths() {
           className="effects-static-only pointer-events-none origin-[50%_15%] scale-110 object-cover"
         />
         {animated && (
-          <>
-            {/* Mise en page des compétences : redessinées à l'encre sur la neige (WebGL) */}
-            <div ref={pagesRef} className="absolute inset-0">
-              {pages}
-            </div>
-            <MountainView
-              level={level}
-              pagesRef={pagesRef}
-              className="effects-animated-only pointer-events-none fixed inset-0"
-            />
-          </>
+          /* Mise en page des compétences : redessinées à l'encre sur la neige (WebGL) */
+          <div ref={pagesRef} className="absolute inset-0">
+            {pages}
+          </div>
         )}
       </div>
+      {/* Hors de la scène épinglée : un parent transformé par l'épinglage casserait le
+          `fixed`, et la montagne ne serait plus à l'écran pendant la plongée (Hero) */}
+      {animated && (
+        <MountainView
+          level={level}
+          pagesRef={pagesRef}
+          className="effects-animated-only pointer-events-none fixed inset-0"
+        />
+      )}
       {/* Statique et sans JS : une page blanche par compétence */}
       {!animated && pages}
     </section>
