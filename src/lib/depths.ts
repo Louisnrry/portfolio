@@ -1,3 +1,5 @@
+import { PATCHES } from "./skillsTour";
+
 /**
  * État de la scène de la montagne, partagé entre le DOM (GSAP) et le canvas WebGL.
  *
@@ -11,6 +13,11 @@
  *   - light   : éclairage, de DIM (dans le point) à 1 (dans le noir) ;
  *   - frame   : cadre de la scène en coordonnées normalisées (centre x, y et échelle) ;
  *   - clip    : disque du point en px CSS, origine en bas à gauche (x, y, rayon, 1 = actif).
+ * - tour : parcours des compétences (src/lib/skillsTour.ts), écrit par Depths au scroll :
+ *   - s       : position dans le parcours (0 → TOUR_LENGTH) ;
+ *   - active, dive, turn… : état calculé par tourState(s) ;
+ *   - reveal  : écriture du texte de chaque page (0 → 1). Une page écrite le reste :
+ *     son texte reste sur la neige, même si l'on remonte.
  */
 export const depthsScene = {
   inDepths: false,
@@ -18,4 +25,13 @@ export const depthsScene = {
   light: 0,
   frame: { x: 0, y: 0, scale: 1 },
   clip: { x: 0, y: 0, radius: 0, on: 0 },
+  tour: {
+    s: 0,
+    active: -1,
+    dive: 0,
+    turnFrom: -1,
+    turnTo: 0,
+    turnT: 0,
+    reveal: PATCHES.map(() => ({ value: 0, started: false })),
+  },
 };

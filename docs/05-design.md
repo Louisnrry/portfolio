@@ -128,7 +128,7 @@ Une montagne 3D en noir et blanc, **sur fond noir** : silhouette inspirée de l'
 
 `src/components/sections/Depths.tsx`, scène dans `components/canvas/mountain/` :
 
-- **Rotation** : la montagne fait **un tour complet sur elle-même en 2 min**, en continu (la caméra, les lumières et la neige ne tournent pas). Le tour n'avance que lorsqu'elle est visible : elle apparaît toujours de face. Sa `<div>` repère est **fixe sur tout l'écran** : elle reste en place pendant qu'on scrolle dans la section.
+- **Rotation** : avant le parcours des compétences, la montagne fait **un tour complet sur elle-même en 2 min**, en continu (la caméra, les lumières et la neige ne tournent pas). Le tour n'avance que lorsqu'elle est visible : elle apparaît toujours de face. Pendant le parcours, c'est le scroll qui la fait tourner (voir « Le parcours des compétences »). Sa `<div>` repère est **fixe sur tout l'écran** : elle reste en place pendant qu'on scrolle dans la section.
 - **Apparition dans le point du « i »** : à partir de 40 % de la plongée (fondu jusqu'à 50 %), la scène apparaît **toute petite dans le point**, **assombrie** (35 % de son éclairage). Elle est réduite à la largeur du point, centrée sur lui et découpée par son disque, puis **grandit avec lui** jusqu'à occuper tout l'écran. `Hero` publie la position et le rayon du point à l'écran (`heroZoom.dotX`, `dotY`, `dotRadius` dans `src/lib/intro.ts`) ; le cadre est appliqué dans les shaders (`src/shaders/frame.ts`).
 - **Éclairage** : une fois **entré dans le noir** (95 % de la plongée, écran entièrement noir), elle **s'éclaire en ~2 s** (dans le temps, pas au scroll). Si l'on remonte, elle s'assombrit vite, puis disparaît sous 40 %. Dans la section Depths, elle est plein écran et éclairée. État partagé : `depthsScene` dans `src/lib/depths.ts`, recalculé à chaque image par `MountainView`.
 - **Cadrage à fond perdu** : caméra de la scène Blender (position, cible), champ resserré (30° en horizontal au lieu de 39,6°) ; le champ vertical reste entre 19° et 27° pour garder le sommet dans l'image sur écran très large et faire déborder la montagne sur les côtés sur écran étroit.
@@ -136,7 +136,25 @@ Une montagne 3D en noir et blanc, **sur fond noir** : silhouette inspirée de l'
 - **Flocons** (`src/shaders/snow.ts`, `Snow.tsx`) : très clairsemés (70 en Complet, 35 en Allégé), petits, peu opaques, couleur papier. **Tout le mouvement est dans le shader** : chaque flocon a une position de départ aléatoire fixe et tombe en boucle dans une boîte autour de la montagne, avec un balancement. Ils passent devant et derrière la montagne (test de profondeur), les plus proches sont plus gros et plus flous.
 - **Vent du curseur** (Complet, souris) : les flocons à moins de ~220 px du curseur sont poussés dans le sens du geste, selon sa vitesse, puis reprennent leur chute quand le geste se calme.
 - **Niveaux** : Complet = GLB complet + 70 flocons + vent ; Allégé = `mountain-lite.glb` + 35 flocons, sans vent (apparition dans le point et rotation dans les deux) ; Statique et sans JS = `mountain.webp` à fond perdu (`object-cover`), sans flocons.
-- TODO(contenu) : le futur contenu de la section devra tenir compte du canvas global, qui est dessiné au-dessus du DOM (la montagne couvrirait du texte placé derrière elle).
+#### Le parcours des compétences
+
+Les compétences sont écrites **sur la neige de la montagne**. La section est épinglée (`SCROLL_PER_PATCH` = 180 % d'écran par compétence) et le scroll pilote tout, **sans cran** :
+
+1. la caméra **plonge dans un patch de neige** jusqu'à ce que l'écran soit entièrement **blanc papier** (même mécanique que la plongée dans le « i ») ;
+2. sur cette page blanche, **la compétence s'écrit à l'encre** (petit numéro, titre en SF Pro Heavy, paragraphe), dans l'ordre de lecture, en `durations.pageWrite` (1 s, dans le temps et non au scroll) ;
+3. au scroll suivant, la caméra **ressort** : le texte rapetisse et **reste écrit sur la neige**, en petit (une trace d'encre) ;
+4. la montagne **tourne vers une autre face** (toujours dans le même sens), puis la caméra replonge dans le patch suivant ;
+5. après la 5ᵉ compétence, retour à la vue d'ensemble, puis fin de l'épinglage.
+
+**Une page écrite le reste** : en remontant, les traces restent sur la neige et le texte n'est pas réécrit.
+
+- **Contenu** : `src/data/skills.ts` (titre + paragraphe, dans l'ordre du parcours). TODO(contenu) : textes provisoires en lorem ipsum.
+- **Patchs et découpage** (`src/lib/skillsTour.ts`) : 5 patchs trouvés sur le GLB (grandes zones de neige peu courbées, dégagées, à des azimuts ~6°, 79°, 140°, 191° et 297°). Pour chacun : centre, direction de la caméra et distance (taille de la page sur la neige). `tourState(s)` découpe chaque étape : sortie du patch précédent (0 → 0,3), rotation (0,1 → 0,5), plongée (0,3 → 0,8), page blanche (0,8 → 1).
+- **Le texte est projeté** sur la montagne depuis la pose de caméra de son patch (projection de texture, `applyPage` dans `src/shaders/mountain.ts`). Vu depuis cette pose, il tombe exactement à sa place à l'écran ; vu de loin, il épouse le relief. Il ne s'applique qu'aux surfaces tournées vers le patch et proches de lui en profondeur (il ne traverse pas la montagne).
+- **Papier** : pendant la plongée (50 → 93 %), la neige du patch devient du papier, sur une zone un peu plus grande que l'écran (bord bruité). À l'arrivée, une page plein écran (`SkillPage.tsx`, `src/shaders/page.ts`) prend le relais au pixel près, pour un papier parfait même là où la montagne laisserait voir le fond.
+- **Texture d'une page** (`pageTextures.ts`) : les `<article data-skill-page>` sont de vrais articles HTML, mis en page à la taille de l'écran, texte transparent (lecteurs d'écran, sélection). Chaque mot est redessiné dans un canvas 2D à sa place réelle ; l'alpha est l'encre, le rouge le moment du passage du pinceau (proportionnel à la longueur tracée). Taille max. 2048 px (Complet) ou 1280 px (Allégé), avec mipmaps pour la trace vue de loin.
+- **Flocons** : ils s'effacent pendant la plongée.
+- **Niveaux** : Complet et Allégé jouent le parcours ; Statique et sans JS affichent les compétences à la suite de l'image de la montagne, chacune sur une page papier pleine hauteur.
 
 ### Alternance encre / papier
 

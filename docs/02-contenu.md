@@ -15,7 +15,7 @@
 
 - **Hero** : nom, titre en une ligne, phrase d'accroche, bouton vers les projets et vers le contact
 - **Projets mis en avant** : 3 à 4 projets (champ `featured: true`)
-- **Compétences clés** : liste courte
+- **Compétences clés** : 5 compétences (titre + court paragraphe) écrites sur la neige de la montagne, dans `src/data/skills.ts` (voir [05-design.md](05-design.md), « Le parcours des compétences »)
 - **Pied de page** : liens sociaux, copyright, lien vers le code source du site
 
 ## Fiche projet

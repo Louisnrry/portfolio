@@ -99,7 +99,10 @@ export function Snow({ count, wind }: Props) {
     const u = material.uniforms;
     u.uTime.value = state.clock.elapsedTime;
     u.uViewPx.value.set(size.width, size.height);
-    u.uOpacity.value = depthsScene.light * depthsScene.visible;
+    // Les flocons s'effacent quand la caméra plonge dans un patch de neige (parcours des compétences)
+    const { tour } = depthsScene;
+    const dive = tour.active >= 0 ? Math.min(1, Math.max(0, (tour.dive - 0.15) / 0.45)) : 0;
+    u.uOpacity.value = depthsScene.light * depthsScene.visible * (1 - dive);
     updateFrameUniforms(u as typeof uniforms, state.gl);
 
     if (!wind) return;

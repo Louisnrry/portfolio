@@ -8,9 +8,18 @@
  * - b : strates et grain de la roche.
  *
  * Calculs en linéaire comme dans Blender (vue « Standard »), sortie en sRGB.
+ *
+ * Pages des compétences : chaque page est projetée sur la montagne depuis la pose de
+ * caméra de son patch (projection de texture). Vue depuis cette pose, elle est donc
+ * exactement à l'écran ; vue de loin, le texte épouse le relief de la neige.
  */
 
+import { PATCHES } from "@/lib/skillsTour";
+
 import { frameFragment, frameVertex } from "./frame";
+import { pageInk } from "./page";
+
+const PAGE_COUNT = PATCHES.length;
 
 export const mountainVertexShader = /* glsl */ `
 attribute vec3 color;
@@ -18,6 +27,7 @@ attribute vec3 color;
 varying vec3 vData;
 varying vec3 vNormal;
 varying vec3 vObject;
+varying vec3 vObjectNormal;
 
 ${frameVertex}
 
@@ -27,6 +37,7 @@ void main() {
   // neige et strates restent attachées à l'objet
   vNormal = mat3(modelMatrix) * normal;
   vObject = position;
+  vObjectNormal = normal;
   gl_Position = framed(projectionMatrix * modelViewMatrix * vec4(position, 1.0));
 }
 `;
@@ -38,12 +49,24 @@ uniform vec3 uInk;          // fond (linéaire)
 uniform vec3 uSun;          // direction vers le soleil
 uniform vec3 uFill;         // direction vers la lumière d'appoint
 uniform float uLight;       // éclairage : assombrie dans le point, 1 dans le noir
+uniform vec3 uPaper;        // couleur des pages (linéaire)
+
+// Pages : projecteur (repère de l'objet → clip), œil, distance au patch,
+// écriture (0 → 1) et papier (0 → 1 pendant la plongée)
+uniform mat4 uPageMatrix[${PAGE_COUNT}];
+uniform vec3 uPageEye[${PAGE_COUNT}];
+uniform float uPageDistance[${PAGE_COUNT}];
+uniform float uPageReveal[${PAGE_COUNT}];
+uniform float uPagePaper[${PAGE_COUNT}];
+${PATCHES.map((_, i) => `uniform sampler2D uPage${i};`).join("\n")}
 
 varying vec3 vData;
 varying vec3 vNormal;
 varying vec3 vObject;
+varying vec3 vObjectNormal;
 
 ${frameFragment}
+${pageInk}
 
 float hash(vec3 p) {
   p = fract(p * 0.3183099 + 0.1);
@@ -91,6 +114,41 @@ vec3 toSrgb(vec3 c) {
   return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
 }
 
+// La page, vue depuis son patch, recouvre un peu plus que l'écran (bord bruité)
+const float PAGE_MARGIN = 0.12;
+
+vec3 applyPage(vec3 color, sampler2D page, mat4 projector, vec3 eye, float dist, float reveal, float paper) {
+  if (reveal <= 0.0 && paper <= 0.0) return color;
+  vec4 clip = projector * vec4(vObject, 1.0);
+  vec2 uv = clip.xy / max(clip.w, 1e-3) * 0.5 + 0.5;
+  // Lue avant tout branchement : les mipmaps ont besoin des dérivées
+  vec4 texel = texture2D(page, uv);
+  if (clip.w < 0.1) return color;
+  // Écart à la profondeur du patch : le texte ne traverse pas la montagne
+  float gap = abs(clip.w - dist);
+
+  // Papier : la neige du patch devient une page blanche pendant la plongée.
+  // À la fin, toute la zone vue depuis la pose est du papier (crêtes du fond comprises).
+  if (paper > 0.0) {
+    float reach = mix(1.6, 80.0, smoothstep(0.8, 1.0, paper));
+    vec2 q = abs(uv - 0.5) - 0.5 - PAGE_MARGIN;
+    float outside = length(max(q, 0.0)) + (fbm(vObject * 5.0, 3, 0.6) - 0.5) * 0.06;
+    float mask = 1.0 - smoothstep(-0.02, 0.03, outside);
+    mask *= 1.0 - smoothstep(reach * 0.7, reach, gap);
+    color = mix(color, uPaper, paper * mask);
+  }
+
+  // Encre : le texte écrit reste sur la neige
+  if (reveal > 0.0) {
+    vec2 inPage = step(0.0, uv) * step(uv, vec2(1.0));
+    float facing = smoothstep(0.0, 0.25, dot(normalize(vObjectNormal), normalize(eye - vObject)));
+    float ink = pageInk(texel, uv, reveal) * inPage.x * inPage.y * facing;
+    ink *= 1.0 - smoothstep(1.2, 2.0, gap);
+    color = mix(color, uInk, ink);
+  }
+  return color;
+}
+
 void main() {
   float inside = insideDot();
   if (inside <= 0.0) discard;
@@ -126,6 +184,12 @@ void main() {
   // 5. La base se fond dans le noir du fond
   float fade = smoothstep(0.4, 3.4, vObject.y);
   vec3 color = mix(uInk, lit, fade);
+
+  // 6. Pages des compétences
+${PATCHES.map(
+  (_, i) =>
+    `  color = applyPage(color, uPage${i}, uPageMatrix[${i}], uPageEye[${i}], uPageDistance[${i}], uPageReveal[${i}], uPagePaper[${i}]);`,
+).join("\n")}
 
   // Assombrie dans le point, éclairée une fois dans le noir ; bord du point adouci
   color = mix(uInk, color, uLight * inside);

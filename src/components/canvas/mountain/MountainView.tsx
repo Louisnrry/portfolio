@@ -8,8 +8,11 @@ import { MathUtils, Vector3, type Group, type PerspectiveCamera as Camera } from
 import { depthsScene } from "@/lib/depths";
 import { heroZoom } from "@/lib/intro";
 import { r3f } from "@/lib/r3fTunnel";
+import { PATCHES } from "@/lib/skillsTour";
 
 import { MountainMesh } from "./MountainMesh";
+import { usePageTextures } from "./pageTextures";
+import { SkillPage } from "./SkillPage";
 import { Snow } from "./Snow";
 
 /** Caméra de la scène Blender (Y vers le haut), visée resserrée pour un cadrage à fond perdu. */
@@ -22,7 +25,7 @@ const V_FOV_MAX = 27;
 /** Champ vertical minimal (écrans très larges) : le sommet reste dans l'image. */
 const V_FOV_MIN = 19;
 
-/** Caméra fixe : le champ s'adapte au format de l'écran. */
+/** Caméra : le champ s'adapte au format de l'écran ; la position suit le parcours (SceneController). */
 function MountainCamera() {
   const ref = useRef<Camera>(null);
   const aspect = useThree((state) => state.size.width / state.size.height);
@@ -54,6 +57,36 @@ const LIGHT_DOWN = 5;
 /** Un tour complet sur elle-même, en secondes. */
 const TURN_DURATION = 120;
 
+const UP = new Vector3(0, 1, 0);
+const OVERVIEW_DIR = CAMERA_POSITION.clone().sub(CAMERA_TARGET);
+const OVERVIEW_DISTANCE = OVERVIEW_DIR.length();
+OVERVIEW_DIR.normalize();
+/** Azimut de la caméra d'ensemble : la face d'un patch est tournée vers elle. */
+const CAMERA_AZIMUTH = Math.atan2(OVERVIEW_DIR.x, OVERVIEW_DIR.z);
+/** Azimut de chaque patch dans le repère de la montagne. */
+const PATCH_AZIMUTHS = PATCHES.map((patch) => Math.atan2(patch.dir[0], patch.dir[2]));
+const TAU = Math.PI * 2;
+/** Ramène un angle dans ]-π, π]. */
+const wrap = (a: number) => a - TAU * Math.round(a / TAU);
+const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+/**
+ * Rotation de la montagne qui tourne le patch k vers la caméra. On part de l'angle libre
+ * (tour automatique) par le plus court, puis on tourne toujours dans le même sens.
+ */
+function faceAngles(free: number) {
+  const angles: number[] = [];
+  PATCH_AZIMUTHS.forEach((azimuth, k) => {
+    if (k === 0) angles.push(free + wrap(CAMERA_AZIMUTH - azimuth - free));
+    else angles.push(angles[k - 1] - ((azimuth - PATCH_AZIMUTHS[k - 1] + TAU) % TAU));
+  });
+  return angles;
+}
+
+const lookAt = new Vector3();
+const toward = new Vector3();
+const point = new Vector3();
+
 /**
  * Calcule à chaque image où et comment la scène est dessinée (depthsScene), puis fait
  * tourner la montagne. Rien n'est dessiné tant qu'elle n'est pas apparue.
@@ -61,6 +94,8 @@ const TURN_DURATION = 120;
 function SceneController({ mountain, snow }: { mountain: ReactNode; snow: ReactNode }) {
   const ref = useRef<Group>(null);
   const turn = useRef<Group>(null);
+  /** Angle du tour automatique, qui n'avance qu'avant le parcours des compétences. */
+  const free = useRef(0);
 
   useFrame((state, delta) => {
     const scene = depthsScene;
@@ -99,8 +134,36 @@ function SceneController({ mountain, snow }: { mountain: ReactNode; snow: ReactN
 
     const shown = scene.visible > 0;
     if (ref.current) ref.current.visible = shown;
-    // Le tour n'avance que pendant qu'elle est visible : elle apparaît toujours de face
-    if (shown && turn.current) turn.current.rotation.y += (delta * Math.PI * 2) / TURN_DURATION;
+    if (!shown || !turn.current) return;
+
+    // Rotation : tour automatique avant le parcours (il n'avance que pendant qu'elle est
+    // visible : elle apparaît toujours de face), puis piloté par le scroll, face par face
+    const { tour } = scene;
+    if (tour.s <= 0) free.current += (delta * TAU) / TURN_DURATION;
+    const faces = faceAngles(free.current);
+    const from = tour.turnFrom < 0 ? free.current : faces[tour.turnFrom];
+    const angle = MathUtils.lerp(from, faces[tour.turnTo], ease(tour.turnT));
+    turn.current.rotation.y = angle;
+
+    // Caméra : de la vue d'ensemble à la pose du patch (page plein écran), en plongée
+    const camera = state.camera;
+    const patch = PATCHES[tour.active];
+    if (patch && tour.dive > 0) {
+      const t = ease(tour.dive);
+      point.set(...patch.point).applyAxisAngle(UP, angle);
+      toward.set(...patch.dir).applyAxisAngle(UP, angle);
+      lookAt.lerpVectors(CAMERA_TARGET, point, t);
+      toward.lerpVectors(OVERVIEW_DIR, toward, t).normalize();
+      // Distance interpolée en log : vitesse de zoom perçue régulière
+      const distance = Math.exp(
+        MathUtils.lerp(Math.log(OVERVIEW_DISTANCE), Math.log(patch.distance), t),
+      );
+      camera.position.copy(lookAt).addScaledVector(toward, distance);
+    } else {
+      lookAt.copy(CAMERA_TARGET);
+      camera.position.copy(CAMERA_POSITION);
+    }
+    camera.lookAt(lookAt);
   });
 
   return (
@@ -114,6 +177,8 @@ function SceneController({ mountain, snow }: { mountain: ReactNode; snow: ReactN
 
 type Props = {
   level: "full" | "lite";
+  /** Conteneur des pages de compétences (<article data-skill-page>), de la taille de l'écran. */
+  pagesRef: RefObject<HTMLElement | null>;
   className?: string;
 };
 
@@ -123,9 +188,10 @@ type Props = {
  * qu'on scrolle dans la section (la montagne tourne lentement sur elle-même).
  * Chargée à la demande (next/dynamic, ssr: false) par Depths.
  */
-export default function MountainView({ level, className }: Props) {
+export default function MountainView({ level, pagesRef, className }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const full = level === "full";
+  const pages = usePageTextures(pagesRef, full ? 2048 : 1280);
 
   return (
     <>
@@ -138,7 +204,9 @@ export default function MountainView({ level, className }: Props) {
               <Suspense fallback={null}>
                 <MountainMesh
                   src={full ? "/mountain/mountain.glb" : "/mountain/mountain-lite.glb"}
+                  pages={pages}
                 />
+                <SkillPage pages={pages} />
               </Suspense>
             }
             snow={<Snow count={full ? 70 : 35} wind={full} />}

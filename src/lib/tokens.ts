@@ -23,6 +23,8 @@ export const durations = {
   part: 1.2,
   /** Écriture du nom à l'encre. */
   nameWrite: 1.4,
+  /** Écriture d'une page de compétence (patch de neige de la montagne). */
+  pageWrite: 1,
 } as const;
 
 /** Courbes équivalentes à --ease-ink / --ease-drop, au format GSAP. */

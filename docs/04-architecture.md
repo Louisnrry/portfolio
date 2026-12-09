@@ -29,7 +29,7 @@ portfolio/
 │   │   ├── sitemap.ts          # sitemap.xml généré
 │   │   ├── robots.ts           # robots.txt généré
 │   │   └── globals.css         # Tailwind + design tokens
-│   ├── components/             # canvas/flower : fleur ; canvas/name : nom à l'encre ; canvas/cursor : curseur d'encre + champ « encre dans l'eau » ; canvas/mountain : montagne + flocons (section Depths)
+│   ├── components/             # canvas/flower : fleur ; canvas/name : nom à l'encre ; canvas/cursor : curseur d'encre + champ « encre dans l'eau » ; canvas/mountain : montagne + flocons + pages des compétences (section Depths)
 │   │   ├── ui/                 # Briques génériques (Button, Tag, Card…)
 │   │   ├── sections/           # Sections de page (Hero, ProjectGrid, Footer…)
 │   │   ├── canvas/             # Scènes et objets 3D (R3F), tous "use client"
@@ -40,6 +40,7 @@ portfolio/
 │   ├── hooks/                  # useEffectsLevel, useReducedMotion…
 │   ├── data/
 │   │   ├── site.ts             # Nom, liens sociaux, navigation
+│   │   ├── skills.ts           # Les 5 compétences écrites sur la neige de la montagne
 │   │   └── flower.json         # Dimensions du dessin de la fleur (généré par le script)
 │   └── lib/
 │       ├── projects.ts         # Lecture + validation (Zod) des fichiers MDX
@@ -49,7 +50,8 @@ portfolio/
 │       ├── r3fTunnel.ts        # Tunnel vers le canvas global (tunnel-rat)
 │       ├── intro.ts            # Séquence d'arrivée sur l'accueil (fleurs → écartement → nom)
 │       ├── inkWater.ts         # Champ « encre dans l'eau » partagé (écrit par le curseur, lu par l'encre)
-│       ├── depths.ts           # État de la scène de la montagne (à l'écran, éclairage) partagé DOM ↔ WebGL
+│       ├── depths.ts           # État de la scène de la montagne (à l'écran, éclairage, parcours) partagé DOM ↔ WebGL
+│       ├── skillsTour.ts       # Parcours des compétences : patchs de neige et découpage du scroll
 │       └── utils.ts            # Fonctions utilitaires (cn(), formatage de dates…)
 ├── .github/workflows/          # CI
 ├── next.config.ts
