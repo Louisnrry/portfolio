@@ -130,6 +130,8 @@ export function Hero() {
       let origin = { x: 0, y: 0 };
       let shift = { x: 0, y: 0 };
       let maxScale = 1;
+      // Point du « i » dans la section, avant zoom (px CSS) : la montagne y apparaît
+      let dotSpot = { x: 0, y: 0, radius: 0 };
 
       const apply = (progress: number) => {
         // Sous un seuil infime, on reste sur l'accueil (arrondis de ScrollTrigger en haut de page)
@@ -149,6 +151,11 @@ export function Hero() {
         const swapped = scale > NAME_SWAP_SCALE;
         heroZoom.progress = p;
         heroZoom.swapped = swapped;
+        // Le point ne bouge que par la translation : l'origine du zoom est sur lui.
+        // Section épinglée en haut de l'écran : repère de la section = repère de l'écran
+        heroZoom.dotX = dotSpot.x + shift.x * centered;
+        heroZoom.dotY = dotSpot.y + shift.y * centered;
+        heroZoom.dotRadius = dotSpot.radius * scale;
         name.style.color = swapped ? colors.ink : "";
         // Fin : le point couvre déjà l'écran, on verrouille un noir parfait (bords anticrénelés)
         black.style.opacity = String(gsap.utils.clamp(0, 1, (p - 0.9) / 0.05));
@@ -177,6 +184,7 @@ export function Hero() {
           x: sectionBox.width / 2 - (dotX - sectionBox.left),
           y: sectionBox.height / 2 - (dotY - sectionBox.top),
         };
+        dotSpot = { x: dotX - sectionBox.left, y: dotY - sectionBox.top, radius: found.radius };
         maxScale =
           (Math.hypot(sectionBox.width, sectionBox.height) / 2 / found.radius) * ZOOM_OVERSHOOT;
       };

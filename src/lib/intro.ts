@@ -22,5 +22,7 @@ export function notifyFlowerDrawn() {
 /**
  * Plongée dans le point du « i » au scroll (Hero) : progress 0 = accueil, 1 = écran noir.
  * swapped : le zoom est visible, le nom WebGL s'efface au profit du <h1> HTML, net à tous les zooms.
+ * dotX, dotY, dotRadius : le point du « i » à l'écran (px CSS, origine en haut à gauche),
+ * où la montagne apparaît pendant la plongée (MountainView).
  */
-export const heroZoom = { progress: 0, swapped: false };
+export const heroZoom = { progress: 0, swapped: false, dotX: 0, dotY: 0, dotRadius: 0 };

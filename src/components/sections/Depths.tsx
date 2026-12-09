@@ -6,24 +6,20 @@ import { useRef } from "react";
 
 import { useEffectsLevel } from "@/hooks/useEffectsLevel";
 import { depthsScene } from "@/lib/depths";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 const MountainView = dynamic(() => import("@/components/canvas/mountain/MountainView"), {
   ssr: false,
 });
 
-/** La montagne s'éclaire une fois arrivé dans le noir (s). */
-const REVEAL_DURATION = 2.6;
-/** Elle s'éteint vite si l'on remonte vers l'accueil (s). */
-const HIDE_DURATION = 0.5;
-
 /**
  * Section noire où l'on arrive après la plongée dans le point du « i » (Hero).
  * Même noir que l'encre du nom : le raccord avec la fin du zoom est invisible.
  *
- * Une montagne immobile s'y tient, avec quelques flocons :
+ * Une montagne s'y tient, avec quelques flocons :
  * - Complet / Allégé : 3D dans le canvas global (MountainView), fixe à l'écran pendant
- *   toute la section. Elle est déjà là, très sombre, dès la fin de la plongée, puis s'éclaire ;
+ *   toute la section. Elle apparaît déjà pendant la plongée, toute petite dans le point
+ *   du « i », assombrie, et s'éclaire une fois dans le noir ;
  * - Statique et sans JS : le rendu Blender en image, sans flocons.
  */
 export function Depths() {
@@ -35,44 +31,20 @@ export function Depths() {
     () => {
       const section = sectionRef.current;
       if (!animated || !section) return;
-      let tween: gsap.core.Tween | undefined;
-
-      const show = () => {
-        depthsScene.shown = true;
-        tween?.kill();
-        tween = gsap.to(depthsScene, {
-          reveal: 1,
-          duration: REVEAL_DURATION,
-          ease: "power2.inOut",
-        });
-      };
-      const hide = () => {
-        tween?.kill();
-        tween = gsap.to(depthsScene, {
-          reveal: 0,
-          duration: HIDE_DURATION,
-          ease: "power2.out",
-          onComplete: () => {
-            depthsScene.shown = false;
-          },
-        });
-      };
-
-      // Dès que la section touche l'écran (fin de la plongée, écran encore tout noir)
+      // Section à l'écran : la montagne quitte le point du « i » et occupe tout l'écran
       const trigger = ScrollTrigger.create({
         trigger: section,
         start: "top bottom",
         end: "bottom top",
         // Calculé après l'épinglage de l'accueil, qui décale cette section de 220 %
         refreshPriority: -1,
-        onToggle: (self) => (self.isActive ? show() : hide()),
+        onToggle: (self) => {
+          depthsScene.inDepths = self.isActive;
+        },
       });
-      if (trigger.isActive) show();
-
+      depthsScene.inDepths = trigger.isActive;
       return () => {
-        tween?.kill();
-        depthsScene.shown = false;
-        depthsScene.reveal = 0;
+        depthsScene.inDepths = false;
       };
     },
     { dependencies: [animated] },

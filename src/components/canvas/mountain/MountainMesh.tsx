@@ -9,6 +9,8 @@ import { depthsScene } from "@/lib/depths";
 import { colors, hexToRgb01 } from "@/lib/tokens";
 import { mountainFragmentShader, mountainVertexShader } from "@/shaders/mountain";
 
+import { frameUniforms, updateFrameUniforms } from "./frame";
+
 /** sRGB → linéaire (le shader calcule en linéaire, comme Blender). */
 function srgbToLinear(c: number) {
   return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
@@ -26,7 +28,7 @@ type Props = {
   src: string;
 };
 
-/** La montagne, immobile, avec le matériau Blender refait en shader. Doit vivre dans une <View>. */
+/** La montagne, avec le matériau Blender refait en shader. Doit vivre dans une <View>. */
 export function MountainMesh({ src }: Props) {
   const { nodes } = useGLTF(src);
   const geometry = useMemo(() => {
@@ -40,14 +42,18 @@ export function MountainMesh({ src }: Props) {
       uInk: { value: hexToRgb01(colors.ink).map(srgbToLinear) },
       uSun: { value: SUN },
       uFill: { value: FILL },
-      uReveal: { value: 0 },
+      uLight: { value: 0 },
+      ...frameUniforms(),
     }),
     [],
   );
 
-  useFrame(() => {
+  useFrame((state) => {
     const material = materialRef.current;
-    if (material) material.uniforms.uReveal.value = depthsScene.reveal;
+    if (!material) return;
+    const u = material.uniforms as typeof uniforms;
+    u.uLight.value = depthsScene.light * depthsScene.visible;
+    updateFrameUniforms(u, state.gl);
   });
 
   if (!geometry) return null;

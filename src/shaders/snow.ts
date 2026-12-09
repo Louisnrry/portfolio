@@ -9,6 +9,8 @@
  * - Les flocons cachés par la montagne restent cachés (test de profondeur).
  */
 
+import { frameFragment, frameVertex } from "./frame";
+
 export const snowVertexShader = /* glsl */ `
 attribute vec4 aSeed;        // xyz : position de départ (0..1 dans la boîte), w : taille 0..1
 
@@ -22,6 +24,8 @@ uniform vec2 uWind;          // vent du curseur (px), retombe à 0 quand il s'ar
 
 varying float vAlpha;
 varying float vSoft;
+
+${frameVertex}
 
 void main() {
   vec4 seed = aSeed;
@@ -45,11 +49,11 @@ void main() {
   vec2 push = uWind * near;
   clip.xy += push / uViewPx * 2.0 * clip.w;
 
-  gl_Position = clip;
+  gl_Position = framed(clip);
 
   float depth = -mv.z;
   float size = mix(1.6, 4.2, seed.w);
-  gl_PointSize = size * uPixelRatio * clamp(30.0 / depth, 0.6, 2.2);
+  gl_PointSize = size * uPixelRatio * clamp(30.0 / depth, 0.6, 2.2) * max(uFrame.z, 0.35);
 
   // Fondu en haut et en bas de la boîte pour ne jamais voir un flocon apparaître d'un coup
   float h = (p.y - uBoxMin.y) / uBoxSize.y;
@@ -69,7 +73,10 @@ uniform float uOpacity;  // apparition de la scène
 varying float vAlpha;
 varying float vSoft;
 
+${frameFragment}
+
 void main() {
+  if (insideDot() < 0.5) discard;
   float r = length(gl_PointCoord - 0.5) * 2.0;
   float edge = mix(0.55, 0.05, vSoft);
   float disc = 1.0 - smoothstep(edge, 1.0, r);

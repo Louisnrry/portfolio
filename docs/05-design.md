@@ -44,7 +44,7 @@ Un dessin à l'encre de Louis (`assets/flower/source.webp`) se **dessine trait p
   5. les petites taches apparaissent quand le pinceau passe à côté.
   Réglages en tête du script (bases des tiges, cœurs et rayons des fleurs, ordre, découpage, vitesse, pauses). `scripts/flower/strokes-preview.png` montre les traits numérotés dans leur ordre (branches en bleu, pétales en rouge).
 - **Shader** (`src/shaders/flower.ts`) : un « pinceau » avance sur la carte ; bord légèrement irrégulier ; l'encre juste tracée est plus diluée puis sèche.
-- **Durée** : `durations.draw` dans `src/lib/tokens.ts` (3,5 s, vitesse constante ; environ 1/3 pour les branches, 2/3 pour les pétales). En développement, la touche **R** rejoue le dessin.
+- **Durée** : `durations.draw` dans `src/lib/tokens.ts` (2,5 s, vitesse constante ; environ 1/3 pour les branches, 2/3 pour les pétales). En développement, la touche **R** rejoue le dessin.
 - **Miroir** : `mirrored` retourne les coordonnées dans le vertex shader (animé) ou l'image en CSS (`-scale-x-100`, Statique).
 - **Niveaux** : Complet et Allégé jouent l'animation ; Statique et sans JavaScript affichent `public/flower/ink.png`.
 
@@ -52,7 +52,7 @@ Un dessin à l'encre de Louis (`assets/flower/source.webp`) se **dessine trait p
 
 `src/components/sections/Hero.tsx`, orchestré via `src/lib/intro.ts` :
 
-1. **Les deux fleurs collées se dessinent** (3,5 s). La marge transparente du dessin est compensée (`--glue`) pour qu'elles se touchent.
+1. **Les deux fleurs collées se dessinent** (2,5 s). La marge transparente du dessin est compensée (`--glue`) pour qu'elles se touchent.
 2. **Quand les deux ont fini** (événement `flower-drawn`), **elles s'écartent** (`durations.part`, 1,2 s) : GSAP anime la variable CSS `--parted` de 0 à 1, les fleurs ne bougent que par `translate`. L'écart est calculé sur la largeur réelle du nom (mesurée en JS, `--name-w`).
 3. **« Louis Nourry » s'écrit à l'encre** entre elles (`durations.nameWrite`, 1,4 s) : de gauche à droite, front irrégulier. Le nom est en **noir plein** (couleur `ink`), jamais grisé : ni grain, ni encre fraîche diluée, ni éclaircie au passage du curseur.
 4. **Au passage du curseur** (niveau Complet, souris uniquement), les lettres se fendent comme de l'encre dans l'eau, puis se reforment (voir « L'encre dans l'eau »).
@@ -73,6 +73,7 @@ Au scroll, on **entre dans le point du « i » de « Louis »** jusqu'à un écr
 - **Zoom exponentiel** (vitesse perçue régulière) : à 90 % du scroll, le point couvre tout l'écran, coins compris (`ZOOM_OVERSHOOT`). Un calque noir verrouille ensuite un noir parfait, raccord avec la section suivante.
 - **Position du point** : la lettre est dessinée hors écran dans la police réellement utilisée (`src/lib/glyphDot.ts`), le point est le premier bloc d'encre en partant du haut. La lettre est isolée dans un `<span data-dot>` du `<h1>`.
 - **Netteté** : dès que le zoom dépasse 3 % (`NAME_SWAP_SCALE`), le nom WebGL s'efface (`heroZoom.swapped` dans `src/lib/intro.ts`) et le `<h1>` HTML passe en noir. Avant ce seuil, c'est toujours le nom WebGL qui est affiché, pour garder sa coupure au curseur ; le texte HTML noir posé par-dessus la cacherait : le texte vectoriel reste net à tous les zooms, alors que la texture WebGL deviendrait floue.
+- **La montagne dans le point** : à partir de 40 % de la plongée, la montagne apparaît toute petite et assombrie dans le point du « i », grandit avec lui, puis s'éclaire une fois l'écran noir (voir « Dans le noir : la montagne »).
 - **Niveaux** : Complet et Allégé jouent la plongée ; Statique (et sans JS) n'a ni épinglage ni zoom, la section noire suit simplement l'accueil.
 
 ### L'encre dans l'eau
@@ -96,7 +97,7 @@ En niveau Complet (desktop, souris), le curseur natif est remplacé par **un ron
 
 ### La montagne
 
-Une montagne 3D en noir et blanc, **sur fond noir** : silhouette inspirée de l'Everest (pyramide à trois arêtes) avec Lhotse au sud, la muraille du Nuptse à l'ouest et une couronne de sommets secondaires. Style minimaliste mais détaillé : arêtes, couloirs creusés dans le sens de la pente, érosion. Elle se tient dans la **section noire où l'on arrive après la plongée dans le « i »** (voir « Dans le noir : la montagne » plus bas).
+Une montagne 3D en noir et blanc, **sur fond noir** : silhouette inspirée de l'Everest (pyramide à trois arêtes) avec Lhotse au sud, la muraille du Nuptse à l'ouest et une couronne de sommets secondaires. Style minimaliste mais détaillé : arêtes, couloirs creusés dans le sens de la pente, érosion. Elle apparaît dans le point du « i » pendant la plongée et se tient dans la **section noire où l'on arrive ensuite** (voir « Dans le noir : la montagne » plus bas).
 
 - **Rendu voulu** (aperçu : `public/mountain/mountain.webp`) :
   - **roche** gris anthracite, plus sombre dans les creux, plus claire sur les arêtes, avec des strates discrètes. Elle est volontairement plus claire que le fond pour que la montagne s'en détache ;
@@ -127,13 +128,14 @@ Une montagne 3D en noir et blanc, **sur fond noir** : silhouette inspirée de l'
 
 `src/components/sections/Depths.tsx`, scène dans `components/canvas/mountain/` :
 
-- **Immobile** : la montagne ne tourne pas et la caméra ne bouge pas. Sa `<div>` repère est **fixe sur tout l'écran** : la montagne reste en place pendant qu'on scrolle dans la section.
-- **Arrivée** : dès que la section touche l'écran (fin de la plongée, écran encore tout noir), la montagne est **déjà là, très sombre** (14 % de son éclairage), puis **s'éclaire en 2,6 s** (dans le temps, pas au scroll). Si l'on remonte vers l'accueil, elle s'éteint en 0,5 s. État partagé : `depthsScene` dans `src/lib/depths.ts`.
+- **Rotation** : la montagne fait **un tour complet sur elle-même en 2 min**, en continu (la caméra, les lumières et la neige ne tournent pas). Le tour n'avance que lorsqu'elle est visible : elle apparaît toujours de face. Sa `<div>` repère est **fixe sur tout l'écran** : elle reste en place pendant qu'on scrolle dans la section.
+- **Apparition dans le point du « i »** : à partir de 40 % de la plongée (fondu jusqu'à 50 %), la scène apparaît **toute petite dans le point**, **assombrie** (35 % de son éclairage). Elle est réduite à la largeur du point, centrée sur lui et découpée par son disque, puis **grandit avec lui** jusqu'à occuper tout l'écran. `Hero` publie la position et le rayon du point à l'écran (`heroZoom.dotX`, `dotY`, `dotRadius` dans `src/lib/intro.ts`) ; le cadre est appliqué dans les shaders (`src/shaders/frame.ts`).
+- **Éclairage** : une fois **entré dans le noir** (95 % de la plongée, écran entièrement noir), elle **s'éclaire en ~2 s** (dans le temps, pas au scroll). Si l'on remonte, elle s'assombrit vite, puis disparaît sous 40 %. Dans la section Depths, elle est plein écran et éclairée. État partagé : `depthsScene` dans `src/lib/depths.ts`, recalculé à chaque image par `MountainView`.
 - **Cadrage à fond perdu** : caméra de la scène Blender (position, cible), champ resserré (30° en horizontal au lieu de 39,6°) ; le champ vertical reste entre 19° et 27° pour garder le sommet dans l'image sur écran très large et faire déborder la montagne sur les côtés sur écran étroit.
 - **Shader** (`src/shaders/mountain.ts`) : refait `Montagne_NB` (voir plus haut) en linéaire, sortie sRGB. Lumière Blender divisée par π (diffus), × 1,3 pour retrouver la neige de `mountain.webp`.
 - **Flocons** (`src/shaders/snow.ts`, `Snow.tsx`) : très clairsemés (70 en Complet, 35 en Allégé), petits, peu opaques, couleur papier. **Tout le mouvement est dans le shader** : chaque flocon a une position de départ aléatoire fixe et tombe en boucle dans une boîte autour de la montagne, avec un balancement. Ils passent devant et derrière la montagne (test de profondeur), les plus proches sont plus gros et plus flous.
 - **Vent du curseur** (Complet, souris) : les flocons à moins de ~220 px du curseur sont poussés dans le sens du geste, selon sa vitesse, puis reprennent leur chute quand le geste se calme.
-- **Niveaux** : Complet = GLB complet + 70 flocons + vent ; Allégé = `mountain-lite.glb` + 35 flocons, sans vent ; Statique et sans JS = `mountain.webp` à fond perdu (`object-cover`), sans flocons.
+- **Niveaux** : Complet = GLB complet + 70 flocons + vent ; Allégé = `mountain-lite.glb` + 35 flocons, sans vent (apparition dans le point et rotation dans les deux) ; Statique et sans JS = `mountain.webp` à fond perdu (`object-cover`), sans flocons.
 - TODO(contenu) : le futur contenu de la section devra tenir compte du canvas global, qui est dessiné au-dessus du DOM (la montagne couvrirait du texte placé derrière elle).
 
 ### Alternance encre / papier

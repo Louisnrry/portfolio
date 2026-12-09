@@ -10,6 +10,8 @@
  * Calculs en linéaire comme dans Blender (vue « Standard »), sortie en sRGB.
  */
 
+import { frameFragment, frameVertex } from "./frame";
+
 export const mountainVertexShader = /* glsl */ `
 attribute vec3 color;
 
@@ -17,12 +19,15 @@ varying vec3 vData;
 varying vec3 vNormal;
 varying vec3 vObject;
 
+${frameVertex}
+
 void main() {
   vData = color;
-  // La montagne n'est ni tournée ni déformée : espace objet = espace monde
-  vNormal = normal;
+  // La montagne tourne sur elle-même : normale dans le monde (lumières fixes),
+  // neige et strates restent attachées à l'objet
+  vNormal = mat3(modelMatrix) * normal;
   vObject = position;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_Position = framed(projectionMatrix * modelViewMatrix * vec4(position, 1.0));
 }
 `;
 
@@ -32,11 +37,13 @@ precision highp float;
 uniform vec3 uInk;          // fond (linéaire)
 uniform vec3 uSun;          // direction vers le soleil
 uniform vec3 uFill;         // direction vers la lumière d'appoint
-uniform float uReveal;      // 0 = presque éteinte, 1 = rendu final
+uniform float uLight;       // éclairage : assombrie dans le point, 1 dans le noir
 
 varying vec3 vData;
 varying vec3 vNormal;
 varying vec3 vObject;
+
+${frameFragment}
 
 float hash(vec3 p) {
   p = fract(p * 0.3183099 + 0.1);
@@ -85,6 +92,8 @@ vec3 toSrgb(vec3 c) {
 }
 
 void main() {
+  float inside = insideDot();
+  if (inside <= 0.0) discard;
   float snowMask = vData.r;
   float ridge = vData.g;
   float strata = vData.b;
@@ -118,8 +127,8 @@ void main() {
   float fade = smoothstep(0.4, 3.4, vObject.y);
   vec3 color = mix(uInk, lit, fade);
 
-  // Arrivée dans le noir : la montagne est déjà là, très sombre, puis s'éclaire
-  color = mix(uInk, color, mix(0.14, 1.0, uReveal));
+  // Assombrie dans le point, éclairée une fois dans le noir ; bord du point adouci
+  color = mix(uInk, color, uLight * inside);
 
   gl_FragColor = vec4(toSrgb(color), 1.0);
 }

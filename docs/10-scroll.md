@@ -13,7 +13,7 @@ Le scroll est **l'élément central de la navigation** : le visiteur ne fait pas
 
 ```
  ↓ vertical      Hero : plongée dans le point du « i », jusqu'au noir (en place, voir 05-design.md)
- ↓ vertical      Dans le noir : la montagne immobile et ses flocons (en place, voir 05-design.md)
+ ↓ vertical      Dans le noir : la montagne (apparue dans le point du « i »), qui tourne lentement, et ses flocons (en place, voir 05-design.md)
  ↓ vertical      Intro / manifeste (texte qui boit l'encre)
  → horizontal    Galerie de projets (épinglée, défile de gauche à droite)
  ↓ vertical      Compétences / parcours
@@ -59,7 +59,7 @@ Le scroll horizontal épinglé est plus délicat au doigt. Règles :
 - **Ancres et menu** : toujours naviguer via `lenis.scrollTo`, qui tient compte des sections épinglées.
 - **`prefers-reduced-motion`** : pas d'épinglage ni de scroll horizontal ; tout redevient une page verticale classique, sections empilées.
 - Ne jamais changer brutalement la vitesse de scroll ni bloquer le scroll (pas de « scroll-jacking » qui empêche d'avancer).
-  - **Seule exception, demandée par Louis** : pendant l'arrivée sur l'accueil (Complet / Allégé), le scroll est bloqué jusqu'à ce que « Louis Nourry » soit entièrement écrit (~6 s, une sécurité débloque si une fleur ne signale jamais sa fin). Le blocage est demandé via `src/lib/scrollLock.ts` et appliqué par `SmoothScroll` (`lenis.stop()`, avec retour en haut de page). Jamais en niveau Statique.
+  - **Seule exception, demandée par Louis** : pendant l'arrivée sur l'accueil (Complet / Allégé), le scroll est bloqué jusqu'à ce que « Louis Nourry » soit entièrement écrit (~5 s, une sécurité débloque si une fleur ne signale jamais sa fin). Le blocage est demandé via `src/lib/scrollLock.ts` et appliqué par `SmoothScroll` (`lenis.stop()`, avec retour en haut de page). Jamais en niveau Statique.
 - Le zoom navigateur et le redimensionnement de la fenêtre doivent fonctionner : `ScrollTrigger.refresh()` après chargement des polices et des images.
 
 ## Performance

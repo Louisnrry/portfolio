@@ -18,7 +18,7 @@ export const durations = {
   base: 0.7,
   slow: 1.4,
   /** Dessin complet de la fleur du hero, trait par trait. */
-  draw: 3.5,
+  draw: 2.5,
   /** Écartement des deux fleurs, une fois dessinées. */
   part: 1.2,
   /** Écriture du nom à l'encre. */

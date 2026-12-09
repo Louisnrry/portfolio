@@ -8,6 +8,8 @@ import { depthsScene } from "@/lib/depths";
 import { colors, hexToRgb01 } from "@/lib/tokens";
 import { snowFragmentShader, snowVertexShader } from "@/shaders/snow";
 
+import { frameUniforms, updateFrameUniforms } from "./frame";
+
 /** Boîte où tombent les flocons : autour de la montagne et jusque devant la caméra. */
 const BOX_MIN = new Vector3(-16, 0, -10);
 const BOX_SIZE = new Vector3(32, 16, 38);
@@ -55,7 +57,7 @@ export function Snow({ count, wind }: Props) {
       uTime: { value: 0 },
       uBoxMin: { value: BOX_MIN },
       uBoxSize: { value: BOX_SIZE },
-      uPixelRatio: { value: 1 },
+      ...frameUniforms(),
       uViewPx: { value: new Vector2(1, 1) },
       uMouse: { value: new Vector2(-1e4, -1e4) },
       uWind: { value: new Vector2(0, 0) },
@@ -96,9 +98,9 @@ export function Snow({ count, wind }: Props) {
     if (!material) return;
     const u = material.uniforms;
     u.uTime.value = state.clock.elapsedTime;
-    u.uPixelRatio.value = state.viewport.dpr;
     u.uViewPx.value.set(size.width, size.height);
-    u.uOpacity.value = depthsScene.reveal;
+    u.uOpacity.value = depthsScene.light * depthsScene.visible;
+    updateFrameUniforms(u as typeof uniforms, state.gl);
 
     if (!wind) return;
     const p = pointer.current;
