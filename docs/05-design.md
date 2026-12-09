@@ -19,6 +19,7 @@ Le site est pensé comme une **feuille de papier sur laquelle l'encre vit** : el
 | Motif | Où | Technique pressentie |
 |-------|----|----------------------|
 | **Fleur qui pousse** (validé, en place) | Hero d'accueil | Shader + carte de croissance, voir ci-dessous |
+| **Montagne** (asset prêt, pas encore intégré) | À placer | Modèle GLB exporté de Blender + shader maison, voir « La montagne » |
 | Encre qui se diffuse dans l'eau (volume 3D) | À placer | Shader de fluide ou de bruit volumétrique (Three.js / React Three Fiber) |
 | **Curseur d'encre** (en place) | Global (niveau Complet, souris) | Rond + petite traînée, shaders maison, voir « Le curseur d'encre » |
 | **Nom écrit à l'encre** (en place) | Accueil | Texte en texture + shader, voir « L'arrivée sur l'accueil » |
@@ -92,6 +93,35 @@ En niveau Complet (desktop, souris), le curseur natif est remplacé par **un ron
 - **Affichage** : seuil bruité sur la trace → bords d'encre irréguliers, traînée qui s'amincit et pâlit en séchant ; le rond (7 px de rayon) est net, avec un liseré couleur papier pour rester visible sur l'encre noire.
 - Le curseur natif est masqué (`html.ink-cursor`) seulement quand ce curseur est actif ; Allégé, Statique et clavier ne sont pas touchés.
 - Pour passer au-dessus du contenu, **le canvas global est au-dessus de `<main>`** (`z-index: 20`, `pointer-events: none`) ; la vue du curseur est dessinée en dernier (`index` 10).
+
+### La montagne
+
+Une montagne 3D en noir et blanc, **sur fond noir** : silhouette inspirée de l'Everest (pyramide à trois arêtes) avec Lhotse au sud, la muraille du Nuptse à l'ouest et une couronne de sommets secondaires. Style minimaliste mais détaillé : arêtes, couloirs creusés dans le sens de la pente, érosion. **Pas encore placée dans une page** : TODO(contenu) section et rôle à décider.
+
+- **Rendu voulu** (aperçu : `public/mountain/mountain.webp`) :
+  - **roche** gris anthracite, plus sombre dans les creux, plus claire sur les arêtes, avec des strates discrètes. Elle est volontairement plus claire que le fond pour que la montagne s'en détache ;
+  - **neige** couleur papier, grise à l'ombre et un peu plus grise dans les creux. Elle se loge dans les couloirs et sur les pentes douces, la roche reste sur les éperons. Ses bords s'effilochent sur la roche (bruit étiré verticalement), jamais une découpe nette au polygone ;
+  - **base** fondue dans le noir du fond : pas de bord de disque visible.
+- **Fichiers** : la source est `assets/mountain/mountain.blend` (Blender 5.3). Les exports sont dans `public/mountain/` :
+
+  | Fichier | Niveau | Poids | Géométrie |
+  |---------|--------|-------|-----------|
+  | `mountain.glb` | Complet | ~1 Mo | ~37 000 sommets, ~73 000 triangles |
+  | `mountain-lite.glb` | Allégé | ~290 Ko | ~10 000 sommets, ~19 000 triangles |
+  | `mountain.webp` | Statique et sans JS | ~55 Ko | rendu 1920 × 1080 de la vue caméra |
+
+- **Contenu des GLB** : `POSITION`, `NORMAL`, `COLOR_0`, **aucun matériau**. Compression `EXT_meshopt_compression`, décodée par défaut par `useGLTF` de drei (sans CDN). Y vers le haut, environ 22,5 × 22,5 unités au sol pour 9,4 de haut, base vers y = 0.
+- **`COLOR_0` n'est pas une couleur à afficher** : ce sont des données lues par le shader, en valeurs linéaires de 0 à 1.
+  - `r` : masque de neige doux, le seuil se fait au pixel ;
+  - `g` : creux (0) ou arêtes (1), 0,5 sur une pente neutre ;
+  - `b` : strates et grain de la roche.
+- **Le shader du site doit refaire le matériau Blender** (`Montagne_NB`), qui ne s'exporte pas. Valeurs de référence, en sRGB :
+  1. roche = dégradé sur `g` : `#191919` (0,25) → `#343434` (0,5) → `#525252` (0,78), multiplié par 0,8 à 1,2 selon `b` ;
+  2. neige = `r` + bruit (grande échelle ±0,18, fine ±0,13, coordonnées de l'objet étirées ×3,5 en hauteur), puis `smoothstep(0.43, 0.57)` ;
+  3. couleur de neige = dégradé sur `g` : `#cecbc7` (0,30) → `#f4f1ea` (0,62) ;
+  4. éclairage diffus seul (pas de reflet) : soleil d'intensité 2,6, venant de 35° au-dessus de l'horizon, plus une lumière d'appoint d'intensité 0,7 à l'opposé, sans ombre ;
+  5. fondu de la base : entre y = 0,4 et y = 3,4 (`smoothstep`), la surface passe de la couleur du fond (`ink`) au rendu éclairé.
+- **Modifier la montagne** : ouvrir `assets/mountain/mountain.blend`, puis réexporter les deux GLB (décimation 0,30 et 0,08 d'une copie, couleur de sommets active, sans matériau, meshopt) et refaire le rendu caméra en WebP.
 
 ### Alternance encre / papier
 

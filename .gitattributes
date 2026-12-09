@@ -12,3 +12,5 @@
 *.ktx2 binary
 *.woff binary
 *.woff2 binary
+*.glb binary
+*.blend binary

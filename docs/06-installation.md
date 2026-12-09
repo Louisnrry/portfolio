@@ -5,6 +5,7 @@
 - [Node.js](https://nodejs.org/) ≥ 22 (conseillé : via `nvm` ou `fnm`)
 - [pnpm](https://pnpm.io/) 10 : `corepack enable` (si la commande échoue faute de droits, `npx pnpm@10 <commande>` fonctionne aussi)
 - Python 3, seulement pour régénérer les textures de la fleur (`pnpm flower:setup` installe numpy, Pillow, scipy et scikit-image dans `scripts/flower/.venv`). Sur Windows : `winget install Python.Python.3.13` (le raccourci « python » du Microsoft Store ne suffit pas). Les commandes `flower:*` passent par `scripts/flower/run.mjs`, qui trouve le bon Python sur Windows comme sur Mac.
+- [Blender](https://www.blender.org/) 5.3, seulement pour modifier la montagne (`assets/mountain/mountain.blend`, voir [05-design](05-design.md#la-montagne))
 - Git
 
 ## Démarrer

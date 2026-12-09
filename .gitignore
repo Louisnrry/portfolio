@@ -31,3 +31,6 @@ pnpm-debug.log*
 /build
 scripts/flower/.venv/
 scripts/flower/strokes-preview.png
+
+# Blender : copies de sauvegarde automatiques
+*.blend1

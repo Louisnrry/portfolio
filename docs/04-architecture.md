@@ -5,13 +5,16 @@
 ```
 portfolio/
 ├── docs/                       # Cette documentation
-├── assets/                     # Sources des visuels, non servies (ex. flower/source.webp)
+├── assets/                     # Sources des visuels, non servies
+│   ├── flower/                 # source.webp : dessin d'origine de la fleur
+│   └── mountain/               # mountain.blend : scène Blender de la montagne (voir 05-design)
 ├── scripts/
 │   └── flower/                 # gen_growth_map.py + requirements.txt : textures de la fleur du hero (voir 05-design)
 ├── content/
 │   └── projects/               # Un fichier .mdx par projet (à venir)
 ├── public/                     # Fichiers servis tels quels (favicon, CV, images de projets)
 │   ├── flower/                 # ink.png + growth.png (générés par le script)
+│   ├── mountain/               # mountain.glb (Complet), mountain-lite.glb (Allégé), mountain.webp (Statique), exportés depuis Blender
 │   └── projects/<slug>/        # Images d'un projet (à venir)
 ├── src/
 │   ├── app/                    # Routes (App Router)

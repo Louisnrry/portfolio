@@ -55,6 +55,7 @@ La DA « encre » ([05-design.md](05-design.md)) repose sur des animations pouss
 - Budget JS initial (hors 3D) : **< 200 Ko gzip**. Le chunk 3D se charge ensuite.
 - Cible : **60 FPS** sur desktop, **≥ 30 FPS** sur mobile milieu de gamme ; sinon on passe en niveau Allégé.
 - Textures compressées (KTX2 / WebP), géométries légères, pas de modèle 3D > 1 Mo sans raison.
+- Modèles 3D en GLB compressés avec **meshopt** (`EXT_meshopt_compression`, option de l'export glTF de Blender) : `useGLTF` de drei les décode sans CDN ni dépendance en plus. Pas de Draco, dont le décodeur se charge par défaut depuis un CDN externe.
 - Mettre le rendu en pause quand le canvas n'est pas visible ou que l'onglet est en arrière-plan.
 
 ## Versions
