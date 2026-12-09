@@ -28,7 +28,7 @@
 - [x] Hero : fleur dessinée trait par trait, branches puis pétales (découpage en traits + carte de tracé + shader)
 - [ ] Fleur : régler le rythme (durée, ordre des traits) et décider si elle suit le scroll
 - [x] Montagne 3D noir et blanc (type Everest) : modèle Blender + exports GLB Complet / Allégé + rendu Statique
-- [ ] Montagne : choisir sa section, écrire son shader (voir [05-design](05-design.md#la-montagne)) et l'intégrer
+- [x] Montagne intégrée dans la section noire (Depths), avec ses flocons (voir [05-design](05-design.md#la-montagne))
 - [ ] Prototype : encre qui se diffuse
 - [ ] Prototype : texte qui boit l'encre
 - [ ] Prototype : transition de page en lavis

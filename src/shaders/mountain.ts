@@ -1,0 +1,126 @@
+/**
+ * Montagne (section Depths) : refait le matériau Blender `Montagne_NB`,
+ * qui ne s'exporte pas (voir docs/05-design.md, « La montagne »).
+ *
+ * Le GLB ne porte que POSITION, NORMAL et COLOR_0 ; COLOR_0 n'est pas une couleur :
+ * - r : masque de neige doux (le seuil se fait au pixel, avec du bruit) ;
+ * - g : creux (0) → arêtes (1), 0,5 sur une pente neutre ;
+ * - b : strates et grain de la roche.
+ *
+ * Calculs en linéaire comme dans Blender (vue « Standard »), sortie en sRGB.
+ */
+
+export const mountainVertexShader = /* glsl */ `
+attribute vec3 color;
+
+varying vec3 vData;
+varying vec3 vNormal;
+varying vec3 vObject;
+
+void main() {
+  vData = color;
+  // La montagne n'est ni tournée ni déformée : espace objet = espace monde
+  vNormal = normal;
+  vObject = position;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`;
+
+export const mountainFragmentShader = /* glsl */ `
+precision highp float;
+
+uniform vec3 uInk;          // fond (linéaire)
+uniform vec3 uSun;          // direction vers le soleil
+uniform vec3 uFill;         // direction vers la lumière d'appoint
+uniform float uReveal;      // 0 = presque éteinte, 1 = rendu final
+
+varying vec3 vData;
+varying vec3 vNormal;
+varying vec3 vObject;
+
+float hash(vec3 p) {
+  p = fract(p * 0.3183099 + 0.1);
+  p *= 17.0;
+  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+float noise(vec3 p) {
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x),
+        mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+    mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x),
+        mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y),
+    f.z);
+}
+
+// Bruit fractal centré sur 0,5, comme la texture « Noise » de Blender
+float fbm(vec3 p, int octaves, float roughness) {
+  float sum = 0.0;
+  float amp = 1.0;
+  float norm = 0.0;
+  for (int i = 0; i < 6; i++) {
+    if (i >= octaves) break;
+    sum += amp * noise(p);
+    norm += amp;
+    amp *= roughness;
+    p *= 2.0;
+  }
+  return sum / norm;
+}
+
+// Dégradé à deux ou trois arrêts (ColorRamp linéaire de Blender)
+float ramp3(float t, vec3 pos, vec3 val) {
+  if (t <= pos.x) return val.x;
+  if (t <= pos.y) return mix(val.x, val.y, (t - pos.x) / (pos.y - pos.x));
+  if (t <= pos.z) return mix(val.y, val.z, (t - pos.y) / (pos.z - pos.y));
+  return val.z;
+}
+
+vec3 toSrgb(vec3 c) {
+  c = clamp(c, 0.0, 1.0);
+  return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
+}
+
+void main() {
+  float snowMask = vData.r;
+  float ridge = vData.g;
+  float strata = vData.b;
+
+  // 1. Roche : dégradé sur les creux / arêtes, multiplié par les strates
+  vec3 rock = vec3(ramp3(ridge, vec3(0.25, 0.5, 0.78), vec3(0.010, 0.034, 0.085)));
+  rock.b *= 1.04;
+  rock *= mix(0.8, 1.2, strata);
+
+  // 2. Neige : masque + bruit étiré en hauteur (coordonnées Blender : z vers le haut)
+  vec3 blender = vec3(vObject.x, -vObject.z, vObject.y * 0.28);
+  float large = fbm(blender * 2.2, 6, 0.6);
+  float fine = fbm(blender * 14.0, 4, 0.7);
+  float snowValue = snowMask + (large * 0.36 - 0.18) + (fine * 0.26 - 0.13);
+  float snow = smoothstep(0.43, 0.57, snowValue);
+
+  // 3. Couleur de la neige : plus grise dans les creux
+  float t = clamp((ridge - 0.30) / (0.62 - 0.30), 0.0, 1.0);
+  vec3 snowColor = mix(vec3(0.620, 0.600, 0.570), vec3(0.905, 0.879, 0.823), t);
+
+  vec3 albedo = mix(rock, snowColor, snow);
+
+  // 4. Diffus seul : soleil (2,6) + appoint opposé (0,7), sans ombre
+  vec3 n = normalize(vNormal);
+  // Un soleil Blender donne un éclairement : la surface diffuse en renvoie 1/π.
+  // Légère surexposition (×1,3) pour retrouver la neige du rendu Blender (mountain.webp)
+  float light = (2.6 * max(dot(n, uSun), 0.0) + 0.7 * max(dot(n, uFill), 0.0)) * 1.3 / 3.14159265;
+  vec3 lit = albedo * light;
+
+  // 5. La base se fond dans le noir du fond
+  float fade = smoothstep(0.4, 3.4, vObject.y);
+  vec3 color = mix(uInk, lit, fade);
+
+  // Arrivée dans le noir : la montagne est déjà là, très sombre, puis s'éclaire
+  color = mix(uInk, color, mix(0.14, 1.0, uReveal));
+
+  gl_FragColor = vec4(toSrgb(color), 1.0);
+}
+`;

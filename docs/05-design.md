@@ -19,7 +19,7 @@ Le site est pensé comme une **feuille de papier sur laquelle l'encre vit** : el
 | Motif | Où | Technique pressentie |
 |-------|----|----------------------|
 | **Fleur qui pousse** (validé, en place) | Hero d'accueil | Shader + carte de croissance, voir ci-dessous |
-| **Montagne** (asset prêt, pas encore intégré) | À placer | Modèle GLB exporté de Blender + shader maison, voir « La montagne » |
+| **Montagne** (en place) | Section noire après la plongée (Depths) | Modèle GLB exporté de Blender + shader maison, flocons en shader, voir « La montagne » |
 | Encre qui se diffuse dans l'eau (volume 3D) | À placer | Shader de fluide ou de bruit volumétrique (Three.js / React Three Fiber) |
 | **Curseur d'encre** (en place) | Global (niveau Complet, souris) | Rond + petite traînée, shaders maison, voir « Le curseur d'encre » |
 | **Nom écrit à l'encre** (en place) | Accueil | Texte en texture + shader, voir « L'arrivée sur l'accueil » |
@@ -96,7 +96,7 @@ En niveau Complet (desktop, souris), le curseur natif est remplacé par **un ron
 
 ### La montagne
 
-Une montagne 3D en noir et blanc, **sur fond noir** : silhouette inspirée de l'Everest (pyramide à trois arêtes) avec Lhotse au sud, la muraille du Nuptse à l'ouest et une couronne de sommets secondaires. Style minimaliste mais détaillé : arêtes, couloirs creusés dans le sens de la pente, érosion. **Pas encore placée dans une page** : TODO(contenu) section et rôle à décider.
+Une montagne 3D en noir et blanc, **sur fond noir** : silhouette inspirée de l'Everest (pyramide à trois arêtes) avec Lhotse au sud, la muraille du Nuptse à l'ouest et une couronne de sommets secondaires. Style minimaliste mais détaillé : arêtes, couloirs creusés dans le sens de la pente, érosion. Elle se tient dans la **section noire où l'on arrive après la plongée dans le « i »** (voir « Dans le noir : la montagne » plus bas).
 
 - **Rendu voulu** (aperçu : `public/mountain/mountain.webp`) :
   - **roche** gris anthracite, plus sombre dans les creux, plus claire sur les arêtes, avec des strates discrètes. Elle est volontairement plus claire que le fond pour que la montagne s'en détache ;
@@ -122,6 +122,19 @@ Une montagne 3D en noir et blanc, **sur fond noir** : silhouette inspirée de l'
   4. éclairage diffus seul (pas de reflet) : soleil d'intensité 2,6, venant de 35° au-dessus de l'horizon, plus une lumière d'appoint d'intensité 0,7 à l'opposé, sans ombre ;
   5. fondu de la base : entre y = 0,4 et y = 3,4 (`smoothstep`), la surface passe de la couleur du fond (`ink`) au rendu éclairé.
 - **Modifier la montagne** : ouvrir `assets/mountain/mountain.blend`, puis réexporter les deux GLB (décimation 0,30 et 0,08 d'une copie, couleur de sommets active, sans matériau, meshopt) et refaire le rendu caméra en WebP.
+
+#### Dans le noir : la montagne
+
+`src/components/sections/Depths.tsx`, scène dans `components/canvas/mountain/` :
+
+- **Immobile** : la montagne ne tourne pas et la caméra ne bouge pas. Sa `<div>` repère est **fixe sur tout l'écran** : la montagne reste en place pendant qu'on scrolle dans la section.
+- **Arrivée** : dès que la section touche l'écran (fin de la plongée, écran encore tout noir), la montagne est **déjà là, très sombre** (14 % de son éclairage), puis **s'éclaire en 2,6 s** (dans le temps, pas au scroll). Si l'on remonte vers l'accueil, elle s'éteint en 0,5 s. État partagé : `depthsScene` dans `src/lib/depths.ts`.
+- **Cadrage à fond perdu** : caméra de la scène Blender (position, cible), champ resserré (30° en horizontal au lieu de 39,6°) ; le champ vertical reste entre 19° et 27° pour garder le sommet dans l'image sur écran très large et faire déborder la montagne sur les côtés sur écran étroit.
+- **Shader** (`src/shaders/mountain.ts`) : refait `Montagne_NB` (voir plus haut) en linéaire, sortie sRGB. Lumière Blender divisée par π (diffus), × 1,3 pour retrouver la neige de `mountain.webp`.
+- **Flocons** (`src/shaders/snow.ts`, `Snow.tsx`) : très clairsemés (70 en Complet, 35 en Allégé), petits, peu opaques, couleur papier. **Tout le mouvement est dans le shader** : chaque flocon a une position de départ aléatoire fixe et tombe en boucle dans une boîte autour de la montagne, avec un balancement. Ils passent devant et derrière la montagne (test de profondeur), les plus proches sont plus gros et plus flous.
+- **Vent du curseur** (Complet, souris) : les flocons à moins de ~220 px du curseur sont poussés dans le sens du geste, selon sa vitesse, puis reprennent leur chute quand le geste se calme.
+- **Niveaux** : Complet = GLB complet + 70 flocons + vent ; Allégé = `mountain-lite.glb` + 35 flocons, sans vent ; Statique et sans JS = `mountain.webp` à fond perdu (`object-cover`), sans flocons.
+- TODO(contenu) : le futur contenu de la section devra tenir compte du canvas global, qui est dessiné au-dessus du DOM (la montagne couvrirait du texte placé derrière elle).
 
 ### Alternance encre / papier
 
