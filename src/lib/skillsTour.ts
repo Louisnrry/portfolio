@@ -20,13 +20,16 @@ export type Patch = {
 /**
  * Les 5 patchs, dans l'ordre du parcours (la montagne tourne toujours dans le même sens).
  * Trouvés sur le GLB : grandes zones de neige, peu courbées, dégagées vers la caméra.
+ * Pose (point + distance) réglée pour que, caméra posée, la neige remplisse tout l'écran
+ * sans un pixel de roche, en paysage comme en portrait (mesuré sur le rendu) : la
+ * plongée finit sur de la vraie neige, qui blanchit ensuite jusqu'au papier.
  */
 export const PATCHES: readonly Patch[] = [
-  { point: [1.03, 5.29, 3.27], dir: [0.08, 0.62, 0.78], distance: 3.8 },
-  { point: [1.42, 5.49, -0.69], dir: [0.79, 0.59, 0.16], distance: 5.2 },
-  { point: [3.27, 4.13, -5.18], dir: [0.4, 0.79, -0.47], distance: 4.6 },
-  { point: [-0.33, 5.76, -2.95], dir: [-0.15, 0.59, -0.79], distance: 5.2 },
-  { point: [-0.41, 4.98, 0.78], dir: [-0.72, 0.58, 0.37], distance: 4.6 },
+  { point: [1.03, 5.29, 3.27], dir: [0.08, 0.62, 0.78], distance: 1.25 },
+  { point: [0.94, 6.3, -1.3], dir: [0.79, 0.59, 0.16], distance: 1.5 },
+  { point: [3.65, 4.13, -4.86], dir: [0.4, 0.79, -0.47], distance: 1.25 },
+  { point: [-1.26, 6.16, -2.47], dir: [-0.15, 0.59, -0.79], distance: 1.25 },
+  { point: [0.53, 5.39, 1.98], dir: [-0.72, 0.58, 0.37], distance: 1.5 },
 ];
 
 /**

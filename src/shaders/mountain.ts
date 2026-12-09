@@ -50,14 +50,13 @@ uniform vec3 uSun;          // direction vers le soleil
 uniform vec3 uFill;         // direction vers la lumière d'appoint
 uniform float uLight;       // éclairage : assombrie dans le point, 1 dans le noir
 uniform vec3 uPaper;        // couleur des pages (linéaire)
+uniform float uWhiten;      // fin de plongée : toute la neige à l'écran blanchit jusqu'au papier
 
-// Pages : projecteur (repère de l'objet → clip), œil, distance au patch,
-// écriture (0 → 1) et papier (0 → 1 pendant la plongée)
+// Pages : projecteur (repère de l'objet → clip), œil, distance au patch, écriture (0 → 1)
 uniform mat4 uPageMatrix[${PAGE_COUNT}];
 uniform vec3 uPageEye[${PAGE_COUNT}];
 uniform float uPageDistance[${PAGE_COUNT}];
 uniform float uPageReveal[${PAGE_COUNT}];
-uniform float uPagePaper[${PAGE_COUNT}];
 ${PATCHES.map((_, i) => `uniform sampler2D uPage${i};`).join("\n")}
 
 varying vec3 vData;
@@ -114,11 +113,8 @@ vec3 toSrgb(vec3 c) {
   return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
 }
 
-// La page, vue depuis son patch, recouvre un peu plus que l'écran (bord bruité)
-const float PAGE_MARGIN = 0.12;
-
-vec3 applyPage(vec3 color, sampler2D page, mat4 projector, vec3 eye, float dist, float reveal, float paper) {
-  if (reveal <= 0.0 && paper <= 0.0) return color;
+vec3 applyPage(vec3 color, sampler2D page, mat4 projector, vec3 eye, float dist, float reveal) {
+  if (reveal <= 0.0) return color;
   vec4 clip = projector * vec4(vObject, 1.0);
   vec2 uv = clip.xy / max(clip.w, 1e-3) * 0.5 + 0.5;
   // Lue avant tout branchement : les mipmaps ont besoin des dérivées
@@ -126,17 +122,6 @@ vec3 applyPage(vec3 color, sampler2D page, mat4 projector, vec3 eye, float dist,
   if (clip.w < 0.1) return color;
   // Écart à la profondeur du patch : le texte ne traverse pas la montagne
   float gap = abs(clip.w - dist);
-
-  // Papier : la neige du patch devient une page blanche pendant la plongée.
-  // À la fin, toute la zone vue depuis la pose est du papier (crêtes du fond comprises).
-  if (paper > 0.0) {
-    float reach = mix(1.6, 80.0, smoothstep(0.8, 1.0, paper));
-    vec2 q = abs(uv - 0.5) - 0.5 - PAGE_MARGIN;
-    float outside = length(max(q, 0.0)) + (fbm(vObject * 5.0, 3, 0.6) - 0.5) * 0.06;
-    float mask = 1.0 - smoothstep(-0.02, 0.03, outside);
-    mask *= 1.0 - smoothstep(reach * 0.7, reach, gap);
-    color = mix(color, uPaper, paper * mask);
-  }
 
   // Encre : le texte écrit reste sur la neige
   if (reveal > 0.0) {
@@ -185,10 +170,14 @@ void main() {
   float fade = smoothstep(0.4, 3.4, vObject.y);
   vec3 color = mix(uInk, lit, fade);
 
-  // 6. Pages des compétences
+  // 6. Fin de plongée : la neige, qui remplit alors l'écran, blanchit d'un bloc
+  //    jusqu'au papier (aucune forme ni bord : c'est la neige qui devient page)
+  color = mix(color, uPaper, uWhiten);
+
+  // 7. Pages des compétences
 ${PATCHES.map(
   (_, i) =>
-    `  color = applyPage(color, uPage${i}, uPageMatrix[${i}], uPageEye[${i}], uPageDistance[${i}], uPageReveal[${i}], uPagePaper[${i}]);`,
+    `  color = applyPage(color, uPage${i}, uPageMatrix[${i}], uPageEye[${i}], uPageDistance[${i}], uPageReveal[${i}]);`,
 ).join("\n")}
 
   // Assombrie dans le point, éclairée une fois dans le noir ; bord du point adouci
