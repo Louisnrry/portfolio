@@ -70,7 +70,7 @@ Au scroll, on **entre dans le point du « i » de « Louis »** jusqu'à un écr
 - La section d'accueil est **épinglée** pendant 2,2 hauteurs d'écran (`ZOOM_SCROLL`). Toute la scène (fleurs et nom) grossit autour du point du « i », qui glisse au centre de l'écran pendant la première moitié du scroll.
 - **Zoom exponentiel** (vitesse perçue régulière) : à 90 % du scroll, le point couvre tout l'écran, coins compris (`ZOOM_OVERSHOOT`). Un calque noir verrouille ensuite un noir parfait, raccord avec la section suivante.
 - **Position du point** : la lettre est dessinée hors écran dans la police réellement utilisée (`src/lib/glyphDot.ts`), le point est le premier bloc d'encre en partant du haut. La lettre est isolée dans un `<span data-dot>` du `<h1>`.
-- **Netteté** : dès que le zoom commence, le nom WebGL s'efface (`heroZoom` dans `src/lib/intro.ts`) et le `<h1>` HTML passe en noir : le texte vectoriel reste net à tous les zooms, alors que la texture WebGL deviendrait floue.
+- **Netteté** : dès que le zoom dépasse 3 % (`NAME_SWAP_SCALE`), le nom WebGL s'efface (`heroZoom.swapped` dans `src/lib/intro.ts`) et le `<h1>` HTML passe en noir. Avant ce seuil, c'est toujours le nom WebGL qui est affiché, pour garder sa coupure au curseur ; le texte HTML noir posé par-dessus la cacherait : le texte vectoriel reste net à tous les zooms, alors que la texture WebGL deviendrait floue.
 - **Niveaux** : Complet et Allégé jouent la plongée ; Statique (et sans JS) n'a ni épinglage ni zoom, la section noire suit simplement l'accueil.
 
 ### L'encre dans l'eau

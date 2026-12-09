@@ -110,7 +110,7 @@ export function NameMesh({ textRef, trackRef }: Props) {
     const material = materialRef.current;
     if (material) material.uniforms.uReveal.value = nameReveal.value;
     // Pendant la plongée dans le « i », c'est le <h1> HTML qui prend le relais
-    if (meshRef.current) meshRef.current.visible = heroZoom.progress <= 0;
+    if (meshRef.current) meshRef.current.visible = !heroZoom.swapped;
   });
   useInkWater(materialRef);
 

@@ -26,6 +26,8 @@ const DOT_LETTER = "i";
 const ZOOM_SCROLL = "+=220%";
 /** Marge pour que le point couvre l'écran jusque dans les coins. */
 const ZOOM_OVERSHOOT = 1.25;
+/** Zoom à partir duquel le texte HTML prend le relais du nom WebGL. */
+const NAME_SWAP_SCALE = 1.03;
 
 /** Découpe une ligne du nom pour isoler la première lettre à point (repère de la plongée). */
 function splitOnDot(line: string) {
@@ -127,18 +129,22 @@ export function Hero() {
       const apply = (progress: number) => {
         // Sous un seuil infime, on reste sur l'accueil (arrondis de ScrollTrigger en haut de page)
         const p = progress < 0.002 ? 0 : progress;
-        heroZoom.progress = p;
-        // Dès que le zoom commence, le <h1> HTML (net à tous les zooms) remplace le nom WebGL
-        name.style.color = p > 0 ? colors.ink : "";
         const centered = centerEase(Math.min(1, p / 0.5));
+        // Zoom exponentiel : la vitesse perçue reste régulière ; le point couvre tout
+        // l'écran à 90 % du scroll, la fin ne fait que tenir le noir
+        const scale = Math.exp(Math.log(maxScale) * zoomEase(Math.min(1, p / 0.9)));
         gsap.set(zoom, {
           transformOrigin: `${origin.x}px ${origin.y}px`,
           x: shift.x * centered,
           y: shift.y * centered,
-          // Zoom exponentiel : la vitesse perçue reste régulière jusqu'au noir
-          // Le point couvre tout l'écran à 90 % du scroll, la fin ne fait que tenir le noir
-          scale: Math.exp(Math.log(maxScale) * zoomEase(Math.min(1, p / 0.9))),
+          scale,
         });
+        // Le <h1> HTML (net à tous les zooms) ne remplace le nom WebGL qu'une fois le zoom
+        // visible : avant, le nom WebGL reste affiché et garde sa coupure au curseur
+        const swapped = scale > NAME_SWAP_SCALE;
+        heroZoom.progress = p;
+        heroZoom.swapped = swapped;
+        name.style.color = swapped ? colors.ink : "";
         // Fin : le point couvre déjà l'écran, on verrouille un noir parfait (bords anticrénelés)
         black.style.opacity = String(gsap.utils.clamp(0, 1, (p - 0.9) / 0.05));
       };
@@ -189,6 +195,7 @@ export function Hero() {
 
       return () => {
         heroZoom.progress = 0;
+        heroZoom.swapped = false;
         name.style.color = "";
       };
     },

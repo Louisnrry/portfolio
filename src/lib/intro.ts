@@ -20,7 +20,7 @@ export function notifyFlowerDrawn() {
 }
 
 /**
- * Plongée dans le point du « i » au scroll (Hero) : 0 = accueil, 1 = écran noir.
- * Dès qu'elle commence, le nom WebGL s'efface au profit du <h1> HTML, net à tous les zooms.
+ * Plongée dans le point du « i » au scroll (Hero) : progress 0 = accueil, 1 = écran noir.
+ * swapped : le zoom est visible, le nom WebGL s'efface au profit du <h1> HTML, net à tous les zooms.
  */
-export const heroZoom = { progress: 0 };
+export const heroZoom = { progress: 0, swapped: false };
