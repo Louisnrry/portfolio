@@ -4,7 +4,7 @@
 
 - [Node.js](https://nodejs.org/) ≥ 22 (conseillé : via `nvm` ou `fnm`)
 - [pnpm](https://pnpm.io/) 10 : `corepack enable` (si la commande échoue faute de droits, `npx pnpm@10 <commande>` fonctionne aussi)
-- Python 3, seulement pour régénérer les textures de la fleur (`pnpm flower:setup` installe numpy, Pillow, scipy et scikit-image dans `scripts/flower/.venv`)
+- Python 3, seulement pour régénérer les textures de la fleur (`pnpm flower:setup` installe numpy, Pillow, scipy et scikit-image dans `scripts/flower/.venv`). Sur Windows : `winget install Python.Python.3.13` (le raccourci « python » du Microsoft Store ne suffit pas). Les commandes `flower:*` passent par `scripts/flower/run.mjs`, qui trouve le bon Python sur Windows comme sur Mac.
 - Git
 
 ## Démarrer
