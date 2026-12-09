@@ -63,6 +63,16 @@ Technique :
 - **Niveaux** : Allégé = même séquence sans réaction au curseur ; Statique et sans JS = état final directement (fleurs écartées, nom en HTML). Une sécurité ouvre la séquence si une fleur ne signale jamais sa fin.
 - En développement, **R** rejoue toute l'arrivée.
 
+### La plongée dans le « i »
+
+Au scroll, on **entre dans le point du « i » de « Louis »** jusqu'à un écran noir (`Hero.tsx`, puis la section noire `Depths.tsx`) :
+
+- La section d'accueil est **épinglée** pendant 2,2 hauteurs d'écran (`ZOOM_SCROLL`). Toute la scène (fleurs et nom) grossit autour du point du « i », qui glisse au centre de l'écran pendant la première moitié du scroll.
+- **Zoom exponentiel** (vitesse perçue régulière) : à 90 % du scroll, le point couvre tout l'écran, coins compris (`ZOOM_OVERSHOOT`). Un calque noir verrouille ensuite un noir parfait, raccord avec la section suivante.
+- **Position du point** : la lettre est dessinée hors écran dans la police réellement utilisée (`src/lib/glyphDot.ts`), le point est le premier bloc d'encre en partant du haut. La lettre est isolée dans un `<span data-dot>` du `<h1>`.
+- **Netteté** : dès que le zoom commence, le nom WebGL s'efface (`heroZoom` dans `src/lib/intro.ts`) et le `<h1>` HTML passe en noir : le texte vectoriel reste net à tous les zooms, alors que la texture WebGL deviendrait floue.
+- **Niveaux** : Complet et Allégé jouent la plongée ; Statique (et sans JS) n'a ni épinglage ni zoom, la section noire suit simplement l'accueil.
+
 ### L'encre dans l'eau
 
 Le nom **et les fleurs** se comportent comme de l'encre dans l'eau (niveau Complet, souris) : **le curseur fend l'encre comme un doigt dans l'eau** — la lettre ou le pétale s'ouvre, les bords sont repoussés de part et d'autre du passage, avec un léger sillage dans le sens du geste — puis **l'encre se reforme en ~1 s**, la fente se refermant des bords vers le centre.

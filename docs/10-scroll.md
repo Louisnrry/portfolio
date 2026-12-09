@@ -12,7 +12,7 @@ Le scroll est **l'élément central de la navigation** : le visiteur ne fait pas
 - Chaque changement d'axe est **mis en scène** (lavis d'encre, trait de pinceau, tache qui recouvre l'écran) pour que le visiteur comprenne ce qui se passe.
 
 ```
- ↓ vertical      Hero (encre qui se diffuse en 3D)
+ ↓ vertical      Hero : plongée dans le point du « i », jusqu'au noir (en place, voir 05-design.md)
  ↓ vertical      Intro / manifeste (texte qui boit l'encre)
  → horizontal    Galerie de projets (épinglée, défile de gauche à droite)
  ↓ vertical      Compétences / parcours

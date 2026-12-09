@@ -6,9 +6,10 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import flower from "@/data/flower.json";
 import { site } from "@/data/site";
 import { useEffectsLevel } from "@/hooks/useEffectsLevel";
-import { FLOWER_DRAWN, INTRO_RESET, introEvents, nameReveal } from "@/lib/intro";
-import { gsap, useGSAP } from "@/lib/gsap";
-import { durations } from "@/lib/tokens";
+import { findGlyphDot } from "@/lib/glyphDot";
+import { FLOWER_DRAWN, heroZoom, INTRO_RESET, introEvents, nameReveal } from "@/lib/intro";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { colors, durations } from "@/lib/tokens";
 
 import { HeroFlower } from "./HeroFlower";
 
@@ -19,15 +20,38 @@ const FLOWER_COUNT = 2;
 const FLOWER_MAX_HEIGHT = "78svh";
 /** Si une fleur ne signale jamais sa fin (texture en échec…), on ouvre quand même. */
 const SAFETY_DELAY = durations.draw + 4;
+/** Lettre dont on traverse le point au scroll. */
+const DOT_LETTER = "i";
+/** Longueur de scroll de la plongée, en hauteurs d'écran. */
+const ZOOM_SCROLL = "+=220%";
+/** Marge pour que le point couvre l'écran jusque dans les coins. */
+const ZOOM_OVERSHOOT = 1.25;
+
+/** Découpe une ligne du nom pour isoler la première lettre à point (repère de la plongée). */
+function splitOnDot(line: string) {
+  const at = line.indexOf(DOT_LETTER);
+  if (at < 0) return line;
+  return (
+    <>
+      {line.slice(0, at)}
+      <span data-dot>{DOT_LETTER}</span>
+      {line.slice(at + 1)}
+    </>
+  );
+}
 
 /**
  * Accueil : deux fleurs collées (l'originale et son miroir) se dessinent,
  * puis s'écartent et laissent apparaître « Louis Nourry » écrit à l'encre.
  * Le nom est un vrai <h1> ; en Complet / Allégé il est redessiné en WebGL (NameView).
+ * Au scroll (Complet / Allégé), on plonge dans le point du « i » jusqu'au noir complet.
  */
 export function Hero() {
   const level = useEffectsLevel();
   const animated = level === "full" || level === "lite";
+  const sectionRef = useRef<HTMLElement>(null);
+  const zoomRef = useRef<HTMLDivElement>(null);
+  const blackRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLHeadingElement>(null);
 
@@ -82,47 +106,148 @@ export function Hero() {
     { dependencies: [animated] },
   );
 
+  // Plongée dans le point du « i » : la scène entière grossit autour du point,
+  // qui glisse au centre de l'écran, jusqu'à ce que son encre remplisse tout.
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      const zoom = zoomRef.current;
+      const black = blackRef.current;
+      const name = nameRef.current;
+      const dot = name?.querySelector<HTMLElement>("[data-dot]");
+      if (!animated || !section || !zoom || !black || !name || !dot) return;
+
+      const centerEase = gsap.parseEase("power2.inOut");
+      const zoomEase = gsap.parseEase("power1.in");
+      // Point dans le calque zoomé (origine du zoom) et décalage pour l'amener au centre
+      let origin = { x: 0, y: 0 };
+      let shift = { x: 0, y: 0 };
+      let maxScale = 1;
+
+      const apply = (progress: number) => {
+        // Sous un seuil infime, on reste sur l'accueil (arrondis de ScrollTrigger en haut de page)
+        const p = progress < 0.002 ? 0 : progress;
+        heroZoom.progress = p;
+        // Dès que le zoom commence, le <h1> HTML (net à tous les zooms) remplace le nom WebGL
+        name.style.color = p > 0 ? colors.ink : "";
+        const centered = centerEase(Math.min(1, p / 0.5));
+        gsap.set(zoom, {
+          transformOrigin: `${origin.x}px ${origin.y}px`,
+          x: shift.x * centered,
+          y: shift.y * centered,
+          // Zoom exponentiel : la vitesse perçue reste régulière jusqu'au noir
+          // Le point couvre tout l'écran à 90 % du scroll, la fin ne fait que tenir le noir
+          scale: Math.exp(Math.log(maxScale) * zoomEase(Math.min(1, p / 0.9))),
+        });
+        // Fin : le point couvre déjà l'écran, on verrouille un noir parfait (bords anticrénelés)
+        black.style.opacity = String(gsap.utils.clamp(0, 1, (p - 0.9) / 0.05));
+      };
+
+      const measure = () => {
+        gsap.set(zoom, { x: 0, y: 0, scale: 1 });
+        const style = getComputedStyle(name);
+        const found = findGlyphDot(
+          DOT_LETTER,
+          `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
+          parseFloat(style.fontSize),
+        );
+        if (!found) return;
+        const line = dot.closest<HTMLElement>("[data-line]") ?? name;
+        const lineBox = line.getBoundingClientRect();
+        // Ligne de base : même calcul que le nom WebGL (NameMesh)
+        const baseline = lineBox.top + lineBox.height / 2 + (found.ascent - found.descent) / 2;
+        const dotX = dot.getBoundingClientRect().left + found.x;
+        const dotY = baseline - found.y;
+
+        const zoomBox = zoom.getBoundingClientRect();
+        const sectionBox = section.getBoundingClientRect();
+        origin = { x: dotX - zoomBox.left, y: dotY - zoomBox.top };
+        shift = {
+          x: sectionBox.width / 2 - (dotX - sectionBox.left),
+          y: sectionBox.height / 2 - (dotY - sectionBox.top),
+        };
+        maxScale =
+          (Math.hypot(sectionBox.width, sectionBox.height) / 2 / found.radius) * ZOOM_OVERSHOOT;
+      };
+
+      measure();
+      const trigger = ScrollTrigger.create({
+        trigger: section,
+        start: "top top",
+        end: ZOOM_SCROLL,
+        pin: true,
+        scrub: true,
+        onUpdate: (self) => apply(self.progress),
+        onRefresh: (self) => {
+          measure();
+          apply(self.progress);
+        },
+      });
+      apply(trigger.progress);
+      // La police système peut arriver après coup : on remesure le point
+      document.fonts?.ready.then(() => ScrollTrigger.refresh());
+
+      return () => {
+        heroZoom.progress = 0;
+        name.style.color = "";
+      };
+    },
+    { dependencies: [animated] },
+  );
+
   const flowerWidth = `min(46vw, calc(${FLOWER_MAX_HEIGHT} * ${flower.width} / ${flower.height}))`;
 
   return (
     <section
+      ref={sectionRef}
       aria-labelledby="hero-title"
-      className="relative grid min-h-svh place-items-center overflow-hidden"
+      className="hero-section relative grid min-h-svh place-items-center overflow-hidden"
     >
-      <div
-        ref={stageRef}
-        className="hero-stage relative flex items-center justify-center font-sf text-[clamp(3.5rem,12vw,11rem)]"
-        // Marge transparente autour du dessin : on la compense pour que les fleurs se touchent
-        style={{ "--glue": `${(flower.margin / flower.width) * 100}%` } as CSSProperties}
-      >
-        <div className="hero-flower-left" style={{ width: flowerWidth }}>
-          <HeroFlower maxHeight={FLOWER_MAX_HEIGHT} />
-        </div>
-        <div className="hero-flower-right" style={{ width: flowerWidth }}>
-          <HeroFlower maxHeight={FLOWER_MAX_HEIGHT} mirrored />
-        </div>
+      <div ref={zoomRef} className="relative">
+        <div
+          ref={stageRef}
+          className="hero-stage relative flex items-center justify-center font-sf text-[clamp(3.5rem,12vw,11rem)]"
+          // Marge transparente autour du dessin : on la compense pour que les fleurs se touchent
+          style={{ "--glue": `${(flower.margin / flower.width) * 100}%` } as CSSProperties}
+        >
+          <div className="hero-flower-left" style={{ width: flowerWidth }}>
+            <HeroFlower maxHeight={FLOWER_MAX_HEIGHT} />
+          </div>
+          <div className="hero-flower-right" style={{ width: flowerWidth }}>
+            <HeroFlower maxHeight={FLOWER_MAX_HEIGHT} mirrored />
+          </div>
 
-        <div className="absolute inset-0 grid place-items-center">
-          <div className="relative">
-            <h1
-              id="hero-title"
-              ref={nameRef}
-              // Maquette Figma : très gras, lettres qui se touchent, « Nourry » collé sous « Louis »
-              className="hero-name text-left leading-[0.68] font-extrabold tracking-[-0.08em] whitespace-nowrap"
-            >
-              {site.name.split(" ").map((line, i) => (
-                <span key={line} data-line className="block">
-                  {i > 0 && " "}
-                  {line}
-                </span>
-              ))}
-            </h1>
-            {animated && (
-              <NameView textRef={nameRef} className="absolute -inset-x-[0.6em] -inset-y-[0.45em]" />
-            )}
+          <div className="absolute inset-0 grid place-items-center">
+            <div className="relative">
+              <h1
+                id="hero-title"
+                ref={nameRef}
+                // Maquette Figma : très gras, lettres qui se touchent, « Nourry » collé sous « Louis »
+                className="hero-name text-left leading-[0.68] font-extrabold tracking-[-0.08em] whitespace-nowrap"
+              >
+                {site.name.split(" ").map((line, i) => (
+                  <span key={line} data-line className="block">
+                    {i > 0 && " "}
+                    {splitOnDot(line)}
+                  </span>
+                ))}
+              </h1>
+              {animated && (
+                <NameView
+                  textRef={nameRef}
+                  className="absolute -inset-x-[0.6em] -inset-y-[0.45em]"
+                />
+              )}
+            </div>
           </div>
         </div>
       </div>
+      {/* Fin de la plongée : noir plein, raccord avec la section suivante */}
+      <div
+        ref={blackRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-ink opacity-0"
+      />
     </section>
   );
 }

@@ -2,9 +2,9 @@
 
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
-import { CanvasTexture, LinearFilter, NoColorSpace, type ShaderMaterial } from "three";
+import { CanvasTexture, LinearFilter, NoColorSpace, type Mesh, type ShaderMaterial } from "three";
 
-import { nameReveal } from "@/lib/intro";
+import { heroZoom, nameReveal } from "@/lib/intro";
 import { colors, hexToRgb01 } from "@/lib/tokens";
 import { nameFragmentShader, nameVertexShader } from "@/shaders/name";
 
@@ -63,6 +63,7 @@ function drawText(text: HTMLElement, track: HTMLElement) {
  */
 export function NameMesh({ textRef, trackRef }: Props) {
   const materialRef = useRef<ShaderMaterial>(null);
+  const meshRef = useRef<Mesh>(null);
 
   const uniforms = useMemo(
     () => ({
@@ -108,11 +109,13 @@ export function NameMesh({ textRef, trackRef }: Props) {
   useFrame(() => {
     const material = materialRef.current;
     if (material) material.uniforms.uReveal.value = nameReveal.value;
+    // Pendant la plongée dans le « i », c'est le <h1> HTML qui prend le relais
+    if (meshRef.current) meshRef.current.visible = heroZoom.progress <= 0;
   });
   useInkWater(materialRef);
 
   return (
-    <mesh frustumCulled={false}>
+    <mesh ref={meshRef} frustumCulled={false}>
       <planeGeometry args={[1, 1]} />
       <shaderMaterial
         ref={materialRef}

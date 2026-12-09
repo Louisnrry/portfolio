@@ -18,3 +18,9 @@ export const nameReveal = { value: 0 };
 export function notifyFlowerDrawn() {
   introEvents.dispatchEvent(new Event(FLOWER_DRAWN));
 }
+
+/**
+ * Plongée dans le point du « i » au scroll (Hero) : 0 = accueil, 1 = écran noir.
+ * Dès qu'elle commence, le nom WebGL s'efface au profit du <h1> HTML, net à tous les zooms.
+ */
+export const heroZoom = { progress: 0 };
