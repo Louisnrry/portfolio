@@ -1,0 +1,14 @@
+# Fins de ligne : LF partout, sur Windows comme sur Mac (voir docs/06-installation.md).
+* text=auto eol=lf
+
+# Fichiers binaires : jamais convertis.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.ktx2 binary
+*.woff binary
+*.woff2 binary

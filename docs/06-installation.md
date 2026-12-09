@@ -31,6 +31,14 @@ Le site est accessible sur http://localhost:3000.
 | `pnpm flower:setup` | Une fois : crée l'environnement Python du script de la fleur |
 | `pnpm flower:map` | Régénère `public/flower/*` et `src/data/flower.json` depuis `assets/flower/source.webp` |
 
+## Travailler sur Windows et sur Mac
+
+Le projet se travaille sur les deux systèmes ; **GitHub fait le lien** entre les machines : `git pull` avant de commencer, commit + push en finissant.
+
+- **Fins de ligne** : `.gitattributes` impose LF partout (binaires exclus). Rien à régler, même avec `core.autocrlf=true` sur Windows.
+- **Ne pas placer le projet dans un dossier synchronisé** (OneDrive, iCloud Drive, Dropbox) : la synchro peut corrompre `.git` et sature sur `node_modules`. Exemple : `C:\Users\<nom>\dev\portfolio` sur Windows, `~/dev/portfolio` sur Mac.
+- **pnpm** : à partir de Node 25, corepack n'est plus fourni avec Node ; installer pnpm avec `npm install -g pnpm@10`.
+
 ## Dépannage
 
 - Une modification de `src/app/globals.css` n'apparaît pas ? Turbopack garde parfois l'ancienne version en cache : relancer `pnpm dev`.
