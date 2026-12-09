@@ -53,7 +53,7 @@ Un dessin à l'encre de Louis (`assets/flower/source.webp`) se **dessine trait p
 
 1. **Les deux fleurs collées se dessinent** (3,5 s). La marge transparente du dessin est compensée (`--glue`) pour qu'elles se touchent.
 2. **Quand les deux ont fini** (événement `flower-drawn`), **elles s'écartent** (`durations.part`, 1,2 s) : GSAP anime la variable CSS `--parted` de 0 à 1, les fleurs ne bougent que par `translate`. L'écart est calculé sur la largeur réelle du nom (mesurée en JS, `--name-w`).
-3. **« Louis Nourry » s'écrit à l'encre** entre elles (`durations.nameWrite`, 1,4 s) : de gauche à droite, front irrégulier, encre fraîche diluée qui sèche.
+3. **« Louis Nourry » s'écrit à l'encre** entre elles (`durations.nameWrite`, 1,4 s) : de gauche à droite, front irrégulier. Le nom est en **noir plein** (couleur `ink`), jamais grisé : ni grain, ni encre fraîche diluée, ni éclaircie au passage du curseur.
 4. **Au passage du curseur** (niveau Complet, souris uniquement), les lettres se fendent comme de l'encre dans l'eau, puis se reforment (voir « L'encre dans l'eau »).
 
 Technique :

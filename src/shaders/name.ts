@@ -3,8 +3,8 @@ import { waterSampling } from "./water";
 /**
  * Shader du nom « Louis Nourry » écrit à l'encre.
  *
- * - Écriture : le nom apparaît de gauche à droite, avec un front irrégulier ;
- *   l'encre fraîche est diluée puis sèche (même langage que la fleur).
+ * - Encre noire pleine, sans gris : ni grain, ni encre fraîche diluée, ni éclaircie au curseur.
+ * - Écriture : le nom apparaît de gauche à droite, avec un front irrégulier.
  * - Survol : « encre dans l'eau » (shaders/water.ts) — le curseur fend les lettres,
  *   les bords sont repoussés, puis la lettre se reforme en ~1 s.
  */
@@ -55,17 +55,13 @@ void main() {
   vec2 uv = waterUv(vUv, water, 0.0);
   float ink = texture2D(uText, uv).a * (1.0 - waterCut(water));
 
-  // 3. Écriture de gauche à droite, front irrégulier
+  // 2. Écriture de gauche à droite, front irrégulier
   float order = vUv.x * 0.88 + noise(p * 6.0) * 0.12;
   float lead = mix(-0.05, 1.3, uReveal) - order;
   float written = smoothstep(0.0, 0.035, lead);
-  float wet = 1.0 - smoothstep(0.0, 0.3, lead);
 
-  // 4. Matière : grain léger, encre fraîche ou remuée plus claire
-  float grain = 0.9 + 0.1 * noise(p * 160.0);
-  float dilution = mix(1.0, 0.55, wet) * waterThinning(water) * grain;
-
-  float alpha = ink * written * dilution;
+  // 3. Noir plein : aucune dilution, l'alpha ne vient que des bords des lettres
+  float alpha = ink * written;
   if (alpha < 0.002) discard;
   gl_FragColor = vec4(uInkColor, alpha);
 }
