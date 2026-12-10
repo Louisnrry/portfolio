@@ -11,15 +11,16 @@ import { r3f } from "@/lib/r3fTunnel";
 import { PATCHES } from "@/lib/skillsTour";
 
 import { Clouds, Whiteout } from "./Clouds";
-import { CAMERA_POSITION, CAMERA_TARGET } from "./camera";
-import { flightPose, plungeAt, type FlightPose } from "./flightCamera";
+import { flightPose, whiteoutAt, type FlightPose } from "./flightCamera";
 import { MountainMesh } from "./MountainMesh";
 import { usePageTextures } from "./pageTextures";
 import { SkillPage } from "./SkillPage";
 import { Snow } from "./Snow";
 import { Welcome } from "./Welcome";
 
-/** Caméra de la scène Blender : voir ./camera.ts ; visée resserrée pour un cadrage à fond perdu. */
+/** Caméra de la scène Blender (Y vers le haut), visée resserrée pour un cadrage à fond perdu. */
+const CAMERA_POSITION = new Vector3(8, 7, 36);
+const CAMERA_TARGET = new Vector3(0, 4.6, 0);
 /** Champ horizontal sur écran large (Blender : 39,6°) : plus serré, la montagne déborde. */
 const H_FOV = 30;
 /** Champ vertical maximal (écrans étroits) : la montagne déborde sur les côtés. */
@@ -90,7 +91,7 @@ function faceAngles(free: number) {
 const lookAt = new Vector3();
 const toward = new Vector3();
 const point = new Vector3();
-const pose: FlightPose = { position: new Vector3(), lookAt: new Vector3(), fov: 0, toWelcome: 1 };
+const pose: FlightPose = { position: new Vector3(), lookAt: new Vector3(), fov: 0 };
 
 /**
  * Calcule à chaque image où et comment la scène est dessinée (depthsScene), puis fait
@@ -166,7 +167,6 @@ function SceneController({
     let fov = scene.fov;
     if (flight.f > 0) {
       flightPose(flight.f, angle, CAMERA_POSITION, CAMERA_TARGET, scene.fov, pose);
-      plungeAt(pose.toWelcome, flight);
       camera.position.copy(pose.position);
       lookAt.copy(pose.lookAt);
       fov = pose.fov;
@@ -190,7 +190,7 @@ function SceneController({
       camera.fov = fov;
       camera.updateProjectionMatrix();
     }
-    if (flight.f <= 0) flight.fill = flight.paper = 0;
+    flight.whiteout = flight.f > 0 ? whiteoutAt(flight.f) : 0;
   });
 
   return (

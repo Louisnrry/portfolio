@@ -15,7 +15,7 @@ Le scroll est **l'élément central de la navigation** : le visiteur ne fait pas
  ↓ vertical      Hero : plongée dans le point du « i », jusqu'au noir (en place, voir 05-design.md)
  ↓ vertical      Dans le noir : la montagne (apparue dans le point du « i »), qui tourne lentement, et ses flocons (en place, voir 05-design.md)
  ↓ épinglé       Compétences : plongées successives dans 5 patchs de neige, une page blanche écrite à l'encre par compétence (en place, 9,7 écrans de scroll, voir 05-design.md « Le parcours des compétences »)
- ↓ épinglé       Descente en parapente : montée au sommet, tout droit : scroll bloqué 2 s au sommet le temps d'écrire « Welcome to my world », puis on dévale la face d'en face à la première personne (caméra sans virage ni tangage) et on plonge dans un « o » du message, qui devient la page blanche (en place, 7 écrans de scroll, même épinglage, voir 05-design.md « La descente en parapente »)
+ ↓ épinglé       Descente en parapente : montée au sommet, puis on dévale le couloir à la première personne (caméra sans tangage) jusqu'à raser les nuages, et le papier se referme en page blanche (en place, 7 écrans de scroll, même épinglage, voir 05-design.md « La descente en parapente »)
  ↓ vertical      Intro / manifeste (texte qui boit l'encre)
  → horizontal    Galerie de projets (épinglée, défile de gauche à droite)
  ↓ vertical      Compétences / parcours
@@ -64,7 +64,7 @@ Le scroll horizontal épinglé est plus délicat au doigt. Règles :
 - Ne jamais changer brutalement la vitesse de scroll ni bloquer le scroll (pas de « scroll-jacking » qui empêche d'avancer).
   - **Exceptions, demandées par Louis** :
   - pendant l'arrivée sur l'accueil (Complet / Allégé), le scroll est bloqué jusqu'à ce que « Louis Nourry » soit entièrement écrit (~5 s, une sécurité débloque si une fleur ne signale jamais sa fin). Le blocage est demandé via `src/lib/scrollLock.ts` et appliqué par `SmoothScroll` (`lenis.stop()`, avec retour en haut de page). Jamais en niveau Statique.
-  - à l'arrivée au sommet de la montagne (descente en parapente, Complet / Allégé), le scroll est bloqué **sur place** pendant 2 s, exactement le temps d'écrire « Welcome to my world » au loin (`durations.welcomeWrite`). Seulement en descendant le scroll, la première fois de la visite : pas au rechargement de la page plus bas, pas en remontant. Même mécanique (`setScrollLocked(true, { toTop: false })`, appelé par `Depths`). Jamais en niveau Statique.
+  - à l'arrivée au sommet de la montagne (descente en parapente, Complet / Allégé), le scroll est bloqué **sur place** le temps d'écrire « Welcome to my world » au loin (2,2 s + 0,4 s pour lire, sécurité à 4 s). Seulement en descendant le scroll, la première fois de la visite : pas au rechargement de la page plus bas, pas en remontant. Même mécanique (`setScrollLocked(true, { toTop: false })`, appelé par `Depths`). Jamais en niveau Statique.
 - Le zoom navigateur et le redimensionnement de la fenêtre doivent fonctionner : `ScrollTrigger.refresh()` après chargement des polices et des images.
 
 ## Performance

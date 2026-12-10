@@ -1,6 +1,6 @@
 /**
  * Descente en parapente (section Depths) : mer de nuages dans les vallées, couleur papier,
- * et page blanche plein écran à la fin de la plongée dans le « o » du message.
+ * et entrée dans les nuages (voile plein écran qui finit en page blanche).
  */
 
 const cloudNoise = /* glsl */ `
@@ -67,8 +67,7 @@ void main() {
   float billow = cloudFbm(p * 3.3 + 7.3, uOctaves);
   float shade = mix(0.66, 1.0, smoothstep(0.3, 0.75, billow)) * mix(0.85, 1.0, smoothstep(0.3, 0.6, n));
   // Au loin, la mer de nuages se perd dans le noir ; tout près, elle s'ouvre
-  // (jusque sous le message, à ~35 unités du sommet)
-  float far = 1.0 - smoothstep(40.0, 80.0, length(vWorld.xz));
+  float far = 1.0 - smoothstep(14.0, 36.0, length(vWorld.xz));
   float near = smoothstep(0.05, 0.3, length(vWorld - uCamera));
   float alpha = density * far * near * uOpacity;
   if (alpha < 0.004) discard;
@@ -85,14 +84,33 @@ void main() {
 }
 `;
 
-/** Page blanche à la fin de la plongée dans le « o » : papier uni, opacité uAmount. */
+/**
+ * Entrée dans les nuages : le papier se referme sur l'écran, des bords vers le centre
+ * (un peu plus vite en bas, où est la mer de nuages), en nappes aux bords nets comme un
+ * lavis. Tout est piloté par uAmount (donc par le scroll) : les nappes grossissent à
+ * mesure qu'on s'y enfonce et reculent si l'on remonte. uAmount = 1 : page blanche.
+ */
 export const whiteoutFragmentShader = /* glsl */ `
 precision highp float;
 
 uniform float uAmount;
+uniform float uTime;
+uniform float uAspect;
 uniform vec3 uPaper;       // sRGB
 
+varying vec2 vUv;
+
+${cloudNoise}
+
 void main() {
-  gl_FragColor = vec4(uPaper, uAmount);
+  vec2 c = (vUv - 0.5) * vec2(uAspect, 1.0);
+  // On s'enfonce : les nappes grossissent depuis le centre de l'écran
+  vec2 p = c * 2.4 / (1.0 + uAmount * 1.5) + vec2(3.1, 1.7) + vec2(uTime * 0.01, 0.0);
+  // Relief des nappes + forme : les bords d'abord, le centre en dernier, le bas un peu avant
+  float r = length(c) / length(vec2(uAspect, 1.0) * 0.5);
+  float field = cloudFbm(p, 5) * 0.55 + (1.0 - r) * 0.5 + vUv.y * 0.15;
+  float level = mix(-0.1, 1.3, uAmount);
+  float alpha = 1.0 - smoothstep(level - 0.04, level + 0.04, field);
+  gl_FragColor = vec4(uPaper, alpha);
 }
 `;
