@@ -183,8 +183,28 @@ Une fois toutes les compétences explorées, on **monte au sommet** puis on **d�
   - **Lumière** : haut des dômes clair, cœur plus sombre (vu par les trous et sur les flancs), et en Complet l'ombre des dômes voisins côté opposé au soleil (même soleil que la montagne). Les trous deviennent des creux sombres dans la couche.
 - **Page blanche** (`Whiteout`, plan plein écran couleur papier) : son opacité vient de `cloudEntry()` (`src/lib/clouds.ts`), calculée à chaque image par MountainView depuis la position de la caméra. Ce module recalcule en un point, sur le processeur, le même relief que la carte des nuages calculée sur la carte graphique (même bruit, même dérive, même horloge) : le blanc tombe là où l'on voit la surface. Si l'on change le relief dans `src/shaders/clouds.ts`, le changer aussi dans `src/lib/clouds.ts`.
 - **Flocons** : ceux de la vue d'ensemble s'effacent au début de la montée ; d'autres tombent dans une boîte de 6 unités qui **suit la caméra** (ramenés par modulo, fondus au bord), plus gros et plus nets. En Complet, ils s'étirent en **traînées** selon leur déplacement à l'écran depuis l'image précédente (pose de 1/30 s, 80 px max.), et pâlissent d'autant.
-- **Fin** : l'écran reste papier jusqu'à la fin de la section. La section suivante (manifeste) n'existe pas encore : elle devra commencer sur ce papier.
+- **Fin** : l'écran reste papier jusqu'à la fin de la section. La section suivante (dans le nuage, voir « La suite du parcours ») n'existe pas encore : elle devra commencer sur ce papier.
 - **Niveaux** : Complet = GLB complet, 160 flocons avec traînées, nuages à 5 octaves en 40 tranches, relief en 1 024 px, avec ombres ; Allégé = `mountain-lite.glb`, 80 flocons sans traînée, nuages à 3 octaves en 16 tranches, relief en 512 px, sans ombres ; Statique et sans JS = une image de la **vue depuis le sommet** (`public/mountain/summit.webp`, ~60 Ko), pleine hauteur après les compétences. Elle est rendue par Blender avec la mer de nuages (`scripts/mountain/render-summit.py`, qui n'enregistre pas le `.blend`) ; ses nuages restent un plan plat, ce qui suffit vu du sommet.
+
+#### La suite du parcours (à venir)
+
+> Statut : **ordre validé par Louis**, rien n'est encore construit à part l'étape 1. Les détails (longueurs de scroll, contenu, rendu sous les nuages) restent à définir.
+
+Après la descente en parapente, le parcours continue autour de la **même mer de nuages** :
+
+1. **Traversée du nuage** (en place) : la caméra pique dans la mer de nuages et l'écran devient la page blanche (voir « La descente en parapente », étape 4).
+2. **Section dans le nuage** (à construire plus tard) : le contenu s'écrit **sur la page blanche du nuage**, on est à l'intérieur. Contenu à définir (`TODO(contenu)`).
+3. **Sortie du nuage par le bas** : la section finie, on continue de descendre et on ressort **sous** la mer de nuages. Le blanc s'ouvre et laisse voir le bas de la montagne. Vu d'en dessous, la mer de nuages fait un **plafond** qui coupe la montagne et **cache le sommet** (c'est la même couche, pas une nouvelle).
+4. **Remontée vers le sommet** : la caméra **remonte en longeant la paroi au plus près**, comme la montée actuelle (spirale autour du pic, à ~2 unités du relief, caméra sans tangage, horizon droit).
+5. **Retraversée du nuage** : en montant, la caméra passe à travers le plafond de nuages qui cache le sommet, et l'écran redevient **une page toute blanche**. La suite après cette page blanche est à définir.
+
+Points encore ouverts :
+
+- Rendu sous les nuages : lumière (le dessous de la couche est-il sombre, encré ?), fond (noir comme le reste de la montagne ou papier ?), flocons ou pluie.
+- Le dessous de la mer de nuages n'existe pas encore : aujourd'hui la couche n'est dessinée et calculée (`cloudEntry()`) que pour une caméra qui arrive par le dessus. Il faudra gérer la sortie par le bas et l'entrée par le dessous, en gardant `src/shaders/clouds.ts` et `src/lib/clouds.ts` identiques.
+- Longueur de chaque étape (en écrans de scroll), et si tout reste dans le même épinglage que les compétences et la descente.
+- Côté de la montagne par lequel on remonte (même face que la montée actuelle ou une autre).
+- Niveaux Allégé (moins de tranches de nuages, comme aujourd'hui) et Statique / sans JS (probablement une image de la montagne vue sous le plafond de nuages, puis les sections à la suite sur papier).
 
 ### Alternance encre / papier
 
