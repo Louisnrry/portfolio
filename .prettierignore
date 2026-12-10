@@ -3,6 +3,3 @@ pnpm-lock.yaml
 public
 docs
 *.md
-
-# Généré par scripts/welcome/letters.mjs
-src/components/canvas/mountain/welcomeLetters.json

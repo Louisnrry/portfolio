@@ -16,7 +16,7 @@
 - **Hero** : nom, titre en une ligne, phrase d'accroche, bouton vers les projets et vers le contact
 - **Projets mis en avant** : 3 à 4 projets (champ `featured: true`)
 - **Compétences clés** : 5 compétences (titre + court paragraphe) écrites sur la neige de la montagne, dans `src/data/skills.ts` (voir [05-design.md](05-design.md), « Le parcours des compétences »)
-- **Phrase du sommet** : « Welcome to my world » (texte de Louis), en lettres 3D qui sortent de la mer de nuages au loin à l'arrivée au sommet, dans `src/data/welcome.ts` (si elle change : relancer `pnpm welcome:letters`) (voir [05-design.md](05-design.md), « La descente en parapente »)
+- **Phrase du sommet** : « Welcome to my world » (texte de Louis), écrite au loin à l'arrivée au sommet, dans `src/data/welcome.ts` (voir [05-design.md](05-design.md), « La descente en parapente »)
 - **Pied de page** : liens sociaux, copyright, lien vers le code source du site
 
 ## Fiche projet

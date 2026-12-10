@@ -11,7 +11,7 @@ import { r3f } from "@/lib/r3fTunnel";
 import { PATCHES } from "@/lib/skillsTour";
 
 import { Clouds, Whiteout } from "./Clouds";
-import { flightPose, welcomeScale, type FlightPose } from "./flightCamera";
+import { flightPose, whiteoutAt, type FlightPose } from "./flightCamera";
 import { MountainMesh } from "./MountainMesh";
 import { usePageTextures } from "./pageTextures";
 import { SkillPage } from "./SkillPage";
@@ -91,7 +91,7 @@ function faceAngles(free: number) {
 const lookAt = new Vector3();
 const toward = new Vector3();
 const point = new Vector3();
-const pose: FlightPose = { position: new Vector3(), lookAt: new Vector3(), fov: 0, whiten: 0 };
+const pose: FlightPose = { position: new Vector3(), lookAt: new Vector3(), fov: 0 };
 
 /**
  * Calcule à chaque image où et comment la scène est dessinée (depthsScene), puis fait
@@ -165,14 +165,11 @@ function SceneController({
     const patch = PATCHES[tour.active];
     const { flight } = scene;
     let fov = scene.fov;
-    flight.whiteout = 0;
-    flight.scale = welcomeScale(width / height);
     if (flight.f > 0) {
-      flightPose(flight.f, angle, flight.scale, CAMERA_POSITION, CAMERA_TARGET, scene.fov, pose);
+      flightPose(flight.f, angle, CAMERA_POSITION, CAMERA_TARGET, scene.fov, pose);
       camera.position.copy(pose.position);
       lookAt.copy(pose.lookAt);
       fov = pose.fov;
-      flight.whiteout = pose.whiten;
     } else if (patch && tour.dive > 0) {
       const t = ease(tour.dive);
       point.set(...patch.point).applyAxisAngle(UP, angle);
@@ -193,6 +190,7 @@ function SceneController({
       camera.fov = fov;
       camera.updateProjectionMatrix();
     }
+    flight.whiteout = flight.f > 0 ? whiteoutAt(flight.f) : 0;
   });
 
   return (
@@ -241,10 +239,7 @@ export default function MountainView({ level, pagesRef, className }: Props) {
                 {/* Descente : flocons autour de la caméra, qui filent avec la vitesse */}
                 <Snow count={full ? 160 : 80} wind={false} follow streaks={full} />
                 <Clouds octaves={full ? 5 : 3} />
-                {/* « Welcome to my world » : mêmes matières que la montagne */}
-                <Suspense fallback={null}>
-                  <Welcome full={full} />
-                </Suspense>
+                <Welcome />
                 <Whiteout />
               </>
             }

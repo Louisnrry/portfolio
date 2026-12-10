@@ -2,10 +2,10 @@
 
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
-import { MathUtils, Vector2, Vector3, type Mesh, type ShaderMaterial } from "three";
+import { MathUtils, Vector3, type Mesh, type ShaderMaterial } from "three";
 
 import { depthsScene } from "@/lib/depths";
-import { CLOUD_TOP, WELCOME, welcomeFrame } from "@/lib/flight";
+import { CLOUD_TOP } from "@/lib/flight";
 import { colors, hexToRgb01 } from "@/lib/tokens";
 import {
   cloudsFragmentShader,
@@ -14,26 +14,14 @@ import {
   whiteoutVertexShader,
 } from "@/shaders/clouds";
 
-import { welcomeValue } from "./Welcome";
-
-const UP = new Vector3(0, 1, 0);
-const end = new Vector3();
-
-/** Extrémité de la ligne des lettres (side = ±1), au sol, dans le monde. */
-function lettersEnd(side: number, scale: number, angle: number) {
-  const { origin, right } = welcomeFrame(scale);
-  const k = (side * WELCOME.width * WELCOME.em * scale) / 2;
-  return end.set(origin[0] + right[0] * k, 0, origin[2] + right[2] * k).applyAxisAngle(UP, angle);
-}
-
 /** La mer de nuages apparaît au début de la montée (progression de la descente). */
 const APPEAR_FROM = 0.02;
 const APPEAR_TO = 0.2;
 
 /**
  * Mer de nuages couleur papier dans les vallées, pendant la descente en parapente.
- * Plan horizontal à CLOUD_TOP : la montagne et les lettres de « Welcome to my world » la
- * percent, et elle cache leur pied, déjà fondu dans le noir. Doit vivre dans la <View> de la montagne, hors du groupe qui tourne.
+ * Plan horizontal à CLOUD_TOP : la montagne la perce, et elle cache le pied, déjà fondu
+ * dans le noir. Doit vivre dans la <View> de la montagne, hors du groupe qui tourne.
  */
 export function Clouds({ octaves }: { octaves: number }) {
   const meshRef = useRef<Mesh>(null);
@@ -45,9 +33,6 @@ export function Clouds({ octaves }: { octaves: number }) {
       uPaper: { value: hexToRgb01(colors.paper) },
       uCamera: { value: new Vector3() },
       uOctaves: { value: octaves },
-      uLettersA: { value: new Vector2() },
-      uLettersB: { value: new Vector2() },
-      uLettersShown: { value: 0 },
     }),
     [octaves],
   );
@@ -67,11 +52,6 @@ export function Clouds({ octaves }: { octaves: number }) {
     u.uTime.value = state.clock.elapsedTime;
     u.uOpacity.value = opacity;
     u.uCamera.value.copy(state.camera.position);
-    lettersEnd(-1, flight.scale, flight.angle);
-    u.uLettersA.value.set(end.x, end.z);
-    lettersEnd(1, flight.scale, flight.angle);
-    u.uLettersB.value.set(end.x, end.z);
-    u.uLettersShown.value = welcomeValue();
   });
 
   return (
@@ -82,7 +62,7 @@ export function Clouds({ octaves }: { octaves: number }) {
       renderOrder={2}
       visible={false}
     >
-      <planeGeometry args={[180, 180]} />
+      <planeGeometry args={[100, 100]} />
       <shaderMaterial
         ref={materialRef}
         uniforms={uniforms}
@@ -96,8 +76,8 @@ export function Clouds({ octaves }: { octaves: number }) {
 }
 
 /**
- * Page blanche de la fin, plein écran : quand on est entré dans la neige de la lettre
- * (depthsScene.flight.whiteout, calculé par MountainView), qui remplit déjà l'écran.
+ * Entrée dans les nuages, plein écran : le papier se referme sur l'écran, par le bas,
+ * jusqu'à la page blanche (depthsScene.flight.whiteout, calculé par MountainView).
  */
 export function Whiteout() {
   const meshRef = useRef<Mesh>(null);
@@ -105,19 +85,24 @@ export function Whiteout() {
   const uniforms = useMemo(
     () => ({
       uAmount: { value: 0 },
+      uTime: { value: 0 },
+      uAspect: { value: 1 },
       uPaper: { value: hexToRgb01(colors.paper) },
     }),
     [],
   );
 
-  useFrame(() => {
+  useFrame((state) => {
     const mesh = meshRef.current;
     const material = materialRef.current;
     if (!mesh || !material) return;
-    const amount = MathUtils.smoothstep(depthsScene.flight.whiteout, 0.9, 1) * depthsScene.visible;
+    const amount = depthsScene.flight.whiteout * depthsScene.visible;
     mesh.visible = amount > 0;
     if (!mesh.visible) return;
-    (material.uniforms as typeof uniforms).uAmount.value = amount;
+    const u = material.uniforms as typeof uniforms;
+    u.uAmount.value = amount;
+    u.uTime.value = state.clock.elapsedTime;
+    u.uAspect.value = state.size.width / state.size.height;
   });
 
   return (

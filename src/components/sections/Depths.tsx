@@ -26,8 +26,8 @@ const TOUR_SCROLL = TOUR_LENGTH * SCROLL_PER_PATCH;
 /** Scène épinglée : parcours des compétences, puis descente en parapente. */
 const PIN_SCROLL = TOUR_SCROLL + FLIGHT_SCROLL;
 /** Sécurité : le scroll bloqué au sommet est rendu au plus tard après ce délai (s). */
-const HOLD_MAX = 5;
-/** Une fois les lettres sorties des nuages, on laisse lire un instant avant de rendre le scroll (s). */
+const HOLD_MAX = 4;
+/** Après l'écriture au sommet, on laisse lire un instant avant de rendre le scroll (s). */
 const HOLD_AFTER = 0.4;
 /** La page n'est écrite qu'une fois la caméra posée sur le patch (écran entièrement blanc). */
 const WRITE_AT = 0.999;
@@ -42,9 +42,8 @@ const WRITE_AT = 0.999;
  *   du « i », assombrie, et s'éclaire une fois dans le noir. Puis, au scroll, la caméra
  *   plonge tour à tour dans 5 patchs de neige : chacun devient une page blanche où une
  *   compétence s'écrit à l'encre (src/lib/skillsTour.ts). Enfin, la caméra monte au
- *   sommet, où « Welcome to my world » sort de la mer de nuages au loin en lettres 3D,
- *   dévale la montagne comme en parapente, rase les nuages jusqu'aux lettres et entre
- *   dans la neige de l'une d'elles, qui devient une page blanche (src/lib/flight.ts) ;
+ *   sommet et dévale la montagne comme en parapente, jusque dans les nuages, qui
+ *   deviennent une page blanche (src/lib/flight.ts) ;
  * - Statique et sans JS : le rendu Blender en image, sans flocons, puis les compétences
  *   sur des pages blanches à la suite, et la vue depuis le sommet.
  *
@@ -72,17 +71,17 @@ export function Depths() {
         setScrollLocked(false);
       };
       // Arrivée au sommet (en descendant, la première fois) : scroll bloqué sur place, le
-      // temps que « Welcome to my world » sorte des nuages, au loin
+      // temps d'écrire « Welcome to my world » au loin
       const holdAtSummit = () => {
-        const { welcome: rising } = flight;
-        if (rising.started) return;
-        rising.started = true;
+        const { welcome: writing } = flight;
+        if (writing.started) return;
+        writing.started = true;
         holding = true;
         setScrollLocked(true, { toTop: false });
-        gsap.to(rising, {
+        gsap.to(writing, {
           value: 1,
-          duration: durations.welcomeRise,
-          ease: "none",
+          duration: durations.welcomeWrite,
+          ease: "power1.inOut",
           onComplete: () => void gsap.delayedCall(HOLD_AFTER, release),
         });
         gsap.delayedCall(HOLD_MAX, release);
@@ -198,8 +197,7 @@ export function Depths() {
         />
       )}
       {/* Statique et sans JS : une page blanche par compétence, puis la vue depuis le
-          sommet, avec les lettres de « Welcome to my world » au loin (la descente en
-          parapente n'est jouée qu'en Complet / Allégé) */}
+          sommet (la descente en parapente n'est jouée qu'en Complet / Allégé) */}
       {!animated && pages}
       {!animated && (
         <div className="relative h-svh">
@@ -209,11 +207,12 @@ export function Depths() {
             aria-hidden="true"
             fill
             sizes="100vw"
-            /* En portrait, l'image entière : la phrase serait coupée sur les côtés */
-            className="pointer-events-none object-cover portrait:object-contain"
+            className="pointer-events-none object-cover"
           />
-          {/* « Welcome to my world » est dans l'image (lettres 3D au bout de la vallée) */}
-          <p className="sr-only">{welcome}</p>
+          {/* « Au loin », dans le ciel au-dessus de la mer de nuages */}
+          <p className="absolute inset-x-0 top-[6%] text-center font-sf text-[clamp(1.75rem,5.5vw,4.5rem)] leading-none font-extrabold tracking-[-0.05em] text-paper">
+            {welcome}
+          </p>
         </div>
       )}
     </section>
