@@ -1,6 +1,6 @@
 /**
  * Descente en parapente (section Depths) : mer de nuages dans les vallées, couleur papier,
- * et entrée dans les nuages (voile plein écran qui finit en page blanche).
+ * jusqu'aux lettres de « Welcome to my world », et papier plein écran de la fin.
  */
 
 const cloudNoise = /* glsl */ `
@@ -53,10 +53,19 @@ uniform float uOpacity;
 uniform vec3 uPaper;       // sRGB
 uniform vec3 uCamera;
 uniform int uOctaves;
+uniform vec2 uLettersA;    // extrémités de la ligne des lettres (sol, monde)
+uniform vec2 uLettersB;
+uniform float uLettersShown; // les lettres sont sorties des nuages (0 → 1)
 
 varying vec3 vWorld;
 
 ${cloudNoise}
+
+float segmentDistance(vec2 p, vec2 a, vec2 b) {
+  vec2 ab = b - a;
+  float t = clamp(dot(p - a, ab) / dot(ab, ab), 0.0, 1.0);
+  return length(p - a - ab * t);
+}
 
 void main() {
   vec2 p = vWorld.xz * 0.22 + vec2(uTime * 0.012, uTime * 0.004);
@@ -66,9 +75,17 @@ void main() {
   float density = smoothstep(0.17, 0.37, n);
   float billow = cloudFbm(p * 3.3 + 7.3, uOctaves);
   float shade = mix(0.66, 1.0, smoothstep(0.3, 0.75, billow)) * mix(0.85, 1.0, smoothstep(0.3, 0.6, n));
-  // Au loin, la mer de nuages se perd dans le noir ; tout près, elle s'ouvre
-  float far = 1.0 - smoothstep(14.0, 36.0, length(vWorld.xz));
+  // Au loin, la mer de nuages se perd dans le noir : elle entoure la montagne, la vallée
+  // jusqu'aux lettres et le pied des lettres ; tout près, elle s'ouvre
+  vec2 lettersMid = (uLettersA + uLettersB) * 0.5;
+  float around = 1.0 - smoothstep(14.0, 36.0, length(vWorld.xz));
+  float valley = 1.0 - smoothstep(5.0, 16.0, segmentDistance(vWorld.xz, vec2(0.0), lettersMid));
+  float toLetters = segmentDistance(vWorld.xz, uLettersA, uLettersB);
+  float letters = 1.0 - smoothstep(4.0, 14.0, toLetters);
+  float far = max(around, max(valley, letters));
   float near = smoothstep(0.05, 0.3, length(vWorld - uCamera));
+  // Ombre douce des lettres posées sur la mer de nuages
+  shade *= mix(0.55, 1.0, smoothstep(0.0, 3.5, toLetters) * uLettersShown + (1.0 - uLettersShown));
   float alpha = density * far * near * uOpacity;
   if (alpha < 0.004) discard;
   gl_FragColor = vec4(uPaper * shade, alpha);
@@ -85,32 +102,16 @@ void main() {
 `;
 
 /**
- * Entrée dans les nuages : le papier se referme sur l'écran, des bords vers le centre
- * (un peu plus vite en bas, où est la mer de nuages), en nappes aux bords nets comme un
- * lavis. Tout est piloté par uAmount (donc par le scroll) : les nappes grossissent à
- * mesure qu'on s'y enfonce et reculent si l'on remonte. uAmount = 1 : page blanche.
+ * Page blanche de la fin : la neige de la lettre où l'on entre remplit déjà l'écran et
+ * est devenue papier ; ce voile plein écran couvre ce qui en dépasserait encore.
  */
 export const whiteoutFragmentShader = /* glsl */ `
 precision highp float;
 
 uniform float uAmount;
-uniform float uTime;
-uniform float uAspect;
 uniform vec3 uPaper;       // sRGB
 
-varying vec2 vUv;
-
-${cloudNoise}
-
 void main() {
-  vec2 c = (vUv - 0.5) * vec2(uAspect, 1.0);
-  // On s'enfonce : les nappes grossissent depuis le centre de l'écran
-  vec2 p = c * 2.4 / (1.0 + uAmount * 1.5) + vec2(3.1, 1.7) + vec2(uTime * 0.01, 0.0);
-  // Relief des nappes + forme : les bords d'abord, le centre en dernier, le bas un peu avant
-  float r = length(c) / length(vec2(uAspect, 1.0) * 0.5);
-  float field = cloudFbm(p, 5) * 0.55 + (1.0 - r) * 0.5 + vUv.y * 0.15;
-  float level = mix(-0.1, 1.3, uAmount);
-  float alpha = 1.0 - smoothstep(level - 0.04, level + 0.04, field);
-  gl_FragColor = vec4(uPaper, alpha);
+  gl_FragColor = vec4(uPaper, uAmount);
 }
 `;

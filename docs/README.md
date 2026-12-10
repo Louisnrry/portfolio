@@ -18,7 +18,7 @@ Point d'entrée de toute la documentation du projet. Avant de contribuer (humain
 
 ## Statut
 
-> 🟡 **Socle technique en place, accueil en cours** : arrivée (fleurs dessinées trait par trait, qui s'écartent sur le nom écrit à l'encre), plongée au scroll dans le point du « i », montagne 3D dans le noir et parcours des 5 compétences écrites sur sa neige (textes encore en lorem ipsum), puis « Welcome to my world » au sommet et descente en parapente dans les nuages. Pas encore de pages projets, à propos ni contact. Stack validée : **Next.js + Tailwind**. Les autres choix marqués *« proposé »* ou *« à définir »* ne sont pas encore validés.
+> 🟡 **Socle technique en place, accueil en cours** : arrivée (fleurs dessinées trait par trait, qui s'écartent sur le nom écrit à l'encre), plongée au scroll dans le point du « i », montagne 3D dans le noir et parcours des 5 compétences écrites sur sa neige (textes encore en lorem ipsum), puis « Welcome to my world » en lettres 3D au loin, descente en parapente et entrée dans la neige d'une lettre. Pas encore de pages projets, à propos ni contact. Stack validée : **Next.js + Tailwind**. Les autres choix marqués *« proposé »* ou *« à définir »* ne sont pas encore validés.
 
 ## Règle d'or
 

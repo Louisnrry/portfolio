@@ -58,12 +58,12 @@ EMPTY.needsUpdate = true;
 
 /** Les cartes couvrent [-12, 12]² au sol (repère de l'objet), voir scripts/mountain/hd.py. */
 const MAP_HALF = 12;
-/** Répétition des matières (répétitions par unité), comme dans le .blend. */
-const ROCK_SCALE = 1.1;
-const SNOW_SCALE = 2.0;
+/** Répétition des matières (répétitions par unité), comme dans le .blend (et les lettres du sommet). */
+export const ROCK_SCALE = 1.1;
+export const SNOW_SCALE = 2.0;
 
 /** Fichiers de la montagne selon le niveau d'effets (public/mountain/). */
-function mountainFiles(full: boolean) {
+export function mountainFiles(full: boolean) {
   const lite = full ? "" : "-lite";
   return {
     glb: `/mountain/mountain${lite}.glb`,

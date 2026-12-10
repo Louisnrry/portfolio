@@ -24,6 +24,83 @@ import { pageInk } from "./page";
 
 const PAGE_COUNT = PATCHES.length;
 
+/**
+ * Bruit, dégradés et matières projetées sur trois axes : communs à la montagne et aux
+ * lettres de « Welcome to my world » (src/shaders/welcome.ts).
+ */
+export const terrainChunk = /* glsl */ `
+float hash(vec3 p) {
+  p = fract(p * 0.3183099 + 0.1);
+  p *= 17.0;
+  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+float noise(vec3 p) {
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x),
+        mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+    mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x),
+        mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y),
+    f.z);
+}
+
+// Bruit fractal centré sur 0,5, comme la texture « Noise » de Blender
+float fbm(vec3 p, int octaves, float roughness) {
+  float sum = 0.0;
+  float amp = 1.0;
+  float norm = 0.0;
+  for (int i = 0; i < 6; i++) {
+    if (i >= octaves) break;
+    sum += amp * noise(p);
+    norm += amp;
+    amp *= roughness;
+    p *= 2.0;
+  }
+  return sum / norm;
+}
+
+// Dégradé à deux ou trois arrêts (ColorRamp linéaire de Blender)
+float ramp3(float t, vec3 pos, vec3 val) {
+  if (t <= pos.x) return val.x;
+  if (t <= pos.y) return mix(val.x, val.y, (t - pos.x) / (pos.y - pos.x));
+  if (t <= pos.z) return mix(val.y, val.z, (t - pos.y) / (pos.z - pos.y));
+  return val.z;
+}
+
+vec3 toSrgb(vec3 c) {
+  c = clamp(c, 0.0, 1.0);
+  return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
+}
+
+// ---- Matières projetées sur trois axes (pas d'étirement sur les falaises)
+vec3 triWeights(vec3 n) {
+  vec3 w = pow(abs(n), vec3(4.0));
+  return w / (w.x + w.y + w.z);
+}
+
+vec4 triSample(sampler2D tex, vec3 p, vec3 w) {
+  return texture2D(tex, p.zy) * w.x + texture2D(tex, p.xz) * w.y + texture2D(tex, p.xy) * w.z;
+}
+
+// Relief fin en repère tangent posé sur la normale n (mélange « whiteout »)
+vec3 triNormal(sampler2D tex, vec3 p, vec3 n, vec3 w, float strength) {
+  vec2 tx = (texture2D(tex, p.zy).rg * 2.0 - 1.0) * strength;
+  vec2 ty = (texture2D(tex, p.xz).rg * 2.0 - 1.0) * strength;
+  vec2 tz = (texture2D(tex, p.xy).rg * 2.0 - 1.0) * strength;
+  vec3 nx = vec3(tx + n.zy, abs(n.x)).zyx;
+  vec3 ny = vec3(ty + n.xz, abs(n.y)).xzy;
+  vec3 nz = vec3(tz + n.xy, abs(n.z));
+  nx.x *= sign(n.x);
+  ny.y *= sign(n.y);
+  nz.z *= sign(n.z);
+  return normalize(nx * w.x + ny * w.y + nz * w.z);
+}
+
+`;
+
 export const mountainVertexShader = /* glsl */ `
 uniform vec3 uSun;
 uniform vec3 uFill;
@@ -82,51 +159,7 @@ vec3 gNormal;
 ${frameFragment}
 ${pageInk}
 
-float hash(vec3 p) {
-  p = fract(p * 0.3183099 + 0.1);
-  p *= 17.0;
-  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
-}
-
-float noise(vec3 p) {
-  vec3 i = floor(p);
-  vec3 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x),
-        mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
-    mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x),
-        mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y),
-    f.z);
-}
-
-// Bruit fractal centré sur 0,5, comme la texture « Noise » de Blender
-float fbm(vec3 p, int octaves, float roughness) {
-  float sum = 0.0;
-  float amp = 1.0;
-  float norm = 0.0;
-  for (int i = 0; i < 6; i++) {
-    if (i >= octaves) break;
-    sum += amp * noise(p);
-    norm += amp;
-    amp *= roughness;
-    p *= 2.0;
-  }
-  return sum / norm;
-}
-
-// Dégradé à deux ou trois arrêts (ColorRamp linéaire de Blender)
-float ramp3(float t, vec3 pos, vec3 val) {
-  if (t <= pos.x) return val.x;
-  if (t <= pos.y) return mix(val.x, val.y, (t - pos.x) / (pos.y - pos.x));
-  if (t <= pos.z) return mix(val.y, val.z, (t - pos.y) / (pos.z - pos.y));
-  return val.z;
-}
-
-vec3 toSrgb(vec3 c) {
-  c = clamp(c, 0.0, 1.0);
-  return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
-}
+${terrainChunk}
 
 vec3 applyPage(vec3 color, sampler2D page, mat4 projector, vec3 eye, float dist, float reveal) {
   if (reveal <= 0.0) return color;
@@ -147,30 +180,6 @@ vec3 applyPage(vec3 color, sampler2D page, mat4 projector, vec3 eye, float dist,
     color = mix(color, uInk, ink);
   }
   return color;
-}
-
-// ---- Matières projetées sur trois axes (pas d'étirement sur les falaises)
-vec3 triWeights(vec3 n) {
-  vec3 w = pow(abs(n), vec3(4.0));
-  return w / (w.x + w.y + w.z);
-}
-
-vec4 triSample(sampler2D tex, vec3 p, vec3 w) {
-  return texture2D(tex, p.zy) * w.x + texture2D(tex, p.xz) * w.y + texture2D(tex, p.xy) * w.z;
-}
-
-// Relief fin en repère tangent posé sur la normale n (mélange « whiteout »)
-vec3 triNormal(sampler2D tex, vec3 p, vec3 n, vec3 w, float strength) {
-  vec2 tx = (texture2D(tex, p.zy).rg * 2.0 - 1.0) * strength;
-  vec2 ty = (texture2D(tex, p.xz).rg * 2.0 - 1.0) * strength;
-  vec2 tz = (texture2D(tex, p.xy).rg * 2.0 - 1.0) * strength;
-  vec3 nx = vec3(tx + n.zy, abs(n.x)).zyx;
-  vec3 ny = vec3(ty + n.xz, abs(n.y)).xzy;
-  vec3 nz = vec3(tz + n.xy, abs(n.z));
-  nx.x *= sign(n.x);
-  ny.y *= sign(n.y);
-  nz.z *= sign(n.z);
-  return normalize(nx * w.x + ny * w.y + nz * w.z);
 }
 
 void main() {

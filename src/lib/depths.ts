@@ -20,10 +20,13 @@ import { PATCHES } from "./skillsTour";
  *     son texte reste sur la neige, même si l'on remonte.
  * - flight : descente en parapente (src/lib/flight.ts), après le parcours :
  *   - f        : progression, écrite par Depths au scroll (0 → 1) ;
- *   - whiteout : entrée dans les nuages (0 → 1, page blanche), calculée par MountainView ;
+ *   - whiteout : entrée dans la neige d'une lettre de « Welcome to my world » (0 → 1,
+ *     page blanche), calculée par MountainView ;
  *   - angle    : rotation de la montagne pendant la descente, écrite par MountainView ;
- *   - welcome  : écriture de « Welcome to my world » au sommet (0 → 1), une fois pour
- *     toutes, lancée par Depths.
+ *   - scale    : échelle des lettres de « Welcome to my world » selon le format de
+ *     l'écran (elles tiennent dans l'écran vu du sommet), écrite par MountainView ;
+ *   - welcome  : sortie des nuages de « Welcome to my world » au sommet (0 → 1), une
+ *     fois pour toutes, lancée par Depths.
  * - fov : champ vertical de base de la caméra (sans l'élargissement de la vitesse), lu
  *   par les projecteurs des pages.
  */
@@ -43,5 +46,5 @@ export const depthsScene = {
     turnT: 0,
     reveal: PATCHES.map(() => ({ value: 0, started: false })),
   },
-  flight: { f: 0, whiteout: 0, angle: 0, welcome: { value: 0, started: false } },
+  flight: { f: 0, whiteout: 0, angle: 0, scale: 1, welcome: { value: 0, started: false } },
 };

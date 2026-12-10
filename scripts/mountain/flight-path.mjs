@@ -1,5 +1,7 @@
 // Vérifie le trajet du parapente (src/lib/flight.ts) au-dessus du vrai relief du GLB :
-// marge sous la caméra et distance au relief le plus proche, le long de la courbe.
+// marge sous la caméra et distance au relief le plus proche, le long de la courbe
+// (jusqu'à la lettre de « Welcome to my world » où l'on entre ; hors de la carte, le
+// relief est à 0).
 // Usage : node scripts/mountain/flight-path.mjs
 //
 // Le couloir de descente a été trouvé ainsi : carte des hauteurs (heightmap.mjs) lissée
@@ -7,7 +9,7 @@
 // (-0,6 ; -0,9). Tous les départs proches convergent vers la même vallée, plein ouest.
 import { CatmullRomCurve3, Vector3 } from "three";
 
-import { CLIMB, CLOUD_TOP, DESCENT, SUMMIT } from "../../src/lib/flight.ts";
+import { approachPoints, CLIMB, CLOUD_TOP, DESCENT, SUMMIT } from "../../src/lib/flight.ts";
 import { PATCHES } from "../../src/lib/skillsTour.ts";
 import { heightmap } from "./heightmap.mjs";
 
@@ -19,7 +21,7 @@ const last = PATCHES[PATCHES.length - 1].dir;
 const angle = Math.atan2(camera.x, camera.z) - Math.atan2(last[0], last[2]);
 const start = camera.clone().applyAxisAngle(new Vector3(0, 1, 0), -angle);
 
-const points = [start, ...CLIMB, SUMMIT, ...DESCENT].map((p) =>
+const points = [start, ...CLIMB, SUMMIT, ...DESCENT, ...approachPoints()].map((p) =>
   Array.isArray(p) ? new Vector3(...p) : p,
 );
 const curve = new CatmullRomCurve3(points, false, "centripetal");

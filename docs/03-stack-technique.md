@@ -11,7 +11,7 @@
 | Animations et 3D | **GSAP**, **Lenis**, **Three.js / React Three Fiber**, **Motion**, shaders GLSL | Cœur de la direction artistique « encre » : voir la section dédiée ci-dessous et [ADR 0002](decisions/0002-animations-et-3d.md) |
 | Contenu | **MDX** avec frontmatter, validé par **Zod** | Contenu versionné dans le repo, typé |
 | Images | `next/image` | Redimensionnement, lazy loading et formats modernes automatiques |
-| Polices | `next/font` | Auto-hébergées, pas de saut de mise en page |
+| Polices | `next/font` | Auto-hébergées, pas de saut de mise en page. Exception : Archivo Black (`@fontsource/archivo-black`, OFL) n'est pas chargée dans la page, ses contours sont extraits au développement (`opentype.js`, `pnpm welcome:letters`) pour les lettres 3D de « Welcome to my world » ; les deux sont des dépendances de développement |
 | Métadonnées / SEO | API `metadata` / `generateMetadata` de Next | Titre, description, Open Graph par page |
 | Lint / format | **ESLint** (config Next) + **Prettier** (+ plugin Tailwind pour trier les classes) | Style homogène |
 | Gestionnaire de paquets | **pnpm** | Rapide, lockfile fiable |

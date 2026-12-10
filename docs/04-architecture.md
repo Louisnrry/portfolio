@@ -10,7 +10,8 @@ portfolio/
 │   └── mountain/               # mountain.blend : scène Blender de la montagne (voir 05-design)
 ├── scripts/
 │   ├── flower/                 # gen_growth_map.py + requirements.txt + run.mjs (lance Python sur Windows comme sur Mac) : textures de la fleur (voir 05-design)
-│   └── mountain/               # hd.py (dans Blender) : montagne haute définition, cartes, matières et GLB ; heightmap.mjs + flight-path.mjs : trajet de la descente en parapente ; render-summit.py : rendu Statique du sommet
+│   ├── mountain/               # hd.py (dans Blender) : montagne haute définition, cartes, matières et GLB ; heightmap.mjs + flight-path.mjs : trajet de la descente en parapente ; render-summit.py : rendu Statique du sommet
+│   └── welcome/                # letters.mjs : contours des lettres de « Welcome to my world » (Archivo Black) ; letters-obj.mjs : les mêmes lettres en OBJ pour render-summit.py
 ├── content/
 │   └── projects/               # (à venir) un fichier .mdx par projet
 ├── public/                     # Fichiers servis tels quels (favicon, CV, images de projets)
@@ -35,7 +36,7 @@ portfolio/
 │   │   │   ├── flower/             # Fleur du hero
 │   │   │   ├── name/               # Nom écrit à l'encre
 │   │   │   ├── cursor/             # Curseur d'encre (InkTrail) + champ « encre dans l'eau » (InkWater)
-│   │   │   └── mountain/           # Montagne, flocons (Snow), pages des compétences (SkillPage, pageTextures), cadre du point (frame), descente en parapente (flightCamera, Clouds, Welcome)
+│   │   │   └── mountain/           # Montagne, flocons (Snow), pages des compétences (SkillPage, pageTextures), cadre du point (frame), descente en parapente (flightCamera, Clouds, Welcome = lettres 3D de « Welcome to my world », welcomeLetters.json = leurs contours, généré)
 │   │   ├── ui/                 # (à venir) briques génériques (Button, Tag, Card…)
 │   │   ├── motion/             # (à venir) composants d'animation réutilisables (InkText, InkReveal…)
 │   │   └── scroll/             # (à venir) HorizontalSection, StackedSection, ScrollProgress…
@@ -45,7 +46,7 @@ portfolio/
 │   ├── data/
 │   │   ├── site.ts             # Nom, liens sociaux, navigation
 │   │   ├── skills.ts           # Les 5 compétences écrites sur la neige de la montagne
-│   │   ├── welcome.ts          # « Welcome to my world », écrit au sommet de la montagne
+│   │   ├── welcome.ts          # « Welcome to my world », en lettres 3D au bout de la vallée
 │   │   └── flower.json         # Dimensions du dessin de la fleur (généré par le script)
 │   └── lib/
 │       ├── tokens.ts           # Design tokens partagés avec GSAP et les shaders
@@ -58,7 +59,7 @@ portfolio/
 │       ├── inkWater.ts         # Champ « encre dans l'eau » partagé (écrit par le curseur, lu par l'encre)
 │       ├── depths.ts           # État de la scène de la montagne (à l'écran, éclairage, parcours) partagé DOM ↔ WebGL
 │       ├── skillsTour.ts       # Parcours des compétences : patchs de neige et découpage du scroll
-│       ├── flight.ts           # Descente en parapente : trajet, mer de nuages, vitesse le long du trajet
+│       ├── flight.ts           # Descente en parapente : trajet, mer de nuages, place des lettres de « Welcome to my world », vitesse le long du trajet
 │       ├── utils.ts            # cn() : fusion des classes Tailwind
 │       └── projects.ts         # (à venir) lecture + validation (Zod) des fichiers MDX
 ├── .claude/launch.json         # Serveur de dev pour l'aperçu de Claude Code
