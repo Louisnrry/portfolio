@@ -5,13 +5,14 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { MathUtils, Vector3, type Group, type PerspectiveCamera as Camera } from "three";
 
+import { cloudEntry } from "@/lib/clouds";
 import { depthsScene } from "@/lib/depths";
 import { heroZoom } from "@/lib/intro";
 import { r3f } from "@/lib/r3fTunnel";
 import { PATCHES } from "@/lib/skillsTour";
 
 import { Clouds, Whiteout } from "./Clouds";
-import { flightPose, whiteoutAt, type FlightPose } from "./flightCamera";
+import { flightPose, type FlightPose } from "./flightCamera";
 import { MountainMesh } from "./MountainMesh";
 import { usePageTextures } from "./pageTextures";
 import { SkillPage } from "./SkillPage";
@@ -99,10 +100,13 @@ const pose: FlightPose = { position: new Vector3(), lookAt: new Vector3(), fov: 
 function SceneController({
   mountain,
   scenery,
+  cloudOctaves,
 }: {
   mountain: ReactNode;
   /** Ce qui ne tourne pas avec la montagne : flocons, nuages. */
   scenery: ReactNode;
+  /** Octaves du relief de la mer de nuages (pour savoir quand on y entre). */
+  cloudOctaves: number;
 }) {
   const ref = useRef<Group>(null);
   const turn = useRef<Group>(null);
@@ -189,7 +193,9 @@ function SceneController({
       camera.fov = fov;
       camera.updateProjectionMatrix();
     }
-    flight.whiteout = flight.f > 0 ? whiteoutAt(flight.f) : 0;
+    // Page blanche : dès que la caméra entre dans la mer de nuages
+    const { x, y, z } = camera.position;
+    flight.whiteout = flight.f > 0 ? cloudEntry(x, y, z, state.clock.elapsedTime, cloudOctaves) : 0;
   });
 
   return (
@@ -226,6 +232,7 @@ export default function MountainView({ level, pagesRef, className }: Props) {
         <View track={ref as RefObject<HTMLElement>}>
           <MountainCamera />
           <SceneController
+            cloudOctaves={full ? 5 : 3}
             mountain={
               <Suspense fallback={null}>
                 <MountainMesh full={full} pages={pages} />

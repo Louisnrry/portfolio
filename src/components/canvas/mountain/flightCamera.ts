@@ -112,14 +112,3 @@ export function flightPose(
     FOV_BOOST * Math.pow(MathUtils.smoothstep(f, DROP, 1), 1.5);
   return out;
 }
-
-/**
- * Entrée dans les nuages (0 → 1), à la fin de la descente : la caméra rase le dessus de
- * la mer de nuages, puis le papier se referme sur l'écran.
- */
-export const WHITEOUT_FROM = 0.8;
-export const WHITEOUT_TO = 0.98;
-
-export function whiteoutAt(f: number) {
-  return MathUtils.smoothstep(f, WHITEOUT_FROM, WHITEOUT_TO);
-}

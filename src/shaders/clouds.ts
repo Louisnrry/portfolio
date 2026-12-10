@@ -1,6 +1,6 @@
 /**
  * Descente en parapente (section Depths) : mer de nuages en volume dans les vallées,
- * couleur papier, et entrée dans les nuages (voile plein écran qui finit en page blanche).
+ * couleur papier, et entrée dans le nuage (page blanche plein écran).
  *
  * Volume : le relief des nuages (hauteur des dômes, 0 → 1) est calculé une fois par
  * image dans une texture (cloudsHeight*), puis une pile de plans horizontaux, du bas de
@@ -165,32 +165,16 @@ void main() {
 `;
 
 /**
- * Entrée dans les nuages : le papier se referme sur l'écran, des bords vers le centre
- * (un peu plus vite en bas, où est la mer de nuages), en nappes aux bords nets comme un
- * lavis. Tout est piloté par uAmount (donc par le scroll) : les nappes grossissent à
- * mesure qu'on s'y enfonce et reculent si l'on remonte. uAmount = 1 : page blanche.
+ * Entrée dans le nuage : la page blanche, d'un coup (uAmount passe de 0 à 1 sur quelques
+ * centimètres de nuage traversés, voir src/lib/clouds.ts).
  */
 export const whiteoutFragmentShader = /* glsl */ `
 precision highp float;
 
 uniform float uAmount;
-uniform float uTime;
-uniform float uAspect;
 uniform vec3 uPaper;       // sRGB
 
-varying vec2 vUv;
-
-${cloudNoise}
-
 void main() {
-  vec2 c = (vUv - 0.5) * vec2(uAspect, 1.0);
-  // On s'enfonce : les nappes grossissent depuis le centre de l'écran
-  vec2 p = c * 2.4 / (1.0 + uAmount * 1.5) + vec2(3.1, 1.7) + vec2(uTime * 0.01, 0.0);
-  // Relief des nappes + forme : les bords d'abord, le centre en dernier, le bas un peu avant
-  float r = length(c) / length(vec2(uAspect, 1.0) * 0.5);
-  float field = cloudFbm(p, 5) * 0.55 + (1.0 - r) * 0.5 + vUv.y * 0.15;
-  float level = mix(-0.1, 1.3, uAmount);
-  float alpha = 1.0 - smoothstep(level - 0.04, level + 0.04, field);
-  gl_FragColor = vec4(uPaper, alpha);
+  gl_FragColor = vec4(uPaper, uAmount);
 }
 `;

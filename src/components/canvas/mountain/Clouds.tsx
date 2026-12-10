@@ -21,6 +21,7 @@ import {
 } from "three";
 
 import { depthsScene } from "@/lib/depths";
+import { CLOUD_THICKNESS } from "@/lib/clouds";
 import { CLOUD_TOP } from "@/lib/flight";
 import { colors, hexToRgb01 } from "@/lib/tokens";
 import {
@@ -39,8 +40,6 @@ const APPEAR_FROM = 0.02;
 const APPEAR_TO = 0.2;
 /** Étendue de la mer de nuages au sol : [-HALF, HALF]² (monde). */
 const HALF = 50;
-/** Épaisseur de la couche (unités) : les dômes vont de CLOUD_TOP - THICKNESS à CLOUD_TOP. */
-const THICKNESS = 0.9;
 /** Direction du soleil au sol, vers lui : l'ombre des dômes tombe à l'opposé. */
 const SUN_GROUND = new Vector2(SUN.x, SUN.z).normalize();
 
@@ -122,7 +121,7 @@ export function Clouds({ octaves, layers, resolution, shadows }: Props) {
       uHeight: { value: height.target.texture },
       uHalf: { value: HALF },
       uLayers: { value: layers },
-      uThickness: { value: THICKNESS },
+      uThickness: { value: CLOUD_THICKNESS },
       uOpacity: { value: 0 },
       uPaper: { value: hexToRgb01(colors.paper) },
       uCamera: { value: new Vector3() },
@@ -174,8 +173,8 @@ export function Clouds({ octaves, layers, resolution, shadows }: Props) {
 }
 
 /**
- * Entrée dans les nuages, plein écran : le papier se referme sur l'écran, par le bas,
- * jusqu'à la page blanche (depthsScene.flight.whiteout, calculé par MountainView).
+ * Entrée dans le nuage, plein écran : page blanche dès que la caméra passe sous la surface
+ * de la mer de nuages (depthsScene.flight.whiteout, calculé par MountainView).
  */
 export function Whiteout() {
   const meshRef = useRef<Mesh>(null);
@@ -183,14 +182,12 @@ export function Whiteout() {
   const uniforms = useMemo(
     () => ({
       uAmount: { value: 0 },
-      uTime: { value: 0 },
-      uAspect: { value: 1 },
       uPaper: { value: hexToRgb01(colors.paper) },
     }),
     [],
   );
 
-  useFrame((state) => {
+  useFrame(() => {
     const mesh = meshRef.current;
     const material = materialRef.current;
     if (!mesh || !material) return;
@@ -199,8 +196,6 @@ export function Whiteout() {
     if (!mesh.visible) return;
     const u = material.uniforms as typeof uniforms;
     u.uAmount.value = amount;
-    u.uTime.value = state.clock.elapsedTime;
-    u.uAspect.value = state.size.width / state.size.height;
   });
 
   return (

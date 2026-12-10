@@ -57,6 +57,7 @@ portfolio/
 │       ├── inkWater.ts         # Champ « encre dans l'eau » partagé (écrit par le curseur, lu par l'encre)
 │       ├── depths.ts           # État de la scène de la montagne (à l'écran, éclairage, parcours) partagé DOM ↔ WebGL
 │       ├── skillsTour.ts       # Parcours des compétences : patchs de neige et découpage du scroll
+│       ├── clouds.ts           # Mer de nuages : relief en un point, entrée de la caméra dans le nuage (page blanche)
 │       ├── flight.ts           # Descente en parapente : trajet, mer de nuages, vitesse le long du trajet
 │       ├── utils.ts            # cn() : fusion des classes Tailwind
 │       └── projects.ts         # (à venir) lecture + validation (Zod) des fichiers MDX
