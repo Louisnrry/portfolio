@@ -90,7 +90,7 @@ function faceAngles(free: number) {
 const lookAt = new Vector3();
 const toward = new Vector3();
 const point = new Vector3();
-const pose: FlightPose = { position: new Vector3(), lookAt: new Vector3(), roll: 0, fov: 0 };
+const pose: FlightPose = { position: new Vector3(), lookAt: new Vector3(), fov: 0 };
 
 /**
  * Calcule à chaque image où et comment la scène est dessinée (depthsScene), puis fait
@@ -99,13 +99,10 @@ const pose: FlightPose = { position: new Vector3(), lookAt: new Vector3(), roll:
 function SceneController({
   mountain,
   scenery,
-  sway,
 }: {
   mountain: ReactNode;
   /** Ce qui ne tourne pas avec la montagne : flocons, nuages. */
   scenery: ReactNode;
-  /** Balancement sous la voile pendant la descente (niveau Complet). */
-  sway: boolean;
 }) {
   const ref = useRef<Group>(null);
   const turn = useRef<Group>(null);
@@ -165,21 +162,11 @@ function SceneController({
     const camera = state.camera as Camera;
     const patch = PATCHES[tour.active];
     const { flight } = scene;
-    let roll = 0;
     let fov = scene.fov;
     if (flight.f > 0) {
-      flightPose(
-        flight.f,
-        angle,
-        CAMERA_POSITION,
-        CAMERA_TARGET,
-        sway ? state.clock.elapsedTime : 0,
-        scene.fov,
-        pose,
-      );
+      flightPose(flight.f, angle, CAMERA_POSITION, CAMERA_TARGET, scene.fov, pose);
       camera.position.copy(pose.position);
       lookAt.copy(pose.lookAt);
-      roll = pose.roll;
       fov = pose.fov;
     } else if (patch && tour.dive > 0) {
       const t = ease(tour.dive);
@@ -197,13 +184,11 @@ function SceneController({
       camera.position.copy(CAMERA_POSITION);
     }
     camera.lookAt(lookAt);
-    if (roll !== 0) camera.rotateZ(roll);
     if (camera.fov !== fov) {
       camera.fov = fov;
       camera.updateProjectionMatrix();
     }
-    if (flight.f > 0) whiteoutAt(flight.f, camera.position.y, flight);
-    else flight.wisps = flight.veil = 0;
+    flight.whiteout = flight.f > 0 ? whiteoutAt(flight.f) : 0;
   });
 
   return (
@@ -258,7 +243,6 @@ export default function MountainView({ level, pagesRef, className }: Props) {
                 <Whiteout />
               </>
             }
-            sway={full}
           />
         </View>
       </r3f.In>

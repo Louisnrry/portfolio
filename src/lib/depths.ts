@@ -20,8 +20,7 @@ import { PATCHES } from "./skillsTour";
  *     son texte reste sur la neige, même si l'on remonte.
  * - flight : descente en parapente (src/lib/flight.ts), après le parcours :
  *   - f        : progression, écrite par Depths au scroll (0 → 1) ;
- *   - wisps, veil : entrée dans les nuages (nappes devant l'objectif, puis voile laiteux ;
- *     1 = page blanche), calculées par MountainView.
+ *   - whiteout : entrée dans les nuages (0 → 1, page blanche), calculée par MountainView.
  * - fov : champ vertical de base de la caméra (sans l'élargissement de la vitesse), lu
  *   par les projecteurs des pages.
  */
@@ -41,5 +40,5 @@ export const depthsScene = {
     turnT: 0,
     reveal: PATCHES.map(() => ({ value: 0, started: false })),
   },
-  flight: { f: 0, wisps: 0, veil: 0 },
+  flight: { f: 0, whiteout: 0 },
 };

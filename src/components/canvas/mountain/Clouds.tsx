@@ -76,9 +76,8 @@ export function Clouds({ octaves }: { octaves: number }) {
 }
 
 /**
- * Entrée dans les nuages, plein écran : des nappes passent devant l'objectif puis se
- * referment en page blanche ; sous le dessus de la mer de nuages, un voile laiteux
- * couvre tout (depthsScene.flight, calculé par MountainView).
+ * Entrée dans les nuages, plein écran : le papier se referme sur l'écran, par le bas,
+ * jusqu'à la page blanche (depthsScene.flight.whiteout, calculé par MountainView).
  */
 export function Whiteout() {
   const meshRef = useRef<Mesh>(null);
@@ -86,7 +85,6 @@ export function Whiteout() {
   const uniforms = useMemo(
     () => ({
       uAmount: { value: 0 },
-      uVeil: { value: 0 },
       uTime: { value: 0 },
       uAspect: { value: 1 },
       uPaper: { value: hexToRgb01(colors.paper) },
@@ -98,14 +96,11 @@ export function Whiteout() {
     const mesh = meshRef.current;
     const material = materialRef.current;
     if (!mesh || !material) return;
-    const { flight, visible } = depthsScene;
-    const amount = flight.wisps * visible;
-    const veil = flight.veil * visible;
-    mesh.visible = amount > 0 || veil > 0;
+    const amount = depthsScene.flight.whiteout * depthsScene.visible;
+    mesh.visible = amount > 0;
     if (!mesh.visible) return;
     const u = material.uniforms as typeof uniforms;
     u.uAmount.value = amount;
-    u.uVeil.value = veil;
     u.uTime.value = state.clock.elapsedTime;
     u.uAspect.value = state.size.width / state.size.height;
   });

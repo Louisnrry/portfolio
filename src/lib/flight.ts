@@ -2,7 +2,8 @@
  * Descente en parapente (section Depths), après le parcours des compétences : depuis la
  * vue d'ensemble, la caméra monte jusqu'au sommet en le contournant par le nord, s'y
  * arrête un instant face à la vallée, puis dévale le grand couloir de l'ouest à la
- * première personne et finit dans la mer de nuages, qui devient la page blanche.
+ * première personne, rase la mer de nuages qui remplit le bas de la vallée, et le papier
+ * se referme sur l'écran.
  *
  * Module sans dépendance (lu par le DOM, le canvas et scripts/mountain/flight-path.mjs).
  */
@@ -31,11 +32,12 @@ export const DESCENT: readonly Vec3[] = [
   [-2.5, 5.2, 0.6],
   [-3.65, 3.9, 0.45],
   [-4.85, 3.25, 0.15],
-  [-6.05, 3.0, 0.1],
-  [-7.25, 2.75, 0.25],
-  [-8.5, 2.25, 0.18],
-  [-9.7, 1.6, 0.06],
-  [-11.2, 1.1, 0.0],
+  [-6.05, 3.05, 0.1],
+  // Le bas du couloir est sous la mer de nuages : on en rase le dessus
+  [-7.25, 2.92, 0.25],
+  [-8.5, 2.82, 0.18],
+  [-9.7, 2.76, 0.06],
+  [-11.2, 2.72, 0.0],
 ];
 
 /**
@@ -51,7 +53,7 @@ export const FLIGHT_SCROLL = 700;
  * Découpage de la descente (progression f, 0 → 1) :
  * - 0 → CLIMB_END : montée jusqu'au sommet ;
  * - CLIMB_END → DROP : arrêt au sommet (on avance à peine, la vue s'ouvre) ;
- * - DROP → 1 : on dévale, de plus en plus vite, jusque dans les nuages.
+ * - DROP → 1 : on dévale, de plus en plus vite, jusqu'à raser les nuages.
  */
 export const CLIMB_END = 0.3;
 export const DROP = 0.4;
