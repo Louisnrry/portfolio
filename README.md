@@ -2,7 +2,7 @@
 
 Portfolio personnel : présentation, projets et contact.
 
-> 🟡 Socle en place, page d'accueil en cours. Stack : Next.js + TypeScript + Tailwind CSS, GSAP, Lenis, React Three Fiber.
+> 🟡 Socle en place, page d'accueil en cours (fleurs, nom à l'encre, plongée dans le « i », montagne et compétences). Stack : Next.js + TypeScript + Tailwind CSS, GSAP, Lenis, React Three Fiber.
 
 ## Documentation
 

@@ -9,57 +9,65 @@ portfolio/
 │   ├── flower/                 # source.webp : dessin d'origine de la fleur
 │   └── mountain/               # mountain.blend : scène Blender de la montagne (voir 05-design)
 ├── scripts/
-│   ├── flower/                 # gen_growth_map.py + requirements.txt : textures de la fleur du hero (voir 05-design)
+│   ├── flower/                 # gen_growth_map.py + requirements.txt + run.mjs (lance Python sur Windows comme sur Mac) : textures de la fleur (voir 05-design)
 │   └── mountain/               # heightmap.mjs + flight-path.mjs : trajet de la descente en parapente ; render-summit.py : rendu Statique du sommet
 ├── content/
-│   └── projects/               # Un fichier .mdx par projet (à venir)
+│   └── projects/               # (à venir) un fichier .mdx par projet
 ├── public/                     # Fichiers servis tels quels (favicon, CV, images de projets)
 │   ├── flower/                 # ink.png + growth.png (générés par le script)
 │   ├── mountain/               # mountain.glb (Complet), mountain-lite.glb (Allégé), mountain.webp (Statique), summit.webp (vue depuis le sommet, Statique), exportés depuis Blender
-│   └── projects/<slug>/        # Images d'un projet (à venir)
+│   └── projects/<slug>/        # (à venir) images d'un projet
 ├── src/
 │   ├── app/                    # Routes (App Router)
-│   │   ├── layout.tsx          # Layout racine : <html>, polices, header, footer, metadata par défaut
-│   │   ├── page.tsx            # Accueil
-│   │   ├── projets/
-│   │   │   ├── page.tsx        # Liste des projets
-│   │   │   └── [slug]/page.tsx # Détail d'un projet (generateStaticParams)
-│   │   ├── a-propos/page.tsx
-│   │   ├── contact/page.tsx
-│   │   ├── not-found.tsx       # Page 404
-│   │   ├── sitemap.ts          # sitemap.xml généré
-│   │   ├── robots.ts           # robots.txt généré
-│   │   └── globals.css         # Tailwind + design tokens
-│   ├── components/             # canvas/flower : fleur ; canvas/name : nom à l'encre ; canvas/cursor : curseur d'encre + champ « encre dans l'eau » ; canvas/mountain : montagne + flocons + pages des compétences + descente en parapente et nuages (section Depths)
-│   │   ├── ui/                 # Briques génériques (Button, Tag, Card…)
-│   │   ├── sections/           # Sections de page (Hero, ProjectGrid, Footer…)
-│   │   ├── canvas/             # Scènes et objets 3D (R3F), tous "use client"
-│   │   ├── motion/             # Composants d'animation réutilisables (InkText, InkReveal…)
-│   │   └── scroll/             # HorizontalSection, StackedSection, ScrollProgress…
-│   ├── shaders/                # Shaders GLSL, en chaînes TypeScript (ex. flower.ts)
-│   ├── providers/              # SmoothScroll (Lenis + ScrollTrigger), EffectsLevel, Canvas global
-│   ├── hooks/                  # useEffectsLevel, useReducedMotion…
+│   │   ├── layout.tsx          # Layout racine : <html>, script du niveau d'effets, lien « Aller au contenu », providers, metadata par défaut
+│   │   ├── page.tsx            # Accueil : <Hero /> puis <Depths />
+│   │   ├── globals.css         # Tailwind + design tokens + styles des niveaux d'effets et du hero
+│   │   ├── projets/            # (à venir) page.tsx : liste ; [slug]/page.tsx : détail (generateStaticParams)
+│   │   ├── a-propos/page.tsx   # (à venir)
+│   │   ├── contact/page.tsx    # (à venir)
+│   │   ├── not-found.tsx       # (à venir) page 404
+│   │   └── sitemap.ts, robots.ts  # (à venir)
+│   ├── components/
+│   │   ├── sections/           # Sections de page : Hero (fleurs + nom + plongée dans le « i »), HeroFlower, Depths (section noire + parcours des compétences + descente en parapente)
+│   │   ├── canvas/             # Tout le WebGL (R3F), tous "use client"
+│   │   │   ├── GlobalCanvas.tsx    # Le canvas unique, au-dessus de <main>
+│   │   │   ├── useInkWater.ts      # Branche un shader d'encre sur le champ « encre dans l'eau »
+│   │   │   ├── flower/             # Fleur du hero
+│   │   │   ├── name/               # Nom écrit à l'encre
+│   │   │   ├── cursor/             # Curseur d'encre (InkTrail) + champ « encre dans l'eau » (InkWater)
+│   │   │   └── mountain/           # Montagne, flocons (Snow), pages des compétences (SkillPage, pageTextures), cadre du point (frame), descente en parapente (flightCamera, Clouds, Welcome)
+│   │   ├── ui/                 # (à venir) briques génériques (Button, Tag, Card…)
+│   │   ├── motion/             # (à venir) composants d'animation réutilisables (InkText, InkReveal…)
+│   │   └── scroll/             # (à venir) HorizontalSection, StackedSection, ScrollProgress…
+│   ├── shaders/                # Shaders GLSL en chaînes TypeScript : flower, name, cursor, water, mountain, snow, page, frame, clouds, welcome
+│   ├── providers/              # SmoothScroll (Lenis + ScrollTrigger + blocage du scroll), EffectsLevelProvider, CanvasRoot (canvas global chargé à la demande)
+│   ├── hooks/                  # useEffectsLevel
 │   ├── data/
 │   │   ├── site.ts             # Nom, liens sociaux, navigation
 │   │   ├── skills.ts           # Les 5 compétences écrites sur la neige de la montagne
 │   │   ├── welcome.ts          # « Welcome to my world », écrit au sommet de la montagne
 │   │   └── flower.json         # Dimensions du dessin de la fleur (généré par le script)
 │   └── lib/
-│       ├── projects.ts         # Lecture + validation (Zod) des fichiers MDX
 │       ├── tokens.ts           # Design tokens partagés avec GSAP et les shaders
 │       ├── gsap.ts             # Enregistrement unique des plugins GSAP
 │       ├── effectsLevel.ts     # Niveaux d'effets + script inline de détection
 │       ├── r3fTunnel.ts        # Tunnel vers le canvas global (tunnel-rat)
-│       ├── intro.ts            # Séquence d'arrivée sur l'accueil (fleurs → écartement → nom)
+│       ├── intro.ts            # Séquence d'arrivée sur l'accueil + état de la plongée (heroZoom)
+│       ├── scrollLock.ts       # Demande de blocage du scroll (appliquée par SmoothScroll)
+│       ├── glyphDot.ts         # Position du point du « i » dans la police réellement utilisée
 │       ├── inkWater.ts         # Champ « encre dans l'eau » partagé (écrit par le curseur, lu par l'encre)
 │       ├── depths.ts           # État de la scène de la montagne (à l'écran, éclairage, parcours) partagé DOM ↔ WebGL
 │       ├── skillsTour.ts       # Parcours des compétences : patchs de neige et découpage du scroll
 │       ├── flight.ts           # Descente en parapente : trajet, mer de nuages, vitesse le long du trajet
-│       └── utils.ts            # Fonctions utilitaires (cn(), formatage de dates…)
+│       ├── utils.ts            # cn() : fusion des classes Tailwind
+│       └── projects.ts         # (à venir) lecture + validation (Zod) des fichiers MDX
+├── .claude/launch.json         # Serveur de dev pour l'aperçu de Claude Code
 ├── .github/workflows/          # CI
+├── .gitattributes              # Fins de ligne LF partout
 ├── next.config.ts
 ├── package.json
 ├── tsconfig.json
+├── AGENTS.md                   # Règles Next 16 pour les agents (réécrit par `next dev`)
 ├── CLAUDE.md
 └── README.md
 ```

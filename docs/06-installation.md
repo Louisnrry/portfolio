@@ -40,6 +40,10 @@ Le projet se travaille sur les deux systèmes ; **GitHub fait le lien** entre le
 - **Ne pas placer le projet dans un dossier synchronisé** (OneDrive, iCloud Drive, Dropbox) : la synchro peut corrompre `.git` et sature sur `node_modules`. Exemple : `C:\Users\<nom>\dev\portfolio` sur Windows, `~/dev/portfolio` sur Mac.
 - **pnpm** : à partir de Node 25, corepack n'est plus fourni avec Node ; installer pnpm avec `npm install -g pnpm@10`.
 
+## Aperçu avec Claude Code
+
+`.claude/launch.json` déclare le serveur de dev (`dev`, port 3000, lancé via `npx pnpm@10.34.9 dev`) pour que l'aperçu intégré de Claude Code puisse démarrer le site.
+
 ## Dépannage
 
 - Une modification de `src/app/globals.css` n'apparaît pas ? Turbopack garde parfois l'ancienne version en cache : relancer `pnpm dev`.

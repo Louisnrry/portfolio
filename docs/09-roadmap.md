@@ -1,6 +1,6 @@
 # 09 — Roadmap
 
-## Étape 0 — Cadrage ✅ en cours
+## Étape 0 — Cadrage (en cours)
 
 - [x] Création du repo GitHub
 - [x] Documentation initiale (`docs/`)
@@ -27,6 +27,8 @@
 - [ ] Design tokens définitifs (couleurs encre/papier, courbes et durées)
 - [x] Hero : fleur dessinée trait par trait, branches puis pétales (découpage en traits + carte de tracé + shader)
 - [ ] Fleur : régler le rythme (durée, ordre des traits) et décider si elle suit le scroll
+- [x] Nom « Louis Nourry » écrit à l'encre (SF Pro, d'après la maquette Figma), fendu par le curseur comme de l'encre dans l'eau
+- [x] Plongée au scroll dans le point du « i » jusqu'au noir, scroll bloqué pendant l'arrivée
 - [x] Montagne 3D noir et blanc (type Everest) : modèle Blender + exports GLB Complet / Allégé + rendu Statique
 - [x] Montagne intégrée dans la section noire (Depths), avec ses flocons (voir [05-design](05-design.md#la-montagne))
 - [x] Parcours des compétences sur la montagne : plongée dans 5 patchs de neige, pages écrites à l'encre (voir [05-design](05-design.md#le-parcours-des-compétences))

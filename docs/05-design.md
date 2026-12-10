@@ -197,9 +197,11 @@ Toutes les valeurs visuelles passent par des variables CSS dans `src/app/globals
   --color-ink-30: #a9a8a4;     /* lavis léger */
   --color-ink-10: #dedbd3;     /* trace d'encre */
 
-  /* Typographie (à définir) */
-  --font-display: "À définir", serif;
-  --font-sans: "À définir", system-ui, sans-serif;
+  /* Typographie : display et sans provisoires (polices à choisir) */
+  --font-display: ui-serif, Georgia, "Times New Roman", serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Nom : SF Pro via la police système (licence : pas d'hébergement web) */
+  --font-sf: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, …;
 
   /* Animation */
   --ease-ink: cubic-bezier(0.22, 1, 0.36, 1);      /* diffusion : départ rapide, fin très lente */
@@ -210,7 +212,7 @@ Toutes les valeurs visuelles passent par des variables CSS dans `src/app/globals
 }
 ```
 
-Les mêmes valeurs sont exportées en TypeScript (`src/lib/tokens.ts`) pour être utilisées dans GSAP et dans les shaders (uniforms).
+Les mêmes valeurs sont exportées en TypeScript (`src/lib/tokens.ts`) pour être utilisées dans GSAP et dans les shaders (uniforms). `tokens.ts` ajoute les durées propres aux séquences : `draw` (fleur, 2,5 s), `part` (écartement, 1,2 s), `nameWrite` (nom, 1,4 s), `pageWrite` (page de compétence, 1 s).
 
 ## Points de rupture (responsive)
 

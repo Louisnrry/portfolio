@@ -22,6 +22,8 @@
 
 La DA « encre » ([05-design.md](05-design.md)) repose sur des animations poussées et de la 3D. Chaque librairie a **un rôle précis** pour éviter que deux outils fassent la même chose.
 
+> **Installé aujourd'hui** : Three.js, R3F, drei, tunnel-rat, GSAP (+ `@gsap/react`), Lenis, `clsx` + `tailwind-merge`. **Prévu, pas encore installé** (à ajouter au moment où il sert) : `@react-three/postprocessing`, Motion, MDX + Zod, leva, r3f-perf, detect-gpu.
+
 | Librairie | Rôle | Point fort | Point faible / vigilance |
 |-----------|------|------------|--------------------------|
 | **Three.js** | Moteur 3D WebGL | Référence du web 3D, énorme communauté | Lourd (~150 Ko gzip) → toujours chargé à la demande |
