@@ -20,6 +20,7 @@ Le site est pensé comme une **feuille de papier sur laquelle l'encre vit** : el
 |-------|----|----------------------|
 | **Fleur qui pousse** (validé, en place) | Hero d'accueil | Shader + carte de croissance, voir ci-dessous |
 | **Montagne** (en place) | Section noire après la plongée (Depths) | Modèle GLB exporté de Blender + shader maison, flocons en shader, voir « La montagne » |
+| **Descente en parapente** (en place) | Après le parcours des compétences (Depths) | Caméra sur une courbe au-dessus du relief, mer de nuages et flocons en shader, voir « La descente en parapente » |
 | Encre qui se diffuse dans l'eau (volume 3D) | À placer | Shader de fluide ou de bruit volumétrique (Three.js / React Three Fiber) |
 | **Curseur d'encre** (en place) | Global (niveau Complet, souris) | Rond + petite traînée, shaders maison, voir « Le curseur d'encre » |
 | **Nom écrit à l'encre** (en place) | Accueil | Texte en texture + shader, voir « L'arrivée sur l'accueil » |
@@ -144,7 +145,7 @@ Les compétences sont écrites **sur la neige de la montagne**. La section est �
 2. sur cette page blanche, **la compétence s'écrit à l'encre** (petit numéro, titre en SF Pro Heavy, paragraphe), dans l'ordre de lecture, en `durations.pageWrite` (1 s, dans le temps et non au scroll) ;
 3. au scroll suivant, la caméra **ressort** : le texte rapetisse et **reste écrit sur la neige**, en petit (une trace d'encre) ;
 4. la montagne **tourne vers une autre face** (toujours dans le même sens), puis la caméra replonge dans le patch suivant ;
-5. après la 5ᵉ compétence, retour à la vue d'ensemble, puis fin de l'épinglage.
+5. après la 5ᵉ compétence, retour à la vue d'ensemble, puis la **descente en parapente** (voir plus bas), dans le même épinglage.
 
 **Une page écrite le reste** : en remontant, les traces restent sur la neige et le texte n'est pas réécrit.
 
@@ -155,6 +156,23 @@ Les compétences sont écrites **sur la neige de la montagne**. La section est �
 - **Texture d'une page** (`pageTextures.ts`) : les `<article data-skill-page>` sont de vrais articles HTML, mis en page à la taille de l'écran, texte transparent (lecteurs d'écran, sélection). Chaque mot est redessiné dans un canvas 2D à sa place réelle ; l'alpha est l'encre, le rouge le moment du passage du pinceau (proportionnel à la longueur tracée). Taille max. 2048 px (Complet) ou 1280 px (Allégé), avec mipmaps pour la trace vue de loin.
 - **Flocons** : ils s'effacent pendant la plongée.
 - **Niveaux** : Complet et Allégé jouent le parcours ; Statique et sans JS affichent les compétences à la suite de l'image de la montagne, chacune sur une page papier pleine hauteur.
+
+#### La descente en parapente
+
+Une fois toutes les compétences explorées, on **monte au sommet** puis on **dévale la montagne à la première personne**, comme en parapente, jusque dans une mer de nuages qui devient la page blanche. Même épinglage que le parcours, `FLIGHT_SCROLL` = 700 % d'écran de plus, piloté au scroll (remonter fait remonter la pente à reculons). Aucune voile à l'écran, aucun texte : la caméra seule.
+
+1. **Montée** (0 → 30 % de la descente) : depuis la vue d'ensemble, sans coupure, la caméra s'élève, contourne le sommet par le nord et vient se poser au-dessus. Le regard quitte la vue d'ensemble pour le sommet, et le champ passe du téléobjectif (~23°) à un champ de première personne (58°). La mer de nuages apparaît dans les vallées ;
+2. **Arrêt au sommet** (30 → 40 %) : on avance à peine, voile à plat, le regard plonge de ~30° vers la vallée, au-dessus de la mer de nuages ;
+3. **Descente** (40 → 100 %) : on bascule dans le grand couloir de l'ouest, de plus en plus vite, à distance moyenne du relief (jamais moins de ~0,5 unité) ; le champ s'élargit avec la vitesse (+12°) et la caméra penche dans les virages (roulis, 17° max.) ;
+4. **Nuages** : à l'approche du dessus de la nappe, des nappes blanches passent devant l'objectif ; dessous, un voile laiteux couvre tout, jusqu'à la **page blanche** en fin de descente.
+
+- **Trajet** (`src/lib/flight.ts`) : points de passage dans le repère de l'objet (montée, sommet, descente), courbe Catmull-Rom centripète partant de la vue d'ensemble. La montagne ne tourne plus pendant la descente (elle reste sur la face de la 5ᵉ compétence) : le trajet est passé une fois dans le monde (`flightCamera.ts`). `flightDistance(f)` règle la vitesse : nulle au sommet, puis accélération continue.
+- **Couloir** : trouvé sur le GLB (carte des hauteurs lissée, plus grande pente depuis l'épaule ouest du sommet ; tous les départs proches finissent dans la même vallée). `pnpm mountain:flight` (`scripts/mountain/flight-path.mjs`) vérifie la marge sous la caméra et la distance au relief le long du trajet : à relancer après toute modification du trajet ou de la montagne.
+- **Mer de nuages** (`Clouds.tsx`, `src/shaders/clouds.ts`) : plan horizontal à `CLOUD_TOP` (2,6), bruit fractal couleur papier qui dérive lentement, effacé au loin dans le noir ; la montagne la perce et elle cache le pied, déjà fondu dans le noir. L'entrée (`Whiteout`) : nappes plein écran, puis voile, calculés d'après la hauteur de la caméra (`whiteoutAt`).
+- **Flocons** : ceux de la vue d'ensemble s'effacent au début de la montée ; d'autres tombent dans une boîte de 6 unités qui **suit la caméra** (ramenés par modulo, fondus au bord), plus gros et plus nets. En Complet, ils s'étirent en **traînées** selon leur déplacement à l'écran depuis l'image précédente (pose de 1/30 s, 80 px max.), et pâlissent d'autant.
+- **Balancement** (Complet) : très léger tangage et roulis sous la voile, surtout à l'arrêt au sommet.
+- **Fin** : l'écran reste papier jusqu'à la fin de la section. La section suivante (manifeste) n'existe pas encore : elle devra commencer sur ce papier.
+- **Niveaux** : Complet = GLB complet, 160 flocons avec traînées, balancement, nuages à 5 octaves ; Allégé = `mountain-lite.glb`, 80 flocons sans traînée, sans balancement, nuages à 3 octaves ; Statique et sans JS = une image de la **vue depuis le sommet** (`public/mountain/summit.webp`, ~50 Ko), pleine hauteur après les compétences. Elle est rendue par Blender avec la mer de nuages (`scripts/mountain/render-summit.py`, qui n'enregistre pas le `.blend`).
 
 ### Alternance encre / papier
 

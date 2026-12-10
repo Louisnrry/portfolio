@@ -8,6 +8,7 @@ import { useRef } from "react";
 import { skills } from "@/data/skills";
 import { useEffectsLevel } from "@/hooks/useEffectsLevel";
 import { depthsScene } from "@/lib/depths";
+import { FLIGHT_SCROLL } from "@/lib/flight";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { TOUR_LENGTH, tourState } from "@/lib/skillsTour";
 import { durations } from "@/lib/tokens";
@@ -18,6 +19,10 @@ const MountainView = dynamic(() => import("@/components/canvas/mountain/Mountain
 
 /** Longueur de scroll d'une étape du parcours (un patch), en % de hauteur d'écran. */
 const SCROLL_PER_PATCH = 180;
+/** Longueur de scroll du parcours des compétences, en % de hauteur d'écran. */
+const TOUR_SCROLL = TOUR_LENGTH * SCROLL_PER_PATCH;
+/** Scène épinglée : parcours des compétences, puis descente en parapente. */
+const PIN_SCROLL = TOUR_SCROLL + FLIGHT_SCROLL;
 /** La page n'est écrite qu'une fois la caméra posée sur le patch (écran entièrement blanc). */
 const WRITE_AT = 0.999;
 
@@ -30,9 +35,11 @@ const WRITE_AT = 0.999;
  *   toute la section. Elle apparaît déjà pendant la plongée, toute petite dans le point
  *   du « i », assombrie, et s'éclaire une fois dans le noir. Puis, au scroll, la caméra
  *   plonge tour à tour dans 5 patchs de neige : chacun devient une page blanche où une
- *   compétence s'écrit à l'encre (src/lib/skillsTour.ts) ;
+ *   compétence s'écrit à l'encre (src/lib/skillsTour.ts). Enfin, la caméra monte au
+ *   sommet et dévale la montagne comme en parapente, jusque dans les nuages, qui
+ *   deviennent une page blanche (src/lib/flight.ts) ;
  * - Statique et sans JS : le rendu Blender en image, sans flocons, puis les compétences
- *   sur des pages blanches à la suite.
+ *   sur des pages blanches à la suite, et la vue depuis le sommet.
  *
  * Les compétences sont de vrais <article> : en Complet / Allégé leur texte est
  * transparent (mise en page et lecteurs d'écran) et redessiné en WebGL.
@@ -49,11 +56,14 @@ export function Depths() {
       const section = sectionRef.current;
       const stage = stageRef.current;
       if (!animated || !section || !stage) return;
-      const { tour } = depthsScene;
+      const { tour, flight } = depthsScene;
 
-      // Parcours des compétences : la scène est épinglée, le scroll pilote la caméra
+      // Parcours des compétences puis descente : la scène est épinglée, le scroll pilote la caméra
       const update = (progress: number) => {
-        Object.assign(tour, { s: progress * TOUR_LENGTH }, tourState(progress * TOUR_LENGTH));
+        const scrolled = progress * PIN_SCROLL;
+        const s = Math.min(scrolled / SCROLL_PER_PATCH, TOUR_LENGTH);
+        Object.assign(tour, { s }, tourState(s));
+        flight.f = Math.min(1, Math.max(0, (scrolled - TOUR_SCROLL) / FLIGHT_SCROLL));
         // Arrivé sur la page blanche : le texte s'écrit (une fois pour toutes)
         const page = tour.reveal[tour.active];
         if (page && tour.dive >= WRITE_AT && !page.started) {
@@ -64,7 +74,7 @@ export function Depths() {
       const tourTrigger = ScrollTrigger.create({
         trigger: stage,
         start: "top top",
-        end: `+=${TOUR_LENGTH * SCROLL_PER_PATCH}%`,
+        end: `+=${PIN_SCROLL}%`,
         pin: true,
         scrub: true,
         // Calculé après l'épinglage de l'accueil, qui décale cette section de 220 %
@@ -88,6 +98,7 @@ export function Depths() {
       return () => {
         depthsScene.inDepths = false;
         Object.assign(tour, { s: 0 }, tourState(0));
+        flight.f = 0;
       };
     },
     { dependencies: [animated] },
@@ -151,8 +162,21 @@ export function Depths() {
           className="effects-animated-only pointer-events-none fixed inset-0"
         />
       )}
-      {/* Statique et sans JS : une page blanche par compétence */}
+      {/* Statique et sans JS : une page blanche par compétence, puis la vue depuis le
+          sommet (la descente en parapente n'est jouée qu'en Complet / Allégé) */}
       {!animated && pages}
+      {!animated && (
+        <div className="relative h-svh">
+          <Image
+            src="/mountain/summit.webp"
+            alt=""
+            aria-hidden="true"
+            fill
+            sizes="100vw"
+            className="pointer-events-none object-cover"
+          />
+        </div>
+      )}
     </section>
   );
 }

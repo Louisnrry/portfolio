@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "flower:map": "node scripts/flower/run.mjs map",
-    "flower:setup": "node scripts/flower/run.mjs setup"
+    "flower:setup": "node scripts/flower/run.mjs setup",
+    "mountain:flight": "node --no-warnings scripts/mountain/flight-path.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

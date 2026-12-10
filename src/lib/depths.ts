@@ -18,11 +18,18 @@ import { PATCHES } from "./skillsTour";
  *   - active, dive, turn… : état calculé par tourState(s) ;
  *   - reveal  : écriture du texte de chaque page (0 → 1). Une page écrite le reste :
  *     son texte reste sur la neige, même si l'on remonte.
+ * - flight : descente en parapente (src/lib/flight.ts), après le parcours :
+ *   - f        : progression, écrite par Depths au scroll (0 → 1) ;
+ *   - wisps, veil : entrée dans les nuages (nappes devant l'objectif, puis voile laiteux ;
+ *     1 = page blanche), calculées par MountainView.
+ * - fov : champ vertical de base de la caméra (sans l'élargissement de la vitesse), lu
+ *   par les projecteurs des pages.
  */
 export const depthsScene = {
   inDepths: false,
   visible: 0,
   light: 0,
+  fov: 27,
   frame: { x: 0, y: 0, scale: 1 },
   clip: { x: 0, y: 0, radius: 0, on: 0 },
   tour: {
@@ -34,4 +41,5 @@ export const depthsScene = {
     turnT: 0,
     reveal: PATCHES.map(() => ({ value: 0, started: false })),
   },
+  flight: { f: 0, wisps: 0, veil: 0 },
 };

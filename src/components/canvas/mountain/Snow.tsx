@@ -2,7 +2,14 @@
 
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
-import { BufferAttribute, BufferGeometry, Vector2, Vector3, type ShaderMaterial } from "three";
+import {
+  BufferAttribute,
+  BufferGeometry,
+  Matrix4,
+  Vector2,
+  Vector3,
+  type ShaderMaterial,
+} from "three";
 
 import { depthsScene } from "@/lib/depths";
 import { colors, hexToRgb01 } from "@/lib/tokens";
@@ -17,6 +24,12 @@ const BOX_SIZE = new Vector3(32, 16, 38);
 const WIND_DECAY = 2.2;
 /** Poussée maximale du vent (px). */
 const WIND_MAX = 90;
+/** Descente : boîte de flocons qui suit la caméra. */
+const FOLLOW_SIZE = new Vector3(6, 6, 6);
+/** Durée de « pose » des traînées (s) : longueur = déplacement à l'écran pendant ce temps. */
+const EXPOSURE = 1 / 30;
+/** Les flocons de la descente apparaissent au début de la montée, ceux de la vue d'ensemble s'effacent. */
+const FLIGHT_IN = 0.1;
 
 /** Générateur pseudo-aléatoire déterministe : mêmes flocons à chaque visite. */
 function mulberry32(seed: number) {
@@ -33,15 +46,23 @@ type Props = {
   count: number;
   /** Vent du curseur (niveau Complet, souris). */
   wind: boolean;
+  /** Descente en parapente : les flocons entourent la caméra au lieu de la montagne. */
+  follow?: boolean;
+  /** Traînées selon la vitesse de la caméra (niveau Complet). */
+  streaks?: boolean;
 };
 
-/** Petits flocons blancs, clairsemés, qui tombent devant et derrière la montagne. */
-export function Snow({ count, wind }: Props) {
+/**
+ * Petits flocons blancs, clairsemés, qui tombent devant et derrière la montagne.
+ * En mode `follow` (descente), ils tombent dans une boîte qui suit la caméra et
+ * s'étirent en traînées quand elle va vite.
+ */
+export function Snow({ count, wind, follow = false, streaks = false }: Props) {
   const materialRef = useRef<ShaderMaterial>(null);
   const size = useThree((state) => state.size);
 
   const geometry = useMemo(() => {
-    const random = mulberry32(7);
+    const random = mulberry32(follow ? 11 : 7);
     const seeds = new Float32Array(count * 4);
     for (let i = 0; i < seeds.length; i++) seeds[i] = random();
     const g = new BufferGeometry();
@@ -49,14 +70,18 @@ export function Snow({ count, wind }: Props) {
     // three exige une position ; le shader calcule la sienne
     g.setAttribute("position", new BufferAttribute(new Float32Array(count * 3), 3));
     return g;
-  }, [count]);
+  }, [count, follow]);
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
       uBoxMin: { value: BOX_MIN },
-      uBoxSize: { value: BOX_SIZE },
+      uBoxSize: { value: follow ? FOLLOW_SIZE : BOX_SIZE },
+      uFollow: { value: follow ? 1 : 0 },
+      uCamera: { value: new Vector3() },
+      uPrevViewProjection: { value: new Matrix4() },
+      uStreak: { value: 0 },
       ...frameUniforms(),
       uViewPx: { value: new Vector2(1, 1) },
       uMouse: { value: new Vector2(-1e4, -1e4) },
@@ -64,7 +89,7 @@ export function Snow({ count, wind }: Props) {
       uColor: { value: hexToRgb01(colors.paper) },
       uOpacity: { value: 0 },
     }),
-    [],
+    [follow],
   );
 
   // Curseur : position et vitesse lissée (px CSS, origine en bas à gauche)
@@ -99,10 +124,25 @@ export function Snow({ count, wind }: Props) {
     const u = material.uniforms;
     u.uTime.value = state.clock.elapsedTime;
     u.uViewPx.value.set(size.width, size.height);
-    // Les flocons s'effacent quand la caméra plonge dans un patch de neige (parcours des compétences)
-    const { tour } = depthsScene;
+    // Les flocons s'effacent quand la caméra plonge dans un patch de neige (parcours des
+    // compétences) ; pendant la descente, ceux qui suivent la caméra prennent le relais
+    const { tour, flight } = depthsScene;
     const dive = tour.active >= 0 ? Math.min(1, Math.max(0, (tour.dive - 0.15) / 0.45)) : 0;
-    u.uOpacity.value = depthsScene.light * depthsScene.visible * (1 - dive);
+    const flying = Math.min(1, flight.f / FLIGHT_IN);
+    const shown = follow ? flying * (1 - flight.veil) : (1 - dive) * (1 - flying);
+    u.uOpacity.value = depthsScene.light * depthsScene.visible * shown;
+    if (follow) {
+      const camera = state.camera;
+      u.uCamera.value.copy(camera.position);
+      // Traînées : déplacement à l'écran depuis l'image précédente, ramené à la pose.
+      // Les matrices de la caméra ne sont recalculées qu'au rendu : ici, ce sont encore
+      // celles de l'image précédente.
+      u.uPrevViewProjection.value.multiplyMatrices(
+        camera.projectionMatrix,
+        camera.matrixWorldInverse,
+      );
+      u.uStreak.value = streaks && delta > 0 ? EXPOSURE / Math.max(delta, 1 / 120) : 0;
+    }
     updateFrameUniforms(u as typeof uniforms, state.gl);
 
     if (!wind) return;

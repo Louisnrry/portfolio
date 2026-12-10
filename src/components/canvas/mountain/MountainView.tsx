@@ -10,6 +10,8 @@ import { heroZoom } from "@/lib/intro";
 import { r3f } from "@/lib/r3fTunnel";
 import { PATCHES } from "@/lib/skillsTour";
 
+import { Clouds, Whiteout } from "./Clouds";
+import { flightPose, whiteoutAt, type FlightPose } from "./flightCamera";
 import { MountainMesh } from "./MountainMesh";
 import { usePageTextures } from "./pageTextures";
 import { SkillPage } from "./SkillPage";
@@ -36,12 +38,14 @@ function MountainCamera() {
     const fromH =
       2 * MathUtils.radToDeg(Math.atan(Math.tan(MathUtils.degToRad(H_FOV / 2)) / aspect));
     camera.fov = MathUtils.clamp(fromH, V_FOV_MIN, V_FOV_MAX);
+    depthsScene.fov = camera.fov;
     camera.position.copy(CAMERA_POSITION);
     camera.lookAt(CAMERA_TARGET);
     camera.updateProjectionMatrix();
   }, [aspect]);
 
-  return <PerspectiveCamera ref={ref} makeDefault near={0.5} far={100} />;
+  // near court : pendant la descente, le relief passe à moins d'une unité
+  return <PerspectiveCamera ref={ref} makeDefault near={0.1} far={150} />;
 }
 
 /** La montagne apparaît pendant la plongée, quand le point du « i » est déjà un peu gros. */
@@ -86,12 +90,23 @@ function faceAngles(free: number) {
 const lookAt = new Vector3();
 const toward = new Vector3();
 const point = new Vector3();
+const pose: FlightPose = { position: new Vector3(), lookAt: new Vector3(), roll: 0, fov: 0 };
 
 /**
  * Calcule à chaque image où et comment la scène est dessinée (depthsScene), puis fait
  * tourner la montagne. Rien n'est dessiné tant qu'elle n'est pas apparue.
  */
-function SceneController({ mountain, snow }: { mountain: ReactNode; snow: ReactNode }) {
+function SceneController({
+  mountain,
+  scenery,
+  sway,
+}: {
+  mountain: ReactNode;
+  /** Ce qui ne tourne pas avec la montagne : flocons, nuages. */
+  scenery: ReactNode;
+  /** Balancement sous la voile pendant la descente (niveau Complet). */
+  sway: boolean;
+}) {
   const ref = useRef<Group>(null);
   const turn = useRef<Group>(null);
   /** Angle du tour automatique, qui n'avance qu'avant le parcours des compétences. */
@@ -145,10 +160,28 @@ function SceneController({ mountain, snow }: { mountain: ReactNode; snow: ReactN
     const angle = MathUtils.lerp(from, faces[tour.turnTo], ease(tour.turnT));
     turn.current.rotation.y = angle;
 
-    // Caméra : de la vue d'ensemble à la pose du patch (page plein écran), en plongée
-    const camera = state.camera;
+    // Caméra : de la vue d'ensemble à la pose du patch (page plein écran), en plongée,
+    // puis, après le parcours, la descente en parapente
+    const camera = state.camera as Camera;
     const patch = PATCHES[tour.active];
-    if (patch && tour.dive > 0) {
+    const { flight } = scene;
+    let roll = 0;
+    let fov = scene.fov;
+    if (flight.f > 0) {
+      flightPose(
+        flight.f,
+        angle,
+        CAMERA_POSITION,
+        CAMERA_TARGET,
+        sway ? state.clock.elapsedTime : 0,
+        scene.fov,
+        pose,
+      );
+      camera.position.copy(pose.position);
+      lookAt.copy(pose.lookAt);
+      roll = pose.roll;
+      fov = pose.fov;
+    } else if (patch && tour.dive > 0) {
       const t = ease(tour.dive);
       point.set(...patch.point).applyAxisAngle(UP, angle);
       toward.set(...patch.dir).applyAxisAngle(UP, angle);
@@ -164,13 +197,20 @@ function SceneController({ mountain, snow }: { mountain: ReactNode; snow: ReactN
       camera.position.copy(CAMERA_POSITION);
     }
     camera.lookAt(lookAt);
+    if (roll !== 0) camera.rotateZ(roll);
+    if (camera.fov !== fov) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
+    if (flight.f > 0) whiteoutAt(flight.f, camera.position.y, flight);
+    else flight.wisps = flight.veil = 0;
   });
 
   return (
     <group ref={ref} visible={false}>
       {/* Seule la montagne tourne, pas la neige */}
       <group ref={turn}>{mountain}</group>
-      {snow}
+      {scenery}
     </group>
   );
 }
@@ -209,7 +249,16 @@ export default function MountainView({ level, pagesRef, className }: Props) {
                 <SkillPage pages={pages} />
               </Suspense>
             }
-            snow={<Snow count={full ? 70 : 35} wind={full} />}
+            scenery={
+              <>
+                <Snow count={full ? 70 : 35} wind={full} />
+                {/* Descente : flocons autour de la caméra, qui filent avec la vitesse */}
+                <Snow count={full ? 160 : 80} wind={false} follow streaks={full} />
+                <Clouds octaves={full ? 5 : 3} />
+                <Whiteout />
+              </>
+            }
+            sway={full}
           />
         </View>
       </r3f.In>

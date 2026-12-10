@@ -15,6 +15,7 @@ Le scroll est **l'élément central de la navigation** : le visiteur ne fait pas
  ↓ vertical      Hero : plongée dans le point du « i », jusqu'au noir (en place, voir 05-design.md)
  ↓ vertical      Dans le noir : la montagne (apparue dans le point du « i »), qui tourne lentement, et ses flocons (en place, voir 05-design.md)
  ↓ épinglé       Compétences : plongées successives dans 5 patchs de neige, une page blanche écrite à l'encre par compétence (en place, 9,7 écrans de scroll, voir 05-design.md « Le parcours des compétences »)
+ ↓ épinglé       Descente en parapente : montée au sommet, puis on dévale le couloir à la première personne jusque dans les nuages, qui finissent en page blanche (en place, 7 écrans de scroll, même épinglage, voir 05-design.md « La descente en parapente »)
  ↓ vertical      Intro / manifeste (texte qui boit l'encre)
  → horizontal    Galerie de projets (épinglée, défile de gauche à droite)
  ↓ vertical      Compétences / parcours

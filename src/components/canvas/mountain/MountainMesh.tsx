@@ -94,9 +94,10 @@ export function MountainMesh({ src, pages }: Props) {
     u.uLight.value = depthsScene.light * depthsScene.visible;
     updateFrameUniforms(u, state.gl);
 
-    // Projecteurs : même champ et même format que la caméra, posés sur chaque patch
+    // Projecteurs : même champ (hors élargissement de la descente) et même format que la
+    // caméra, posés sur chaque patch
     const camera = state.camera as PerspectiveCamera;
-    projector.fov = camera.fov;
+    projector.fov = depthsScene.fov;
     projector.aspect = camera.aspect;
     projector.near = camera.near;
     projector.far = camera.far;
