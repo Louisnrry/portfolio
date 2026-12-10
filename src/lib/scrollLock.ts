@@ -1,8 +1,7 @@
 /**
  * Blocage temporaire du scroll, demandé par une section et appliqué par SmoothScroll (Lenis).
  * Utilisé par l'accueil (on ne peut pas scroller tant que le nom n'est pas écrit, retour
- * en haut) et par la descente en parapente (arrêt au sommet le temps d'écrire
- * « Welcome to my world », sur place).
+ * en haut). Le blocage peut aussi se faire sur place (toTop: false).
  * L'état est gardé ici car la section peut le demander avant que Lenis n'existe.
  */
 let locked = false;

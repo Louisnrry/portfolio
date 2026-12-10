@@ -35,17 +35,16 @@ portfolio/
 │   │   │   ├── flower/             # Fleur du hero
 │   │   │   ├── name/               # Nom écrit à l'encre
 │   │   │   ├── cursor/             # Curseur d'encre (InkTrail) + champ « encre dans l'eau » (InkWater)
-│   │   │   └── mountain/           # Montagne, flocons (Snow), pages des compétences (SkillPage, pageTextures), cadre du point (frame), descente en parapente (flightCamera, Clouds, Welcome)
+│   │   │   └── mountain/           # Montagne, flocons (Snow), pages des compétences (SkillPage, pageTextures), cadre du point (frame), descente en parapente (flightCamera, Clouds)
 │   │   ├── ui/                 # (à venir) briques génériques (Button, Tag, Card…)
 │   │   ├── motion/             # (à venir) composants d'animation réutilisables (InkText, InkReveal…)
 │   │   └── scroll/             # (à venir) HorizontalSection, StackedSection, ScrollProgress…
-│   ├── shaders/                # Shaders GLSL en chaînes TypeScript : flower, name, cursor, water, mountain, snow, page, frame, clouds, welcome
+│   ├── shaders/                # Shaders GLSL en chaînes TypeScript : flower, name, cursor, water, mountain, snow, page, frame, clouds
 │   ├── providers/              # SmoothScroll (Lenis + ScrollTrigger + blocage du scroll), EffectsLevelProvider, CanvasRoot (canvas global chargé à la demande)
 │   ├── hooks/                  # useEffectsLevel
 │   ├── data/
 │   │   ├── site.ts             # Nom, liens sociaux, navigation
 │   │   ├── skills.ts           # Les 5 compétences écrites sur la neige de la montagne
-│   │   ├── welcome.ts          # « Welcome to my world », écrit au sommet de la montagne
 │   │   └── flower.json         # Dimensions du dessin de la fleur (généré par le script)
 │   └── lib/
 │       ├── tokens.ts           # Design tokens partagés avec GSAP et les shaders

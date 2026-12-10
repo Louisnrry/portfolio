@@ -16,7 +16,6 @@ import { MountainMesh } from "./MountainMesh";
 import { usePageTextures } from "./pageTextures";
 import { SkillPage } from "./SkillPage";
 import { Snow } from "./Snow";
-import { Welcome } from "./Welcome";
 
 /** Caméra de la scène Blender (Y vers le haut), visée resserrée pour un cadrage à fond perdu. */
 const CAMERA_POSITION = new Vector3(8, 7, 36);
@@ -244,7 +243,6 @@ export default function MountainView({ level, pagesRef, className }: Props) {
                   resolution={full ? 1024 : 512}
                   shadows={full}
                 />
-                <Welcome />
                 <Whiteout />
               </>
             }

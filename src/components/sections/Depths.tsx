@@ -6,12 +6,10 @@ import Image from "next/image";
 import { useRef } from "react";
 
 import { skills } from "@/data/skills";
-import { welcome } from "@/data/welcome";
 import { useEffectsLevel } from "@/hooks/useEffectsLevel";
 import { depthsScene } from "@/lib/depths";
-import { FLIGHT_SCROLL, SUMMIT_HOLD } from "@/lib/flight";
+import { FLIGHT_SCROLL } from "@/lib/flight";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { setScrollLocked } from "@/lib/scrollLock";
 import { TOUR_LENGTH, tourState } from "@/lib/skillsTour";
 import { durations } from "@/lib/tokens";
 
@@ -25,10 +23,6 @@ const SCROLL_PER_PATCH = 180;
 const TOUR_SCROLL = TOUR_LENGTH * SCROLL_PER_PATCH;
 /** Scène épinglée : parcours des compétences, puis descente en parapente. */
 const PIN_SCROLL = TOUR_SCROLL + FLIGHT_SCROLL;
-/** Sécurité : le scroll bloqué au sommet est rendu au plus tard après ce délai (s). */
-const HOLD_MAX = 4;
-/** Après l'écriture au sommet, on laisse lire un instant avant de rendre le scroll (s). */
-const HOLD_AFTER = 0.4;
 /** La page n'est écrite qu'une fois la caméra posée sur le patch (écran entièrement blanc). */
 const WRITE_AT = 0.999;
 
@@ -63,39 +57,12 @@ export function Depths() {
       const stage = stageRef.current;
       if (!animated || !section || !stage) return;
       const { tour, flight } = depthsScene;
-      let lastF = -1;
-      let holding = false;
-      const release = () => {
-        if (!holding) return;
-        holding = false;
-        setScrollLocked(false);
-      };
-      // Arrivée au sommet (en descendant, la première fois) : scroll bloqué sur place, le
-      // temps d'écrire « Welcome to my world » au loin
-      const holdAtSummit = () => {
-        const { welcome: writing } = flight;
-        if (writing.started) return;
-        writing.started = true;
-        holding = true;
-        setScrollLocked(true, { toTop: false });
-        gsap.to(writing, {
-          value: 1,
-          duration: durations.welcomeWrite,
-          ease: "power1.inOut",
-          onComplete: () => void gsap.delayedCall(HOLD_AFTER, release),
-        });
-        gsap.delayedCall(HOLD_MAX, release);
-      };
-
       // Parcours des compétences puis descente : la scène est épinglée, le scroll pilote la caméra
       const update = (progress: number) => {
         const scrolled = progress * PIN_SCROLL;
         const s = Math.min(scrolled / SCROLL_PER_PATCH, TOUR_LENGTH);
         Object.assign(tour, { s }, tourState(s));
         flight.f = Math.min(1, Math.max(0, (scrolled - TOUR_SCROLL) / FLIGHT_SCROLL));
-        // Au premier calcul (page rechargée plus bas), pas de blocage
-        if (lastF >= 0 && lastF < SUMMIT_HOLD && flight.f >= SUMMIT_HOLD) holdAtSummit();
-        lastF = flight.f;
         // Arrivé sur la page blanche : le texte s'écrit (une fois pour toutes)
         const page = tour.reveal[tour.active];
         if (page && tour.dive >= WRITE_AT && !page.started) {
@@ -131,7 +98,6 @@ export function Depths() {
         depthsScene.inDepths = false;
         Object.assign(tour, { s: 0 }, tourState(0));
         flight.f = 0;
-        release();
       };
     },
     { dependencies: [animated] },
@@ -170,7 +136,6 @@ export function Depths() {
         Compétences
       </h2>
       <div ref={stageRef} className="relative h-svh overflow-hidden">
-        {animated && <p className="sr-only">{welcome}</p>}
         {/* Statique et sans JS : le rendu Blender, à fond perdu */}
         <Image
           src="/mountain/mountain.webp"
@@ -209,10 +174,6 @@ export function Depths() {
             sizes="100vw"
             className="pointer-events-none object-cover"
           />
-          {/* « Au loin », dans le ciel au-dessus de la mer de nuages */}
-          <p className="absolute inset-x-0 top-[6%] text-center font-sf text-[clamp(1.75rem,5.5vw,4.5rem)] leading-none font-extrabold tracking-[-0.05em] text-paper">
-            {welcome}
-          </p>
         </div>
       )}
     </section>
