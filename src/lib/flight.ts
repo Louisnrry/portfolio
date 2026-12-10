@@ -17,10 +17,12 @@ type Vec3 = readonly [number, number, number];
  * scripts/mountain/flight-path.mjs), à distance moyenne du relief.
  */
 export const CLIMB: readonly Vec3[] = [
-  [-15, 10.5, 2],
-  [-6, 11.6, -5.2],
-  [1.4, 11.4, -4.4],
-  [1.9, 10.7, -1.6],
+  [-4.35, 8.3, -0.31],
+  [-3.58, 8.8, -2.72],
+  [-1.65, 9.3, -4.13],
+  [0.57, 9.8, -3.96],
+  [1.7, 10.3, -2.71],
+  [1.73, 10.6, -1.71],
 ];
 
 /** Au-dessus du sommet (9,36), face à la vallée : l'arrêt avant la descente. */
@@ -50,7 +52,7 @@ export const DESCENT: readonly Vec3[] = [
 export const CLOUD_TOP = 2.6;
 
 /** Longueur de scroll de la descente, en % de hauteur d'écran. */
-export const FLIGHT_SCROLL = 700;
+export const FLIGHT_SCROLL = 1000;
 
 /**
  * Découpage de la descente (progression f, 0 → 1) :
@@ -58,22 +60,58 @@ export const FLIGHT_SCROLL = 700;
  * - CLIMB_END → DROP : arrêt au sommet (on avance à peine, la vue s'ouvre) ;
  * - DROP → 1 : on dévale, de plus en plus vite, on rase les nuages puis on pique dedans.
  */
-export const CLIMB_END = 0.3;
-export const DROP = 0.4;
+export const CLIMB_END = 0.45;
+export const DROP = 0.51;
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-const smooth = (t: number) => t * t * (3 - 2 * t);
+
+/**
+ * Montée : part du temps passée à rejoindre la paroi depuis la vue d'ensemble (une
+ * longue ligne droite, parcourue vite) ; le reste est pour la spirale le long de la
+ * paroi, parcourue lentement (de près, la montagne défile vite).
+ */
+const APPROACH_TIME = 0.3;
+
+/** Courbe de Hermite cubique entre (0, p0, pente m0) et (1, p1, pente m1). */
+function hermite(t: number, p0: number, p1: number, m0: number, m1: number) {
+  const t2 = t * t;
+  const t3 = t2 * t;
+  return (
+    (2 * t3 - 3 * t2 + 1) * p0 + (t3 - 2 * t2 + t) * m0 + (-2 * t3 + 3 * t2) * p1 + (t3 - t2) * m1
+  );
+}
+
+/**
+ * Montée : part de la longueur jusqu'au sommet (0 → 1) pour un temps s (0 → 1). La
+ * vitesse part de 0, est grande sur l'approche, ralentit en douceur avant la paroi,
+ * reste douce pendant la spirale et s'annule au sommet. `share` = part de la longueur
+ * faite pendant l'approche (jusqu'au premier point de CLIMB).
+ */
+function climbAt(s: number, share: number) {
+  const x = clamp01(s);
+  // Vitesse en arrivant contre la paroi : la vitesse moyenne de la spirale
+  const wall = (1.5 * (1 - share)) / (1 - APPROACH_TIME);
+  if (x <= APPROACH_TIME) return hermite(x / APPROACH_TIME, 0, share, 0, wall * APPROACH_TIME);
+  return hermite(
+    (x - APPROACH_TIME) / (1 - APPROACH_TIME),
+    share,
+    1,
+    wall * (1 - APPROACH_TIME),
+    0,
+  );
+}
 
 /** Part de l'arrêt au sommet dans la longueur du trajet après le sommet. */
 const HOVER_SHARE = 0.03;
 
 /**
  * Position le long du trajet (0 → 1 de sa longueur) pour une progression f, sachant que
- * le sommet est à `summitAt`. La vitesse s'annule au sommet et croît pendant la descente.
+ * le sommet est à `summitAt` et l'arrivée contre la paroi (premier point de CLIMB) à
+ * `wallAt`. La vitesse s'annule au sommet et croît pendant la descente.
  */
-export function flightDistance(f: number, summitAt: number) {
+export function flightDistance(f: number, summitAt: number, wallAt: number) {
   const x = clamp01(f);
-  if (x <= CLIMB_END) return summitAt * smooth(x / CLIMB_END);
+  if (x <= CLIMB_END) return summitAt * climbAt(x / CLIMB_END, wallAt / summitAt);
   const rest = 1 - summitAt;
   if (x <= DROP) {
     // Arrêt : on glisse à peine, en partant et en repartant sans à-coup
