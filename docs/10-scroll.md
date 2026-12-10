@@ -62,7 +62,9 @@ Le scroll horizontal épinglé est plus délicat au doigt. Règles :
 - **Ancres et menu** : toujours naviguer via `lenis.scrollTo`, qui tient compte des sections épinglées.
 - **`prefers-reduced-motion`** : pas d'épinglage ni de scroll horizontal ; tout redevient une page verticale classique, sections empilées.
 - Ne jamais changer brutalement la vitesse de scroll ni bloquer le scroll (pas de « scroll-jacking » qui empêche d'avancer).
-  - **Seule exception, demandée par Louis** : pendant l'arrivée sur l'accueil (Complet / Allégé), le scroll est bloqué jusqu'à ce que « Louis Nourry » soit entièrement écrit (~5 s, une sécurité débloque si une fleur ne signale jamais sa fin). Le blocage est demandé via `src/lib/scrollLock.ts` et appliqué par `SmoothScroll` (`lenis.stop()`, avec retour en haut de page). Jamais en niveau Statique.
+  - **Exceptions, demandées par Louis** :
+  - pendant l'arrivée sur l'accueil (Complet / Allégé), le scroll est bloqué jusqu'à ce que « Louis Nourry » soit entièrement écrit (~5 s, une sécurité débloque si une fleur ne signale jamais sa fin). Le blocage est demandé via `src/lib/scrollLock.ts` et appliqué par `SmoothScroll` (`lenis.stop()`, avec retour en haut de page). Jamais en niveau Statique.
+  - à l'arrivée au sommet de la montagne (descente en parapente, Complet / Allégé), le scroll est bloqué **sur place** le temps d'écrire « Welcome to my world » au loin (2,2 s + 0,4 s pour lire, sécurité à 4 s). Seulement en descendant le scroll, la première fois de la visite : pas au rechargement de la page plus bas, pas en remontant. Même mécanique (`setScrollLocked(true, { toTop: false })`, appelé par `Depths`). Jamais en niveau Statique.
 - Le zoom navigateur et le redimensionnement de la fenêtre doivent fonctionner : `ScrollTrigger.refresh()` après chargement des polices et des images.
 
 ## Performance

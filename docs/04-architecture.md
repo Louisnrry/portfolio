@@ -42,6 +42,7 @@ portfolio/
 │   ├── data/
 │   │   ├── site.ts             # Nom, liens sociaux, navigation
 │   │   ├── skills.ts           # Les 5 compétences écrites sur la neige de la montagne
+│   │   ├── welcome.ts          # « Welcome to my world », écrit au sommet de la montagne
 │   │   └── flower.json         # Dimensions du dessin de la fleur (généré par le script)
 │   └── lib/
 │       ├── projects.ts         # Lecture + validation (Zod) des fichiers MDX

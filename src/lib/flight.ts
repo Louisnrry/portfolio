@@ -57,6 +57,11 @@ export const FLIGHT_SCROLL = 700;
  */
 export const CLIMB_END = 0.3;
 export const DROP = 0.4;
+/**
+ * Arrêt au sommet : en y arrivant (en descendant le scroll, la première fois), le scroll
+ * est bloqué le temps d'écrire « Welcome to my world » au loin.
+ */
+export const SUMMIT_HOLD = 0.33;
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const smooth = (t: number) => t * t * (3 - 2 * t);

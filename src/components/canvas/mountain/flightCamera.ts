@@ -25,7 +25,7 @@ const ARC_DIVISIONS = 8000;
  * Champ vertical en vol (degrés) : on quitte le téléobjectif de la vue d'ensemble pour un
  * champ de première personne pendant la montée, puis il s'élargit avec la vitesse.
  */
-const FLIGHT_FOV = 58;
+export const FLIGHT_FOV = 58;
 const FOV_BOOST = 12;
 
 type Curve = { angle: number; curve: CatmullRomCurve3; length: number; summitAt: number };
@@ -122,4 +122,47 @@ export const WHITEOUT_TO = 0.98;
 
 export function whiteoutAt(f: number) {
   return MathUtils.smoothstep(f, WHITEOUT_FROM, WHITEOUT_TO);
+}
+
+/** « Welcome to my world » : au loin dans le ciel, face au sommet, vers la vallée. */
+const WELCOME_DISTANCE = 30;
+/** Hauteur du texte vue du sommet : un peu sous l'horizontale, au-dessus des nuages (radians). */
+const WELCOME_ELEVATION = -0.12;
+/** Largeur angulaire voulue (radians, ~40°), réduite sur écran étroit. */
+const WELCOME_WIDTH = 0.7;
+
+const summitAt = new Vector3();
+
+/**
+ * Place le texte du sommet (monde) : position, point vers lequel tourner sa face, largeur.
+ * Le texte est parallèle au plan de l'image vue du sommet (et non tourné vers le sommet) :
+ * sinon, avec le grand champ, la perspective penche les lettres sur les côtés.
+ * @param screenAspect largeur / hauteur de la vue
+ */
+export function welcomePlacement(
+  angle: number,
+  screenAspect: number,
+  out: { position: Vector3; facing: Vector3; width: number },
+) {
+  summitAt.set(...SUMMIT).applyAxisAngle(UP, angle);
+  valley
+    .set(...DESCENT[DESCENT.length - 1])
+    .applyAxisAngle(UP, angle)
+    .sub(summitAt)
+    .setY(0)
+    .normalize();
+  out.position
+    .copy(summitAt)
+    .addScaledVector(valley, WELCOME_DISTANCE * Math.cos(WELCOME_ELEVATION))
+    .addScaledVector(UP, WELCOME_DISTANCE * Math.sin(WELCOME_ELEVATION));
+  // Regard au sommet : vers la vallée, plongé de SUMMIT_PITCH ; la face du texte lui est opposée
+  out.facing
+    .copy(out.position)
+    .addScaledVector(valley, -Math.cos(SUMMIT_PITCH))
+    .addScaledVector(UP, Math.sin(SUMMIT_PITCH));
+  // Champ horizontal au sommet (le champ vertical y vaut FLIGHT_FOV)
+  const halfH = Math.atan(Math.tan(MathUtils.degToRad(FLIGHT_FOV / 2)) * screenAspect);
+  const angular = Math.min(WELCOME_WIDTH, 2 * halfH * 0.85);
+  out.width = 2 * WELCOME_DISTANCE * Math.tan(angular / 2);
+  return out;
 }

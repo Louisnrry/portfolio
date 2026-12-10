@@ -16,6 +16,7 @@ import { MountainMesh } from "./MountainMesh";
 import { usePageTextures } from "./pageTextures";
 import { SkillPage } from "./SkillPage";
 import { Snow } from "./Snow";
+import { Welcome } from "./Welcome";
 
 /** Caméra de la scène Blender (Y vers le haut), visée resserrée pour un cadrage à fond perdu. */
 const CAMERA_POSITION = new Vector3(8, 7, 36);
@@ -156,6 +157,7 @@ function SceneController({
     const from = tour.turnFrom < 0 ? free.current : faces[tour.turnFrom];
     const angle = MathUtils.lerp(from, faces[tour.turnTo], ease(tour.turnT));
     turn.current.rotation.y = angle;
+    scene.flight.angle = angle;
 
     // Caméra : de la vue d'ensemble à la pose du patch (page plein écran), en plongée,
     // puis, après le parcours, la descente en parapente
@@ -240,6 +242,7 @@ export default function MountainView({ level, pagesRef, className }: Props) {
                 {/* Descente : flocons autour de la caméra, qui filent avec la vitesse */}
                 <Snow count={full ? 160 : 80} wind={false} follow streaks={full} />
                 <Clouds octaves={full ? 5 : 3} />
+                <Welcome />
                 <Whiteout />
               </>
             }
