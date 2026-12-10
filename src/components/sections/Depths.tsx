@@ -25,10 +25,6 @@ const SCROLL_PER_PATCH = 180;
 const TOUR_SCROLL = TOUR_LENGTH * SCROLL_PER_PATCH;
 /** Scène épinglée : parcours des compétences, puis descente en parapente. */
 const PIN_SCROLL = TOUR_SCROLL + FLIGHT_SCROLL;
-/** Sécurité : le scroll bloqué au sommet est rendu au plus tard après ce délai (s). */
-const HOLD_MAX = 4;
-/** Après l'écriture au sommet, on laisse lire un instant avant de rendre le scroll (s). */
-const HOLD_AFTER = 0.4;
 /** La page n'est écrite qu'une fois la caméra posée sur le patch (écran entièrement blanc). */
 const WRITE_AT = 0.999;
 
@@ -70,8 +66,8 @@ export function Depths() {
         holding = false;
         setScrollLocked(false);
       };
-      // Arrivée au sommet (en descendant, la première fois) : scroll bloqué sur place, le
-      // temps d'écrire « Welcome to my world » au loin
+      // Arrivée au sommet (en descendant, la première fois) : scroll bloqué sur place
+      // exactement le temps d'écrire « Welcome to my world » au loin (durations.welcomeWrite)
       const holdAtSummit = () => {
         const { welcome: writing } = flight;
         if (writing.started) return;
@@ -82,9 +78,8 @@ export function Depths() {
           value: 1,
           duration: durations.welcomeWrite,
           ease: "power1.inOut",
-          onComplete: () => void gsap.delayedCall(HOLD_AFTER, release),
+          onComplete: release,
         });
-        gsap.delayedCall(HOLD_MAX, release);
       };
 
       // Parcours des compétences puis descente : la scène est épinglée, le scroll pilote la caméra
@@ -202,15 +197,15 @@ export function Depths() {
       {!animated && (
         <div className="relative h-svh">
           <Image
-            src="/mountain/summit.webp"
+            src="/mountain/summit-view.webp"
             alt=""
             aria-hidden="true"
             fill
             sizes="100vw"
             className="pointer-events-none object-cover"
           />
-          {/* « Au loin », dans le ciel au-dessus de la mer de nuages */}
-          <p className="absolute inset-x-0 top-[6%] text-center font-sf text-[clamp(1.75rem,5.5vw,4.5rem)] leading-none font-extrabold tracking-[-0.05em] text-paper">
+          {/* Au loin, droit devant, posé sur l'horizon de la mer de nuages, ~80 % de large */}
+          <p className="absolute inset-x-0 top-1/2 -translate-y-full pb-[1vh] text-center font-sf text-[8.5vw] leading-none font-extrabold tracking-[-0.05em] text-paper">
             {welcome}
           </p>
         </div>

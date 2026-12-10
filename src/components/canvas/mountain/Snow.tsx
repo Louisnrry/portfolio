@@ -129,7 +129,7 @@ export function Snow({ count, wind, follow = false, streaks = false }: Props) {
     const { tour, flight } = depthsScene;
     const dive = tour.active >= 0 ? Math.min(1, Math.max(0, (tour.dive - 0.15) / 0.45)) : 0;
     const flying = Math.min(1, flight.f / FLIGHT_IN);
-    const shown = follow ? flying * (1 - flight.whiteout) : (1 - dive) * (1 - flying);
+    const shown = follow ? flying * (1 - flight.paper) : (1 - dive) * (1 - flying);
     u.uOpacity.value = depthsScene.light * depthsScene.visible * shown;
     if (follow) {
       const camera = state.camera;

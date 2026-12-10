@@ -15,7 +15,7 @@ portfolio/
 │   └── projects/               # Un fichier .mdx par projet (à venir)
 ├── public/                     # Fichiers servis tels quels (favicon, CV, images de projets)
 │   ├── flower/                 # ink.png + growth.png (générés par le script)
-│   ├── mountain/               # mountain.glb (Complet), mountain-lite.glb (Allégé), mountain.webp (Statique), summit.webp (vue depuis le sommet, Statique), exportés depuis Blender
+│   ├── mountain/               # mountain.glb (Complet), mountain-lite.glb (Allégé), mountain.webp (Statique), summit-view.webp (vue depuis le sommet, Statique), exportés depuis Blender
 │   └── projects/<slug>/        # Images d'un projet (à venir)
 ├── src/
 │   ├── app/                    # Routes (App Router)
@@ -30,7 +30,7 @@ portfolio/
 │   │   ├── sitemap.ts          # sitemap.xml généré
 │   │   ├── robots.ts           # robots.txt généré
 │   │   └── globals.css         # Tailwind + design tokens
-│   ├── components/             # canvas/flower : fleur ; canvas/name : nom à l'encre ; canvas/cursor : curseur d'encre + champ « encre dans l'eau » ; canvas/mountain : montagne + flocons + pages des compétences + descente en parapente et nuages (section Depths)
+│   ├── components/             # canvas/flower : fleur ; canvas/name : nom à l'encre ; canvas/cursor : curseur d'encre + champ « encre dans l'eau » ; canvas/mountain : montagne + flocons + pages des compétences + descente en parapente, nuages et « Welcome to my world » (section Depths)
 │   │   ├── ui/                 # Briques génériques (Button, Tag, Card…)
 │   │   ├── sections/           # Sections de page (Hero, ProjectGrid, Footer…)
 │   │   ├── canvas/             # Scènes et objets 3D (R3F), tous "use client"
@@ -54,7 +54,7 @@ portfolio/
 │       ├── inkWater.ts         # Champ « encre dans l'eau » partagé (écrit par le curseur, lu par l'encre)
 │       ├── depths.ts           # État de la scène de la montagne (à l'écran, éclairage, parcours) partagé DOM ↔ WebGL
 │       ├── skillsTour.ts       # Parcours des compétences : patchs de neige et découpage du scroll
-│       ├── flight.ts           # Descente en parapente : trajet, mer de nuages, vitesse le long du trajet
+│       ├── flight.ts           # Descente en parapente : trajet en ligne droite, mer de nuages, message, vitesse le long du trajet
 │       └── utils.ts            # Fonctions utilitaires (cn(), formatage de dates…)
 ├── .github/workflows/          # CI
 ├── next.config.ts

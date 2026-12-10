@@ -30,7 +30,7 @@
 - [x] Montagne 3D noir et blanc (type Everest) : modèle Blender + exports GLB Complet / Allégé + rendu Statique
 - [x] Montagne intégrée dans la section noire (Depths), avec ses flocons (voir [05-design](05-design.md#la-montagne))
 - [x] Parcours des compétences sur la montagne : plongée dans 5 patchs de neige, pages écrites à l'encre (voir [05-design](05-design.md#le-parcours-des-compétences))
-- [x] Descente en parapente après les compétences : montée au sommet, descente du couloir à la première personne, mer de nuages qui finit en page blanche (voir [05-design](05-design.md#la-descente-en-parapente))
+- [x] Descente en parapente après les compétences, tout droit : montée au sommet, « Welcome to my world » écrit au loin, descente à la première personne, plongée dans un « o » du message qui finit en page blanche (voir [05-design](05-design.md#la-descente-en-parapente))
 - [ ] Textes des 5 compétences (`src/data/skills.ts`, lorem ipsum pour l'instant)
 - [ ] Prototype : encre qui se diffuse
 - [ ] Prototype : texte qui boit l'encre

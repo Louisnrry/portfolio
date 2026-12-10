@@ -8,6 +8,7 @@ import {
   LinearMipmapLinearFilter,
   NoColorSpace,
   Vector3,
+  Vector4,
   type Mesh,
   type ShaderMaterial,
   type Texture,
@@ -18,6 +19,7 @@ import { depthsScene } from "@/lib/depths";
 import { colors, hexToRgb01 } from "@/lib/tokens";
 import { welcomeFragmentShader, welcomeVertexShader } from "@/shaders/welcome";
 
+import { CAMERA_POSITION } from "./camera";
 import { welcomePlacement } from "./flightCamera";
 
 /** Taille de la police dans la texture (px) : net de près comme de loin (mipmaps). */
@@ -29,6 +31,7 @@ const FONT_FALLBACK =
 /**
  * Dessine la phrase dans un canvas 2D : alpha = encre, rouge = moment du passage du
  * pinceau (0 → 1, de gauche à droite, proportionnel à la largeur parcourue).
+ * Renvoie aussi le « o » où l'on plonge (le plus proche du centre), en uv : centre et rayons.
  */
 function drawWelcome() {
   const family =
@@ -56,7 +59,29 @@ function drawWelcome() {
   gradient.addColorStop(0, "rgb(0, 0, 0)");
   gradient.addColorStop(1, "rgb(255, 0, 0)");
   ctx.fillStyle = gradient;
-  ctx.fillText(welcome, pad, pad + ascent);
+  const baseline = pad + ascent;
+  ctx.fillText(welcome, pad, baseline);
+
+  // Le « o » où l'on plonge : le plus proche du centre de la phrase (celui de « to »),
+  // pour que la phrase reste centrée sur la ligne droite du trajet. À défaut, le centre.
+  let o = { x: 0.5, y: 0.5, rx: 0.02, ry: 0.1 };
+  let found = false;
+  const glyph = ctx.measureText("o");
+  for (let index = welcome.indexOf("o"); index >= 0; index = welcome.indexOf("o", index + 1)) {
+    const start = pad + ctx.measureText(welcome.slice(0, index)).width;
+    const left = start - glyph.actualBoundingBoxLeft;
+    const right = start + glyph.actualBoundingBoxRight;
+    const top = baseline - glyph.actualBoundingBoxAscent;
+    const bottom = baseline + glyph.actualBoundingBoxDescent;
+    const candidate = {
+      x: (left + right) / 2 / canvas.width,
+      y: 1 - (top + bottom) / 2 / canvas.height,
+      rx: (right - left) / 2 / canvas.width,
+      ry: (bottom - top) / 2 / canvas.height,
+    };
+    if (!found || Math.abs(candidate.x - 0.5) < Math.abs(o.x - 0.5)) o = candidate;
+    found = true;
+  }
 
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = NoColorSpace;
@@ -64,25 +89,29 @@ function drawWelcome() {
   texture.minFilter = LinearMipmapLinearFilter;
   texture.magFilter = LinearFilter;
   texture.anisotropy = 8;
-  return { texture, aspect: canvas.width / canvas.height };
+  return { texture, aspect: canvas.width / canvas.height, o };
 }
 
-const placement = { position: new Vector3(), facing: new Vector3(), width: 1 };
+const placement = { position: new Vector3(), facing: new Vector3(), width: 1, height: 1 };
 
 /**
- * « Welcome to my world », écrit au loin dans le ciel quand on arrive au sommet (le
- * scroll est bloqué pendant l'écriture, voir Depths). Une fois écrit, il reste en place
- * pendant la descente. Doit vivre dans la <View> de la montagne, hors du groupe qui tourne.
+ * « Welcome to my world », écrit au loin, droit devant, quand on arrive au sommet (le
+ * scroll est bloqué pendant l'écriture, voir Depths). Panneau géant planté au bout de la
+ * descente, au-dessus de la mer de nuages : il reste en vue pendant qu'on fonce vers lui,
+ * puis l'intérieur du « o » de « to » se remplit de papier et on plonge dedans.
+ * Doit vivre dans la <View> de la montagne, hors du groupe qui tourne.
  */
 export function Welcome() {
   const meshRef = useRef<Mesh>(null);
   const materialRef = useRef<ShaderMaterial>(null);
-  const text = useRef<{ texture: Texture; aspect: number } | null>(null);
+  const text = useRef<ReturnType<typeof drawWelcome>>(null);
   const uniforms = useMemo(
     () => ({
       uText: { value: null as Texture | null },
       uReveal: { value: 0 },
       uOpacity: { value: 0 },
+      uO: { value: new Vector4(0.5, 0.5, 0.02, 0.1) },
+      uFill: { value: 0 },
       uColor: { value: hexToRgb01(colors.paper) },
     }),
     [],
@@ -112,18 +141,28 @@ export function Welcome() {
     const { flight, light, visible } = depthsScene;
     const reveal = flight.welcome.value;
     const opacity = light * visible * (flight.f > 0 ? 1 : 0);
-    mesh.visible = !!text.current && reveal > 0 && opacity > 0;
-    if (!mesh.visible || !text.current) return;
+    const drawn = text.current;
+    mesh.visible = !!drawn && reveal > 0 && opacity > 0;
+    if (!mesh.visible || !drawn) return;
 
-    welcomePlacement(flight.angle, state.size.width / state.size.height, placement);
+    welcomePlacement(
+      flight.angle,
+      CAMERA_POSITION,
+      state.size.width / state.size.height,
+      drawn.aspect,
+      drawn.o,
+      placement,
+    );
     mesh.position.copy(placement.position);
     mesh.lookAt(placement.facing);
-    mesh.scale.set(placement.width, placement.width / text.current.aspect, 1);
+    mesh.scale.set(placement.width, placement.height, 1);
 
     const u = material.uniforms as typeof uniforms;
-    u.uText.value = text.current.texture;
+    u.uText.value = drawn.texture;
     u.uReveal.value = reveal;
     u.uOpacity.value = opacity;
+    u.uO.value.set(drawn.o.x, drawn.o.y, drawn.o.rx, drawn.o.ry);
+    u.uFill.value = flight.fill;
   });
 
   return (

@@ -62,7 +62,7 @@ export function Clouds({ octaves }: { octaves: number }) {
       renderOrder={2}
       visible={false}
     >
-      <planeGeometry args={[100, 100]} />
+      <planeGeometry args={[200, 200]} />
       <shaderMaterial
         ref={materialRef}
         uniforms={uniforms}
@@ -76,8 +76,8 @@ export function Clouds({ octaves }: { octaves: number }) {
 }
 
 /**
- * Entrée dans les nuages, plein écran : le papier se referme sur l'écran, par le bas,
- * jusqu'à la page blanche (depthsScene.flight.whiteout, calculé par MountainView).
+ * Page blanche plein écran, à la fin de la plongée dans le « o » du message, juste avant
+ * de traverser le panneau (depthsScene.flight.paper, calculé par MountainView).
  */
 export function Whiteout() {
   const meshRef = useRef<Mesh>(null);
@@ -85,24 +85,20 @@ export function Whiteout() {
   const uniforms = useMemo(
     () => ({
       uAmount: { value: 0 },
-      uTime: { value: 0 },
-      uAspect: { value: 1 },
       uPaper: { value: hexToRgb01(colors.paper) },
     }),
     [],
   );
 
-  useFrame((state) => {
+  useFrame(() => {
     const mesh = meshRef.current;
     const material = materialRef.current;
     if (!mesh || !material) return;
-    const amount = depthsScene.flight.whiteout * depthsScene.visible;
+    const amount = depthsScene.flight.paper * depthsScene.visible;
     mesh.visible = amount > 0;
     if (!mesh.visible) return;
     const u = material.uniforms as typeof uniforms;
     u.uAmount.value = amount;
-    u.uTime.value = state.clock.elapsedTime;
-    u.uAspect.value = state.size.width / state.size.height;
   });
 
   return (

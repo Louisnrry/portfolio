@@ -25,8 +25,8 @@ export const durations = {
   nameWrite: 1.4,
   /** Écriture d'une page de compétence (patch de neige de la montagne). */
   pageWrite: 1,
-  /** Écriture de « Welcome to my world » au sommet (le scroll est bloqué pendant ce temps). */
-  welcomeWrite: 2.2,
+  /** Écriture de « Welcome to my world » au sommet : le scroll est bloqué exactement ce temps. */
+  welcomeWrite: 2,
 } as const;
 
 /** Courbes équivalentes à --ease-ink / --ease-drop, au format GSAP. */
