@@ -32,7 +32,7 @@ export function srgbToLinear(c: number) {
  * Lumières de la scène Blender, converties en Y vers le haut (direction vers la lumière) :
  * soleil d'intensité 2,6 à 35° au-dessus de l'horizon, appoint de 0,7 à l'opposé.
  */
-const SUN = new Vector3(-0.7698, 0.5736, 0.2802).normalize();
+export const SUN = new Vector3(-0.7698, 0.5736, 0.2802).normalize();
 const FILL = new Vector3(0.5868, 0.6428, -0.4924).normalize();
 
 /**

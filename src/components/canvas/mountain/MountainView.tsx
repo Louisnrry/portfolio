@@ -238,7 +238,12 @@ export default function MountainView({ level, pagesRef, className }: Props) {
                 <Snow count={full ? 70 : 35} wind={full} />
                 {/* Descente : flocons autour de la caméra, qui filent avec la vitesse */}
                 <Snow count={full ? 160 : 80} wind={false} follow streaks={full} />
-                <Clouds octaves={full ? 5 : 3} />
+                <Clouds
+                  octaves={full ? 5 : 3}
+                  layers={full ? 40 : 16}
+                  resolution={full ? 1024 : 512}
+                  shadows={full}
+                />
                 <Welcome />
                 <Whiteout />
               </>

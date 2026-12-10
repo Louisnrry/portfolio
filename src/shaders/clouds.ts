@@ -1,6 +1,11 @@
 /**
- * Descente en parapente (section Depths) : mer de nuages dans les vallées, couleur papier,
- * et entrée dans les nuages (voile plein écran qui finit en page blanche).
+ * Descente en parapente (section Depths) : mer de nuages en volume dans les vallées,
+ * couleur papier, et entrée dans les nuages (voile plein écran qui finit en page blanche).
+ *
+ * Volume : le relief des nuages (hauteur des dômes, 0 → 1) est calculé une fois par
+ * image dans une texture (cloudsHeight*), puis une pile de plans horizontaux, du bas de
+ * la couche au dessus (CLOUD_TOP), le lit : chaque plan est opaque là où le nuage
+ * dépasse sa hauteur. Vus de loin comme au ras, on voit des dômes avec leur relief.
  */
 
 const cloudNoise = /* glsl */ `
@@ -34,44 +39,119 @@ float cloudFbm(vec2 p, int octaves) {
 }
 `;
 
-export const cloudsVertexShader = /* glsl */ `
-varying vec3 vWorld;
+/** Carte des hauteurs : plan plein écran sur la texture, qui couvre la mer de nuages. */
+export const cloudsHeightVertexShader = /* glsl */ `
+varying vec2 vUv;
 
 void main() {
-  vec4 world = modelMatrix * vec4(position, 1.0);
+  vUv = uv;
+  gl_Position = vec4(position.xy * 2.0, 0.0, 1.0);
+}
+`;
+
+/**
+ * Hauteur des dômes (r, 0 → 1) en un point du sol : grandes nappes trouées çà et là,
+ * moutonnement plus fin dessus. Le tout dérive lentement.
+ */
+export const cloudsHeightFragmentShader = /* glsl */ `
+precision highp float;
+
+uniform float uTime;
+uniform float uHalf;       // la texture couvre [-uHalf, uHalf]² au sol (monde)
+uniform int uOctaves;
+
+varying vec2 vUv;
+
+${cloudNoise}
+
+void main() {
+  vec2 xz = (vUv * 2.0 - 1.0) * uHalf;
+  vec2 p = xz * 0.22 + vec2(uTime * 0.012, uTime * 0.004);
+  float n = cloudFbm(p, uOctaves);
+  float billow = cloudFbm(p * 2.7 + 5.0, 3);
+  float h = smoothstep(0.2, 0.72, n) * (0.68 + 0.45 * billow);
+  gl_FragColor = vec4(h, 0.0, 0.0, 1.0);
+}
+`;
+
+export const cloudsVertexShader = /* glsl */ `
+uniform float uLayers;
+uniform float uThickness;
+
+varying vec3 vWorld;
+varying float vLayer;
+
+void main() {
+  // Un plan par instance, du bas de la couche (0) au dessus (1)
+  float layer = float(gl_InstanceID) / max(uLayers - 1.0, 1.0);
+  vLayer = layer;
+  vec3 p = position;
+  // Plan couché (rotation de -90° autour de x) : z local = hauteur dans le monde
+  p.z -= uThickness * (1.0 - layer);
+  vec4 world = modelMatrix * vec4(p, 1.0);
   vWorld = world.xyz;
   gl_Position = projectionMatrix * viewMatrix * world;
 }
 `;
 
-/** Mer de nuages : plan horizontal, bruit qui dérive lentement, effacé au loin. */
+/**
+ * Une tranche de la mer de nuages : opaque là où le dôme dépasse sa hauteur. Le haut des
+ * dômes est clair, le cœur plus sombre (vu par les trous et sur les flancs), et le côté
+ * opposé au soleil est dans l'ombre des dômes voisins. Les tranches sont fondues entre
+ * elles (transition large et tramage au pixel) : pas de marches ni de rayures.
+ */
 export const cloudsFragmentShader = /* glsl */ `
 precision highp float;
 
-uniform float uTime;
+uniform sampler2D uHeight;
+uniform float uHalf;
+uniform float uLayers;
 uniform float uOpacity;
 uniform vec3 uPaper;       // sRGB
 uniform vec3 uCamera;
-uniform int uOctaves;
+uniform vec2 uSun;         // direction du soleil au sol (monde, normalisée)
 
 varying vec3 vWorld;
+varying float vLayer;
 
 ${cloudNoise}
 
+float heightAt(vec2 xz) {
+  return texture2D(uHeight, xz / (2.0 * uHalf) + 0.5).r;
+}
+
 void main() {
-  vec2 p = vWorld.xz * 0.22 + vec2(uTime * 0.012, uTime * 0.004);
-  float n = cloudFbm(p, uOctaves);
-  // Une nappe presque continue, percée çà et là ; moutonnement clair sur les bosses,
-  // sillons gris entre elles
-  float density = smoothstep(0.17, 0.37, n);
-  float billow = cloudFbm(p * 3.3 + 7.3, uOctaves);
-  float shade = mix(0.66, 1.0, smoothstep(0.3, 0.75, billow)) * mix(0.85, 1.0, smoothstep(0.3, 0.6, n));
   // Au loin, la mer de nuages se perd dans le noir ; tout près, elle s'ouvre
   float far = 1.0 - smoothstep(14.0, 36.0, length(vWorld.xz));
   float near = smoothstep(0.05, 0.3, length(vWorld - uCamera));
-  float alpha = density * far * near * uOpacity;
+  if (far * near * uOpacity <= 0.0) discard;
+
+  float h = heightAt(vWorld.xz);
+  // De près, un grain de relief plus fin que la texture
+  float close = 1.0 - smoothstep(1.0, 6.0, distance(vWorld, uCamera));
+  if (close > 0.0) h += (cloudNoise(vWorld.xz * 2.4) - 0.5) * 0.12 * close * step(0.02, h);
+
+  float spacing = 1.0 / max(uLayers - 1.0, 1.0);
+  // Bord des trous net ; au-dessus, tranches fondues entre elles, avec un tramage au
+  // pixel (bruit à gradient entrelacé) : vues de biais, elles ne font plus de rayures
+  float inside = smoothstep(0.0, 0.04, h);
+  float dither = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
+  if (vLayer >= 0.5 * spacing)
+    inside *= smoothstep(vLayer - 2.5 * spacing, vLayer + 0.5 * spacing, h + dither * 1.5 * spacing);
+  if (inside <= 0.0) discard;
+
+  // Éclairage : clair au sommet des dômes, plus sombre en profondeur
+  float depth = max(h - vLayer, 0.0);
+  float lit = mix(0.42, 1.0, exp(-depth * 4.5)) * mix(0.72, 1.0, vLayer);
+#ifdef SHADOWS
+  // Ombre des dômes voisins, côté opposé au soleil
+  float blocker = heightAt(vWorld.xz + uSun * 1.1);
+  lit *= 1.0 - 0.3 * smoothstep(vLayer + 0.05, vLayer + 0.35, blocker);
+#endif
+
+  float alpha = inside * mix(0.85, 0.6, vLayer) * far * near * uOpacity;
   if (alpha < 0.004) discard;
-  gl_FragColor = vec4(uPaper * shade, alpha);
+  gl_FragColor = vec4(uPaper * lit, alpha);
 }
 `;
 
