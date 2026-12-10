@@ -10,12 +10,12 @@ portfolio/
 │   └── mountain/               # mountain.blend : scène Blender de la montagne (voir 05-design)
 ├── scripts/
 │   ├── flower/                 # gen_growth_map.py + requirements.txt + run.mjs (lance Python sur Windows comme sur Mac) : textures de la fleur (voir 05-design)
-│   └── mountain/               # heightmap.mjs + flight-path.mjs : trajet de la descente en parapente ; render-summit.py : rendu Statique du sommet
+│   └── mountain/               # hd.py (dans Blender) : montagne haute définition, cartes, matières et GLB ; heightmap.mjs + flight-path.mjs : trajet de la descente en parapente ; render-summit.py : rendu Statique du sommet
 ├── content/
 │   └── projects/               # (à venir) un fichier .mdx par projet
 ├── public/                     # Fichiers servis tels quels (favicon, CV, images de projets)
 │   ├── flower/                 # ink.png + growth.png (générés par le script)
-│   ├── mountain/               # mountain.glb (Complet), mountain-lite.glb (Allégé), mountain.webp (Statique), summit.webp (vue depuis le sommet, Statique), exportés depuis Blender
+│   ├── mountain/               # mountain(-lite).glb, cartes data / normal, matières rock-detail / snow-detail (Complet, -lite = Allégé) ; mountain.webp + summit.webp (Statique) ; générés par hd.py
 │   └── projects/<slug>/        # (à venir) images d'un projet
 ├── src/
 │   ├── app/                    # Routes (App Router)

@@ -1,12 +1,15 @@
 "use client";
 
-import { useGLTF } from "@react-three/drei";
-import { useFrame } from "@react-three/fiber";
+import { useGLTF, useTexture } from "@react-three/drei";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useMemo, useRef, type RefObject } from "react";
 import {
+  ClampToEdgeWrapping,
   DataTexture,
   Matrix4,
+  NoColorSpace,
   PerspectiveCamera,
+  RepeatWrapping,
   Vector3,
   type Mesh,
   type ShaderMaterial,
@@ -53,24 +56,72 @@ const projector = new PerspectiveCamera();
 const EMPTY = new DataTexture(new Uint8Array(4), 1, 1);
 EMPTY.needsUpdate = true;
 
+/** Les cartes couvrent [-12, 12]² au sol (repère de l'objet), voir scripts/mountain/hd.py. */
+const MAP_HALF = 12;
+/** Répétition des matières (répétitions par unité), comme dans le .blend. */
+const ROCK_SCALE = 1.1;
+const SNOW_SCALE = 2.0;
+
+/** Fichiers de la montagne selon le niveau d'effets (public/mountain/). */
+function mountainFiles(full: boolean) {
+  const lite = full ? "" : "-lite";
+  return {
+    glb: `/mountain/mountain${lite}.glb`,
+    textures: [
+      `/mountain/data${lite}.webp`,
+      `/mountain/normal${lite}.webp`,
+      `/mountain/rock-detail${lite}.webp`,
+      `/mountain/snow-detail${lite}.webp`,
+    ],
+  };
+}
+
 type Props = {
-  /** GLB complet ou allégé selon le niveau d'effets. */
-  src: string;
+  /** Niveau Complet (sinon Allégé : maillage, cartes et matières plus légers). */
+  full: boolean;
   /** Textures des pages de compétences (pageTextures.ts). */
   pages: RefObject<(Texture | null)[]>;
 };
 
 /** La montagne, avec le matériau Blender refait en shader. Doit vivre dans une <View>. */
-export function MountainMesh({ src, pages }: Props) {
-  const { nodes } = useGLTF(src);
+export function MountainMesh({ full, pages }: Props) {
+  const files = mountainFiles(full);
+  const { nodes } = useGLTF(files.glb);
   const geometry = useMemo(() => {
     const mesh = Object.values(nodes).find((node): node is Mesh => (node as Mesh).isMesh);
     return mesh?.geometry;
   }, [nodes]);
+  const anisotropy = useThree((state) => state.gl.capabilities.getMaxAnisotropy());
+  const [dataMap, normalMap, rock, snow] = useTexture(files.textures, (loaded) => {
+    const textures = loaded as Texture[];
+    for (const texture of textures) {
+      texture.colorSpace = NoColorSpace; // données, pas de conversion sRGB
+      // Vues rasantes (descente en parapente) : filtrage anisotrope
+      texture.anisotropy = Math.min(full ? 8 : 4, anisotropy);
+    }
+    // Cartes : une seule fois sur toute la montagne ; matières : répétées
+    for (const texture of textures.slice(0, 2)) texture.wrapS = texture.wrapT = ClampToEdgeWrapping;
+    for (const texture of textures.slice(2)) texture.wrapS = texture.wrapT = RepeatWrapping;
+  });
   const materialRef = useRef<ShaderMaterial>(null);
+
+  const defines = useMemo(
+    () => ({
+      ROCK_SCALE: ROCK_SCALE.toFixed(3),
+      SNOW_SCALE: SNOW_SCALE.toFixed(3),
+      // Allégé : une seule échelle de roche
+      DETAIL_SCALES: full ? 2 : 1,
+    }),
+    [full],
+  );
 
   const uniforms = useMemo(
     () => ({
+      uData: { value: dataMap },
+      uNormalMap: { value: normalMap },
+      uRock: { value: rock },
+      uSnow: { value: snow },
+      uMapHalf: { value: MAP_HALF },
       uInk: { value: hexToRgb01(colors.ink).map(srgbToLinear) },
       uPaper: { value: hexToRgb01(colors.paper).map(srgbToLinear) },
       uSun: { value: SUN },
@@ -84,7 +135,7 @@ export function MountainMesh({ src, pages }: Props) {
       ...Object.fromEntries(PATCHES.map((_, i) => [`uPage${i}`, { value: EMPTY as Texture }])),
       ...frameUniforms(),
     }),
-    [],
+    [dataMap, normalMap, rock, snow],
   );
 
   useFrame((state) => {
@@ -124,6 +175,7 @@ export function MountainMesh({ src, pages }: Props) {
     <mesh geometry={geometry}>
       <shaderMaterial
         ref={materialRef}
+        defines={defines}
         uniforms={uniforms}
         vertexShader={mountainVertexShader}
         fragmentShader={mountainFragmentShader}

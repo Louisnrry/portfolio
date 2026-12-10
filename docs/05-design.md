@@ -101,29 +101,38 @@ En niveau Complet (desktop, souris), le curseur natif est remplacé par **un ron
 Une montagne 3D en noir et blanc, **sur fond noir** : silhouette inspirée de l'Everest (pyramide à trois arêtes) avec Lhotse au sud, la muraille du Nuptse à l'ouest et une couronne de sommets secondaires. Style minimaliste mais détaillé : arêtes, couloirs creusés dans le sens de la pente, érosion. Elle apparaît dans le point du « i » pendant la plongée et se tient dans la **section noire où l'on arrive ensuite** (voir « Dans le noir : la montagne » plus bas).
 
 - **Rendu voulu** (aperçu : `public/mountain/mountain.webp`) :
-  - **roche** gris anthracite, plus sombre dans les creux, plus claire sur les arêtes, avec des strates discrètes. Elle est volontairement plus claire que le fond pour que la montagne s'en détache ;
-  - **neige** couleur papier, grise à l'ombre et un peu plus grise dans les creux. Elle se loge dans les couloirs et sur les pentes douces, la roche reste sur les éperons. Ses bords s'effilochent sur la roche (bruit étiré verticalement), jamais une découpe nette au polygone ;
-  - **base** fondue dans le noir du fond : pas de bord de disque visible.
+  - **roche** gris anthracite, plus sombre dans les creux, plus claire sur les arêtes, avec des strates discrètes. Elle est volontairement plus claire que le fond pour que la montagne s'en détache. **De près**, on lit des fissures, des blocs et des bancs rocheux ;
+  - **neige** couleur papier, grise à l'ombre et un peu plus grise dans les creux. Elle se loge dans les couloirs, sur les pentes douces et dans les creux de la roche, la roche reste sur les éperons. Ses bords s'effilochent sur la roche, jamais une découpe nette au polygone. De près, un grain fin, sans motif répété ;
+  - **base** fondue dans le noir du fond : pas de bord de disque visible ;
+  - **aucune facette visible**, même au ras du relief (descente en parapente) : l'éclairage vient d'une carte de relief, pas des triangles.
+- **Haute définition** (`scripts/mountain/hd.py`, lancé dans Blender) : part de la forme d'origine (objet `Montagne` du `.blend`, grille 420 × 420, qu'il ne modifie pas), l'interpole en douceur sur 2048 × 2048 points (≈ 0,012 unité) et ajoute du relief fin : crêtes dentelées, nervures dans le sens de la pente, bancs rocheux interrompus et éboulis sur la roche raide ; surface calme sous la neige. Ce relief reste petit (±0,05 unité) : la forme, les patchs et le trajet du parapente ne bougent pas. Autour des 5 patchs (lus dans `src/lib/skillsTour.ts`), la neige est forcée sur 0,8 unité (fondue jusqu'à 1,3) : la plongée finit dans de la neige pleine.
 - **Fichiers** : la source est `assets/mountain/mountain.blend` (Blender 5.3). Les exports sont dans `public/mountain/` :
 
-  | Fichier | Niveau | Poids | Géométrie |
-  |---------|--------|-------|-----------|
-  | `mountain.glb` | Complet | ~1 Mo | ~37 000 sommets, ~73 000 triangles |
-  | `mountain-lite.glb` | Allégé | ~290 Ko | ~10 000 sommets, ~19 000 triangles |
-  | `mountain.webp` | Statique et sans JS | ~55 Ko | rendu 1920 × 1080 de la vue caméra |
+  | Fichier | Niveau | Poids | Contenu |
+  |---------|--------|-------|---------|
+  | `mountain.glb` | Complet | ~930 Ko (~120 Ko compressé par le serveur) | grille régulière 410 × 410, ≈ 0,06 unité, ~104 000 sommets |
+  | `mountain-lite.glb` | Allégé | ~235 Ko | grille 205 × 205, ~26 000 sommets |
+  | `data.webp` / `data-lite.webp` | Complet / Allégé | ~780 / ~245 Ko | carte de données, 2048 / 1024 px |
+  | `normal.webp` / `normal-lite.webp` | Complet / Allégé | ~690 / ~190 Ko | carte de relief, 2048 / 1024 px |
+  | `rock-detail.webp` / `-lite` | Complet / Allégé | ~500 / ~170 Ko | matière de roche, 1024 / 512 px |
+  | `snow-detail.webp` / `-lite` | Complet / Allégé | ~175 / ~45 Ko | matière de neige, 512 / 256 px |
+  | `mountain.webp` | Statique et sans JS | ~80 Ko | rendu 1920 × 1080 de la vue caméra |
 
-- **Contenu des GLB** : `POSITION`, `NORMAL`, `COLOR_0`, **aucun matériau**. Compression `EXT_meshopt_compression`, décodée par défaut par `useGLTF` de drei (sans CDN). Y vers le haut, environ 22,5 × 22,5 unités au sol pour 9,4 de haut, base vers y = 0.
-- **`COLOR_0` n'est pas une couleur à afficher** : ce sont des données lues par le shader, en valeurs linéaires de 0 à 1.
-  - `r` : masque de neige doux, le seuil se fait au pixel ;
-  - `g` : creux (0) ou arêtes (1), 0,5 sur une pente neutre ;
-  - `b` : strates et grain de la roche.
-- **Le shader du site doit refaire le matériau Blender** (`Montagne_NB`), qui ne s'exporte pas. Valeurs de référence, en sRGB :
-  1. roche = dégradé sur `g` : `#191919` (0,25) → `#343434` (0,5) → `#525252` (0,78), multiplié par 0,8 à 1,2 selon `b` ;
-  2. neige = `r` + bruit (grande échelle ±0,18, fine ±0,13, coordonnées de l'objet étirées ×3,5 en hauteur), puis `smoothstep(0.43, 0.57)` ;
-  3. couleur de neige = dégradé sur `g` : `#cecbc7` (0,30) → `#f4f1ea` (0,62) ;
-  4. éclairage diffus seul (pas de reflet) : soleil d'intensité 2,6, venant de 35° au-dessus de l'horizon, plus une lumière d'appoint d'intensité 0,7 à l'opposé, sans ombre ;
-  5. fondu de la base : entre y = 0,4 et y = 3,4 (`smoothstep`), la surface passe de la couleur du fond (`ink`) au rendu éclairé.
-- **Modifier la montagne** : ouvrir `assets/mountain/mountain.blend`, puis réexporter les deux GLB (décimation 0,30 et 0,08 d'une copie, couleur de sommets active, sans matériau, meshopt) et refaire le rendu caméra en WebP.
+  Total : ~3,1 Mo en Complet, ~0,9 Mo en Allégé.
+- **Contenu des GLB** : `POSITION` seule, **aucun matériau**. La base sous y = 0,25 (exactement la couleur du fond) n'est pas exportée. Compression `EXT_meshopt_compression`, décodée par défaut par `useGLTF` de drei (sans CDN). Indices sur 32 bits. Y vers le haut, environ 22,5 × 22,5 unités au sol pour 9,4 de haut, base vers y = 0.
+- **Cartes** (projection de dessus, `uv = ((x + 12) / 24, (12 − z) / 24)`, données en linéaire, sans conversion sRGB) :
+  - `data` : `r` = masque de neige doux (le seuil se fait au pixel), `g` = creux (0) ou arêtes (1), 0,5 sur une pente neutre, `b` = strates ;
+  - `normal` : normales du relief haute définition, repère de l'objet (Y vers le haut), encodées en `n × 0,5 + 0,5`.
+- **Matières** (Poly Haven, CC0) : `rock-detail` vient de *Marble Cliff 03* (Amal Kumar), `snow-detail` de *Snow 02* (Rob Tuytel), importées en 1k avec le MCP Blender. Rangées en une image RGBA : `rg` = relief fin (repère tangent, convention OpenGL), `b` = gris, `a` = hauteur. Répétées (roche ×1,1 par unité, neige ×2) et projetées sur trois axes, pour ne pas s'étirer sur les falaises.
+- **Shader du site** (`src/shaders/mountain.ts`), qui refait le matériau Blender `Montagne_HD`. Valeurs de référence, en sRGB :
+  1. roche = dégradé sur `g` : `#191919` (0,25) → `#343434` (0,5) → `#525252` (0,78), multiplié par 0,8 à 1,2 selon `b`, puis par 0,62 à 1,38 selon le gris de la matière de roche ;
+  2. neige = `r` + bruit (grande échelle ±0,15, fine ±0,08) + creux de la roche (`(0,5 − a) × 0,3`), puis `smoothstep(0.44, 0.56)` ;
+  3. couleur de neige = dégradé sur `g` : `#cecbc7` (0,30) → `#f4f1ea` (0,62), nuancée par le gris de la matière de neige ;
+  4. relief = carte `normal`, puis relief fin des matières ; la neige mélange deux échelles décalées (×1 et ×0,37) à faible intensité, sinon les petits creux de la matière dessinent des croix et des tirets répétés ;
+  5. **proximité** : les matières apparaissent entre 22 et 6 unités de la caméra (et une 2ᵉ échelle de roche, plus fine, sous 4 unités, en Complet), pour garder une vue d'ensemble graphique ;
+  6. éclairage diffus seul (pas de reflet) : soleil d'intensité 2,6, venant de 35° au-dessus de l'horizon, plus une lumière d'appoint d'intensité 0,7 à l'opposé, sans ombre. Calculé dans le repère de l'objet (les lumières y sont ramenées dans le vertex shader) ;
+  7. fondu de la base : entre y = 0,4 et y = 3,4 (`smoothstep`), la surface passe de la couleur du fond (`ink`) au rendu éclairé.
+- **Modifier la montagne** : ouvrir `assets/mountain/mountain.blend` dans Blender, puis lancer `scripts/mountain/hd.py` (onglet Scripting, ou `blender assets/mountain/mountain.blend --python scripts/mountain/hd.py`) : il régénère cartes, maillages et GLB. Pour changer de matière : importer la texture Poly Haven en 1k (png), l'indiquer dans `DETAIL` en tête du script, puis appeler `pack_detail()`. Ensuite : `pnpm mountain:flight`, vérifier les 5 patchs (paysage et portrait), et refaire les rendus Statique (`mountain.webp` depuis la caméra de la scène, `summit.webp` avec `render-summit.py`).
 
 #### Dans le noir : la montagne
 
@@ -136,7 +145,7 @@ Une montagne 3D en noir et blanc, **sur fond noir** : silhouette inspirée de l'
 - **Shader** (`src/shaders/mountain.ts`) : refait `Montagne_NB` (voir plus haut) en linéaire, sortie sRGB. Lumière Blender divisée par π (diffus), × 1,3 pour retrouver la neige de `mountain.webp`.
 - **Flocons** (`src/shaders/snow.ts`, `Snow.tsx`) : très clairsemés (70 en Complet, 35 en Allégé), petits, peu opaques, couleur papier. **Tout le mouvement est dans le shader** : chaque flocon a une position de départ aléatoire fixe et tombe en boucle dans une boîte autour de la montagne, avec un balancement. Ils passent devant et derrière la montagne (test de profondeur), les plus proches sont plus gros et plus flous.
 - **Vent du curseur** (Complet, souris) : les flocons à moins de ~220 px du curseur sont poussés dans le sens du geste, selon sa vitesse, puis reprennent leur chute quand le geste se calme.
-- **Niveaux** : Complet = GLB complet + 70 flocons + vent ; Allégé = `mountain-lite.glb` + 35 flocons, sans vent (apparition dans le point et rotation dans les deux) ; Statique et sans JS = `mountain.webp` à fond perdu (`object-cover`), sans flocons.
+- **Niveaux** : Complet = GLB complet, cartes 2048 px, deux échelles de roche, + 70 flocons + vent ; Allégé = `mountain-lite.glb`, cartes et matières `-lite`, une seule échelle de roche, + 35 flocons, sans vent (apparition dans le point et rotation dans les deux) ; Statique et sans JS = `mountain.webp` à fond perdu (`object-cover`), sans flocons.
 #### Le parcours des compétences
 
 Les compétences sont écrites **sur la neige de la montagne**. La section est épinglée (`SCROLL_PER_PATCH` = 180 % d'écran par compétence) et le scroll pilote tout, **sans cran** :
@@ -172,7 +181,7 @@ Une fois toutes les compétences explorées, on **monte au sommet** puis on **d�
 - **« Welcome to my world »** (`Welcome.tsx`, `src/shaders/welcome.ts`, texte dans `src/data/welcome.ts`) : SF Pro Heavy (police système), couleur papier sur le ciel noir, à 30 unités du sommet vers la vallée, ~7° sous l'horizontale (au-dessus de la mer de nuages, en haut de l'écran), ~40° de large (85 % de l'écran au plus sur écran étroit). Le panneau est **parallèle au plan de l'image vue du sommet** : tourné vers le sommet, la perspective du grand champ penchait les lettres sur les côtés. Écrit au pinceau de gauche à droite en `durations.welcomeWrite` (2,2 s, dans le temps), même pinceau que les pages de compétences (`pageInk`). Une fois écrit, il reste dans le ciel pendant la descente. Le scroll est bloqué pendant l'écriture (voir [10-scroll](10-scroll.md#accessibilité)). Pour les lecteurs d'écran, la phrase est aussi un `<p class="sr-only">` ; en Statique, elle est écrite en HTML sur l'image du sommet.
 - **Flocons** : ceux de la vue d'ensemble s'effacent au début de la montée ; d'autres tombent dans une boîte de 6 unités qui **suit la caméra** (ramenés par modulo, fondus au bord), plus gros et plus nets. En Complet, ils s'étirent en **traînées** selon leur déplacement à l'écran depuis l'image précédente (pose de 1/30 s, 80 px max.), et pâlissent d'autant.
 - **Fin** : l'écran reste papier jusqu'à la fin de la section. La section suivante (manifeste) n'existe pas encore : elle devra commencer sur ce papier.
-- **Niveaux** : Complet = GLB complet, 160 flocons avec traînées, nuages à 5 octaves ; Allégé = `mountain-lite.glb`, 80 flocons sans traînée, nuages à 3 octaves ; Statique et sans JS = une image de la **vue depuis le sommet** (`public/mountain/summit.webp`, ~50 Ko), pleine hauteur après les compétences, avec « Welcome to my world » dans le ciel (HTML). Elle est rendue par Blender avec la mer de nuages (`scripts/mountain/render-summit.py`, qui n'enregistre pas le `.blend`).
+- **Niveaux** : Complet = GLB complet, 160 flocons avec traînées, nuages à 5 octaves ; Allégé = `mountain-lite.glb`, 80 flocons sans traînée, nuages à 3 octaves ; Statique et sans JS = une image de la **vue depuis le sommet** (`public/mountain/summit.webp`, ~60 Ko), pleine hauteur après les compétences, avec « Welcome to my world » dans le ciel (HTML). Elle est rendue par Blender avec la mer de nuages (`scripts/mountain/render-summit.py`, qui n'enregistre pas le `.blend`).
 
 ### Alternance encre / papier
 

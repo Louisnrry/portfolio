@@ -31,6 +31,7 @@
 - [x] Plongée au scroll dans le point du « i » jusqu'au noir, scroll bloqué pendant l'arrivée
 - [x] Montagne 3D noir et blanc (type Everest) : modèle Blender + exports GLB Complet / Allégé + rendu Statique
 - [x] Montagne intégrée dans la section noire (Depths), avec ses flocons (voir [05-design](05-design.md#la-montagne))
+- [x] Montagne haute définition : relief fin, cartes de relief et de données 2048 px, matières roche / neige Poly Haven, plus de facettes de près
 - [x] Parcours des compétences sur la montagne : plongée dans 5 patchs de neige, pages écrites à l'encre (voir [05-design](05-design.md#le-parcours-des-compétences))
 - [x] Descente en parapente après les compétences : montée au sommet, descente du couloir à la première personne, mer de nuages qui finit en page blanche (voir [05-design](05-design.md#la-descente-en-parapente))
 - [ ] Textes des 5 compétences (`src/data/skills.ts`, lorem ipsum pour l'instant)

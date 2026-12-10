@@ -30,7 +30,11 @@ export async function loadMountain(file = "public/mountain/mountain.glb") {
   const pos = view(json.accessors[primitive.attributes.POSITION].bufferView);
   const idx = view(json.accessors[primitive.indices].bufferView);
   const positions = new Float32Array(pos.buffer, pos.byteOffset, pos.byteLength / 4);
-  const indices = new Uint16Array(idx.buffer, idx.byteOffset, idx.byteLength / 2);
+  // Indices sur 16 bits jusqu'à 65 535 sommets, sur 32 bits au-delà (5125)
+  const wide = json.accessors[primitive.indices].componentType === 5125;
+  const indices = wide
+    ? new Uint32Array(idx.buffer, idx.byteOffset, idx.byteLength / 4)
+    : new Uint16Array(idx.buffer, idx.byteOffset, idx.byteLength / 2);
   return { positions, indices };
 }
 

@@ -229,10 +229,7 @@ export default function MountainView({ level, pagesRef, className }: Props) {
           <SceneController
             mountain={
               <Suspense fallback={null}>
-                <MountainMesh
-                  src={full ? "/mountain/mountain.glb" : "/mountain/mountain-lite.glb"}
-                  pages={pages}
-                />
+                <MountainMesh full={full} pages={pages} />
                 <SkillPage pages={pages} />
               </Suspense>
             }
