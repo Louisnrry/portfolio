@@ -234,7 +234,7 @@ export function Hero() {
     <section
       ref={sectionRef}
       aria-labelledby="hero-title"
-      className="hero-section relative z-[1] grid min-h-svh place-items-center overflow-hidden"
+      className="hero-section relative z-[1] grid min-h-svh place-items-center overflow-hidden bg-paper"
     >
       <div ref={zoomRef} className="relative">
         <div
