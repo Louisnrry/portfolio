@@ -47,46 +47,63 @@ export function onScrollLockChange(listener: () => void) {
   };
 }
 
-/** Frein (brakeScroll) : durée minimale, silence qui le relâche, durée maximale (ms). */
-const BRAKE_MIN = 300;
-const BRAKE_QUIET = 150;
-const BRAKE_MAX = 1200;
+/** Frein (brakeScroll) : durée du blocage visible (ms). */
+const BRAKE_HOLD = 150;
+/** Silence de la molette (ms) au-delà duquel un nouveau geste commence. */
+const BRAKE_QUIET = 80;
+/** Durée maximale pendant laquelle la fin de l'élan est ignorée (ms). */
+const BRAKE_MAX = 1500;
+/** Un événement plus fort que le précédent de ce facteur : nouveau geste, pas l'inertie. */
+const BRAKE_RISE = 1.5;
+
+/** Fin d'élan à ignorer : instant limite, dernier événement de molette et sa force. */
+let swallowUntil = 0;
+let lastWheel = 0;
+let lastDelta = 0;
 
 /**
  * Coupe l'élan du scroll et le cale sur `y` (px) : un gros coup de molette ou de trackpad
- * s'arrête là et il faut scroller à nouveau pour repartir. Bloqué au moins BRAKE_MIN, puis relâché
- * dès que la molette se tait BRAKE_QUIET (l'inertie du trackpad est finie), au plus tard
- * après BRAKE_MAX. Sans effet si un autre blocage est déjà en cours.
+ * s'arrête là et il faut scroller à nouveau pour repartir. Le scroll est bloqué
+ * BRAKE_HOLD, puis la fin de l'élan du même geste (inertie du trackpad, qui décroît sans
+ * pause) est ignorée par swallowWheel ; un nouveau geste repart aussitôt. Sans effet si
+ * un autre blocage est déjà en cours.
  * @returns une fonction qui relâche le frein tout de suite.
  */
 export function brakeScroll(y: number) {
   if (locked) return () => {};
   setScrollLocked(true, { toTop: false, at: y });
-  const start = performance.now();
-  let last = start;
-  let timer = 0;
+  const now = performance.now();
+  swallowUntil = now + BRAKE_MAX;
+  lastWheel = now;
+  lastDelta = Infinity;
   let released = false;
-  const onInput = () => {
-    last = performance.now();
-  };
-  const release = () => {
-    if (released) return;
+  const timer = window.setTimeout(() => {
     released = true;
-    window.clearTimeout(timer);
-    window.removeEventListener("wheel", onInput);
-    window.removeEventListener("touchmove", onInput);
     setScrollLocked(false);
+  }, BRAKE_HOLD);
+  return () => {
+    swallowUntil = 0;
+    window.clearTimeout(timer);
+    if (!released) setScrollLocked(false);
+    released = true;
   };
-  const check = () => {
-    const now = performance.now();
-    if (now - start >= BRAKE_MAX || (now - start >= BRAKE_MIN && now - last >= BRAKE_QUIET)) {
-      release();
-    } else {
-      timer = window.setTimeout(check, 50);
-    }
-  };
-  window.addEventListener("wheel", onInput, { passive: true });
-  window.addEventListener("touchmove", onInput, { passive: true });
-  timer = window.setTimeout(check, BRAKE_MIN);
-  return release;
+}
+
+/**
+ * À appeler pour chaque événement de molette (SmoothScroll, option virtualScroll de
+ * Lenis) : true si l'événement est la fin de l'élan coupé par brakeScroll et doit être
+ * ignoré.
+ */
+export function swallowWheel(delta: number) {
+  const now = performance.now();
+  if (now > swallowUntil) return false;
+  const magnitude = Math.abs(delta);
+  const newGesture = now - lastWheel > BRAKE_QUIET || magnitude > lastDelta * BRAKE_RISE;
+  lastWheel = now;
+  lastDelta = magnitude;
+  if (newGesture && !locked) {
+    swallowUntil = 0;
+    return false;
+  }
+  return true;
 }

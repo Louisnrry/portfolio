@@ -17,6 +17,7 @@ import {
   isScrollLockToTop,
   onScrollLockChange,
   scrollLockAt,
+  swallowWheel,
 } from "@/lib/scrollLock";
 
 const LenisContext = createContext<RefObject<Lenis | null> | null>(null);
@@ -50,6 +51,13 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       gestureOrientation: "both",
       syncTouch: false, // scroll natif au doigt
       anchors: true,
+      // Fin d'élan coupée par un frein (brakeScroll) : l'événement est ignoré, et le
+      // scroll natif aussi
+      virtualScroll: ({ deltaX, deltaY, event }) => {
+        if (event.type !== "wheel" || !swallowWheel(deltaY || deltaX)) return true;
+        if (event.cancelable) event.preventDefault();
+        return false;
+      },
     });
     const onTick = (time: number) => lenis.raf(time * 1000);
 

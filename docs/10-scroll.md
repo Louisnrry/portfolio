@@ -67,7 +67,7 @@ Le scroll horizontal épinglé est plus délicat au doigt. Règles :
 - Ne jamais changer brutalement la vitesse de scroll ni bloquer le scroll (pas de « scroll-jacking » qui empêche d'avancer).
   - **Exception, demandée par Louis** :
   - pendant l'arrivée sur l'accueil (Complet / Allégé), le scroll est bloqué jusqu'à ce que « Louis Nourry » soit entièrement écrit (~5 s, une sécurité débloque si une fleur ne signale jamais sa fin). Le blocage est demandé via `src/lib/scrollLock.ts` et appliqué par `SmoothScroll` (`lenis.stop()`, avec retour en haut de page). Jamais en niveau Statique.
-  - à l'arrivée sur chaque page blanche des compétences, en descendant (Complet / Allégé), un **coup de frein** coupe l'élan : le scroll est calé sur la page et bloqué 0,3 s au moins, puis relâché dès que la molette se tait 150 ms (1,2 s au plus). Il faut scroller à nouveau pour repartir. `brakeScroll(y)` dans `src/lib/scrollLock.ts`, appliqué par `SmoothScroll` (`lenis.scrollTo(y)` puis `lenis.stop()`). Jamais en niveau Statique.
+  - à l'arrivée sur chaque page blanche des compétences, en descendant (Complet / Allégé), un **coup de frein** coupe l'élan : le scroll est calé sur la page et bloqué 0,15 s, puis la fin de l'élan du même geste (inertie du trackpad) est ignorée, 1,5 s au plus ; un nouveau geste (après 80 ms de silence, ou plus fort que le précédent) repart aussitôt. `brakeScroll(y)` et `swallowWheel` dans `src/lib/scrollLock.ts`, appliqués par `SmoothScroll` (`lenis.scrollTo(y)` puis `lenis.stop()`, et option `virtualScroll` de Lenis). Jamais en niveau Statique.
 - Le zoom navigateur et le redimensionnement de la fenêtre doivent fonctionner : `ScrollTrigger.refresh()` après chargement des polices et des images.
 
 ## Performance
