@@ -26,3 +26,12 @@ export function notifyFlowerDrawn() {
  * où la montagne apparaît pendant la plongée (MountainView).
  */
 export const heroZoom = { progress: 0, swapped: false, dotX: 0, dotY: 0, dotRadius: 0 };
+
+/**
+ * Avancement de la plongée (heroZoom.progress) où le point couvre tout l'écran. La suite
+ * ne fait que verrouiller un noir parfait : elle est courte, pour ne pas laisser de scroll
+ * sans mouvement avant la montagne.
+ */
+export const ZOOM_COVER = 0.96;
+/** Avancement où le noir est verrouillé (fondu du calque noir terminé) : on est entré. */
+export const ZOOM_BLACK = 0.99;

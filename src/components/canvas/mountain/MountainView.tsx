@@ -7,9 +7,9 @@ import { MathUtils, Vector3, type Group, type PerspectiveCamera as Camera } from
 
 import { cloudEntry } from "@/lib/clouds";
 import { depthsScene } from "@/lib/depths";
-import { heroZoom } from "@/lib/intro";
+import { heroZoom, ZOOM_BLACK } from "@/lib/intro";
 import { r3f } from "@/lib/r3fTunnel";
-import { PATCHES } from "@/lib/skillsTour";
+import { PATCHES, TOUR_START } from "@/lib/skillsTour";
 
 import { Clouds, Whiteout } from "./Clouds";
 import { flightPose, type FlightPose } from "./flightCamera";
@@ -53,7 +53,7 @@ function MountainCamera() {
 const APPEAR_FROM = 0.4;
 const APPEAR_TO = 0.5;
 /** Écran entièrement noir (voir Hero) : on est entré dans la scène. */
-const ENTERED = 0.95;
+const ENTERED = ZOOM_BLACK;
 /** Éclairage dans le point : discrète, assombrie. */
 const DIM = 0.35;
 /** Vitesse d'éclaircissement (~2 s) et d'assombrissement (plus rapide) quand on remonte. */
@@ -155,7 +155,7 @@ function SceneController({
     // Rotation : tour automatique avant le parcours (il n'avance que pendant qu'elle est
     // visible : elle apparaît toujours de face), puis piloté par le scroll, face par face
     const { tour } = scene;
-    if (tour.s <= 0) free.current += (delta * TAU) / TURN_DURATION;
+    if (tour.s <= TOUR_START) free.current += (delta * TAU) / TURN_DURATION;
     const faces = faceAngles(free.current);
     const from = tour.turnFrom < 0 ? free.current : faces[tour.turnFrom];
     const angle = MathUtils.lerp(from, faces[tour.turnTo], ease(tour.turnT));

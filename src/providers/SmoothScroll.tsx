@@ -12,7 +12,12 @@ import {
 
 import { useEffectsLevel } from "@/hooks/useEffectsLevel";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { isScrollLocked, isScrollLockToTop, onScrollLockChange } from "@/lib/scrollLock";
+import {
+  isScrollLocked,
+  isScrollLockToTop,
+  onScrollLockChange,
+  scrollLockAt,
+} from "@/lib/scrollLock";
 
 const LenisContext = createContext<RefObject<Lenis | null> | null>(null);
 
@@ -30,8 +35,8 @@ export function useLenis() {
  * Seul point de configuration du scroll (docs/10-scroll.md) :
  * Lenis est piloté par le ticker de GSAP et met à jour ScrollTrigger à chaque frame.
  * En niveau Statique (prefers-reduced-motion), scroll natif.
- * Applique aussi le blocage demandé via lib/scrollLock (retour en haut ou sur place, puis
- * scroll bloqué).
+ * Applique aussi le blocage demandé via lib/scrollLock (retour en haut, sur place ou à une
+ * position donnée, puis scroll bloqué).
  */
 export function SmoothScroll({ children }: { children: ReactNode }) {
   const level = useEffectsLevel();
@@ -55,7 +60,8 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
 
     const syncLock = () => {
       if (isScrollLocked()) {
-        if (isScrollLockToTop()) lenis.scrollTo(0, { immediate: true, force: true });
+        const at = isScrollLockToTop() ? 0 : scrollLockAt();
+        if (at !== null) lenis.scrollTo(at, { immediate: true, force: true });
         lenis.stop();
       } else {
         lenis.start();

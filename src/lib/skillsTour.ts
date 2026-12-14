@@ -46,8 +46,17 @@ const ARRIVE = 0.8;
 /** Après le dernier patch : retour à la vue d'ensemble. */
 const OUTRO = 0.3;
 
+/**
+ * Début du parcours : au premier patch, il n'y a pas de patch précédent d'où ressortir.
+ * On part donc directement du début de la rotation, sans scroll immobile.
+ */
+export const TOUR_START = TURN_FROM;
+
 /** Longueur du parcours, en unités (une par patch, plus la sortie finale). */
 export const TOUR_LENGTH = PATCHES.length + OUTRO + 0.1;
+
+/** Position du parcours où la caméra se pose sur le patch k (page blanche plein écran). */
+export const arrivalOf = (k: number) => k + ARRIVE;
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const smoothstep = (a: number, b: number, x: number) => {

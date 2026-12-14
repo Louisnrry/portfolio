@@ -7,7 +7,15 @@ import flower from "@/data/flower.json";
 import { site } from "@/data/site";
 import { useEffectsLevel } from "@/hooks/useEffectsLevel";
 import { findGlyphDot } from "@/lib/glyphDot";
-import { FLOWER_DRAWN, heroZoom, INTRO_RESET, introEvents, nameReveal } from "@/lib/intro";
+import {
+  FLOWER_DRAWN,
+  heroZoom,
+  INTRO_RESET,
+  introEvents,
+  nameReveal,
+  ZOOM_BLACK,
+  ZOOM_COVER,
+} from "@/lib/intro";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { setScrollLocked } from "@/lib/scrollLock";
 import { colors, durations } from "@/lib/tokens";
@@ -23,8 +31,11 @@ const FLOWER_MAX_HEIGHT = "78svh";
 const SAFETY_DELAY = durations.draw + 4;
 /** Lettre dont on traverse le point au scroll. */
 const DOT_LETTER = "i";
-/** Longueur de scroll de la plongée, en hauteurs d'écran. */
-const ZOOM_SCROLL = "+=220%";
+/**
+ * Longueur de scroll de la plongée, en hauteurs d'écran : 198 % pour le zoom lui-même,
+ * puis un court verrouillage du noir (ZOOM_COVER).
+ */
+const ZOOM_SCROLL = "+=206%";
 /** Marge pour que le point couvre l'écran jusque dans les coins. */
 const ZOOM_OVERSHOOT = 1.25;
 /** Zoom à partir duquel le texte HTML prend le relais du nom WebGL. */
@@ -138,8 +149,8 @@ export function Hero() {
         const p = progress < 0.002 ? 0 : progress;
         const centered = centerEase(Math.min(1, p / 0.5));
         // Zoom exponentiel : la vitesse perçue reste régulière ; le point couvre tout
-        // l'écran à 90 % du scroll, la fin ne fait que tenir le noir
-        const scale = Math.exp(Math.log(maxScale) * zoomEase(Math.min(1, p / 0.9)));
+        // l'écran à ZOOM_COVER, la fin ne fait que verrouiller le noir
+        const scale = Math.exp(Math.log(maxScale) * zoomEase(Math.min(1, p / ZOOM_COVER)));
         gsap.set(zoom, {
           transformOrigin: `${origin.x}px ${origin.y}px`,
           x: shift.x * centered,
@@ -158,7 +169,9 @@ export function Hero() {
         heroZoom.dotRadius = dotSpot.radius * scale;
         name.style.color = swapped ? colors.ink : "";
         // Fin : le point couvre déjà l'écran, on verrouille un noir parfait (bords anticrénelés)
-        black.style.opacity = String(gsap.utils.clamp(0, 1, (p - 0.9) / 0.05));
+        black.style.opacity = String(
+          gsap.utils.clamp(0, 1, (p - ZOOM_COVER) / (ZOOM_BLACK - ZOOM_COVER)),
+        );
       };
 
       const measure = () => {
@@ -221,7 +234,7 @@ export function Hero() {
     <section
       ref={sectionRef}
       aria-labelledby="hero-title"
-      className="hero-section relative grid min-h-svh place-items-center overflow-hidden"
+      className="hero-section relative z-[1] grid min-h-svh place-items-center overflow-hidden"
     >
       <div ref={zoomRef} className="relative">
         <div
