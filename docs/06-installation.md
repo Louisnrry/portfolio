@@ -54,4 +54,10 @@ Ajouter `?effects=full`, `?effects=lite` ou `?effects=static` à l'URL pour forc
 
 ## Variables d'environnement
 
-Aucune pour l'instant. Si besoin plus tard : `.env.local` (non versionné) + `.env.example` (versionné, sans valeurs secrètes). Seules les variables préfixées `NEXT_PUBLIC_` sont exposées au navigateur : ne jamais y mettre de secret.
+Seul le formulaire de contact en a besoin ([ADR 0005](decisions/0005-formulaire-de-contact.md)). Sans elles, le site fonctionne, mais l'envoi affiche « Le message n'est pas parti ».
+
+1. Créer un compte sur [resend.com](https://resend.com) **avec l'adresse qui doit recevoir les messages**, puis une clé API.
+2. Copier `.env.example` dans `.env.local` (non versionné) et remplir `RESEND_API_KEY` et `CONTACT_EMAIL` (l'adresse du compte).
+3. Relancer `pnpm dev`. En ligne, ajouter les mêmes variables chez l'hébergeur.
+
+ Seules les variables préfixées `NEXT_PUBLIC_` sont exposées au navigateur : ne jamais y mettre de secret.

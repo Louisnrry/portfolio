@@ -5,12 +5,13 @@
 ## Plan du site
 
 ```
-/                → Accueil : tout le parcours (arrivée, compétences, projets, à propos, contact)
+/                → Accueil : tout le parcours (arrivée, compétences, projets, à propos, invitation au contact)
+/contact         → Formulaire de contact
 /projets/[slug]  → Page d'un projet
 /404             → Page introuvable
 ```
 
-« Projets », « À propos » et « Contact » sont des **étapes du parcours de l'accueil**, pas des pages à part : le menu, toujours visible, y mène.
+« Projets » et « À propos » sont des **étapes du parcours de l'accueil**, pas des pages à part : le menu, toujours visible, y mène. « Contact » a sa page, où mène la dernière phrase d'« À propos ».
 
 ## Accueil
 
@@ -20,7 +21,7 @@ Dans l'ordre du scroll (voir [10-scroll.md](10-scroll.md)) :
 2. **Compétences** : 5 compétences (titre + court paragraphe) écrites sur la neige de la montagne, dans `src/data/skills.json`, modifiables depuis le [back-office](11-back-office.md) (voir [05-design.md](05-design.md), « Le parcours des compétences »)
 3. **Projets** : sur la page blanche **dans le nuage**, en descendant. 3 projets numérotés : nom, une phrase, un chiffre fort, lien « Voir le projet ». Seul le premier est rédigé, les deux autres affichent « À venir »
 4. **À propos** : sur la dernière page blanche, au sommet
-5. **Contact** : juste après « À propos ». Formulaire de 3 champs (nom, e-mail, tâche à ne plus faire), message de confirmation et autres moyens de contact
+5. **Contact** : dernière phrase d'« À propos », avec un bouton vers la page `/contact`. Formulaire de 3 champs (nom, e-mail, tâche à ne plus faire), message de confirmation et autres moyens de contact
 
 ## Fiche projet
 
@@ -58,7 +59,7 @@ Corps de la page (structure du premier projet, « Veille IA automatisée ») :
 9. **Visuels** et **liens**
 10. **Fin de page** : renvoi vers le contact
 
-Résumé, chiffres, rôle, outils et lien viennent du frontmatter, le reste du corps. La fin de page (« Parlons-en ») sera ajoutée avec la section Contact, vers laquelle elle renvoie.
+Résumé, chiffres, rôle, outils et lien viennent du frontmatter, le reste du corps. La fin de page (« Parlons-en ») reste à ajouter : elle renverra vers `/contact`.
 
 ## Contenus à fournir par Louis
 
@@ -74,4 +75,4 @@ Résumé, chiffres, rôle, outils et lien viennent du frontmatter, le reste du c
 
 ## Questions ouvertes
 
-- [ ] Envoi du formulaire de contact : le site est statique, il faut choisir un service ou une route serveur (ADR à écrire)
+- [x] Envoi du formulaire de contact : par e-mail, avec Resend ([ADR 0005](decisions/0005-formulaire-de-contact.md))

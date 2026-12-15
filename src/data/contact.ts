@@ -1,0 +1,24 @@
+/** Textes du contact, rédigés par Louis (docs/12-textes.md). */
+export const contact = {
+  /** Dernière phrase d'« À propos », et titre de la page de contact. */
+  title: "Une tâche vous prend trop de temps ?",
+  cta: "Me contacter",
+  intro:
+    "Décrivez-la-moi en quelques lignes. Je vous dirai si elle peut s’automatiser, et comment.",
+  fields: {
+    name: "Votre nom",
+    email: "Votre e-mail",
+    task: "La tâche que vous aimeriez ne plus faire",
+  },
+  submit: "Envoyer",
+  pending: "Envoi…",
+  sent: "Merci, votre message est bien arrivé. Je vous réponds dès que possible.",
+  errors: {
+    name: "Indiquez votre nom.",
+    email: "Indiquez une adresse e-mail valide.",
+    task: "Décrivez la tâche en quelques mots (5 000 caractères au maximum).",
+    failed: "Le message n’est pas parti. Votre texte est toujours là : réessayez dans un instant.",
+  },
+  /** TODO(contenu) : e-mail public et LinkedIn. */
+  links: [{ label: "GitHub", href: "https://github.com/Louisnrry" }],
+} as const;

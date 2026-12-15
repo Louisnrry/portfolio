@@ -204,7 +204,7 @@ Une fois toutes les compétences explorées, on **monte au sommet** puis on **d�
 - **Écriture** : un masque au bord irrégulier (`public/ink/front.svg`, classe `ink-writing`) passe sur chaque élément `[data-ink-write]`, dans l'ordre de lecture, et les filets `[data-ink-line]` se tirent, en `durations.projectsWrite` (1,2 s). Une seule fois : la page reste écrite.
 - **Coup de frein** à l'arrivée, comme pour les compétences. En continuant, on quitte la page vers la remontée.
 - **Survol et clavier** : un trait de pinceau souligne le nom (`ink-underline`, `public/ink/stroke.svg`). Toute la ligne est cliquable et ouvre `/projets/<slug>`.
-- **Retour** : `/#projets` (`src/lib/projectsPage.ts`) saute l'arrivée et se place directement sur la page, déjà écrite. Le clic sur un projet inscrit cette adresse dans l'historique : le bouton « précédent » y ramène aussi.
+- **Retour** : `/#projets` (`src/lib/landing.ts`) saute l'arrivée et se place directement sur la page, déjà écrite. Le clic sur un projet inscrit cette adresse dans l'historique : le bouton « précédent » y ramène aussi.
 - **Niveaux** : identique en Complet et Allégé ; en Statique et sans JS, une section à la suite de la vue depuis le sommet.
 
 La **page d'un projet** est une page papier sans 3D : grand titre, résumé, chiffres, puis titres à gauche et textes à droite.
@@ -226,15 +226,21 @@ Après la page « Projets », on se retrouve **tout en bas de la montagne**, sou
 
 #### La page « À propos », au sommet
 
-Écrite sur la dernière page blanche, dans le nuage qui cache le sommet. Choix de Louis : **phrase par phrase, en défilement latéral**. Une seule phrase à l'écran, en énorme, qui part vers la gauche pendant que la suivante arrive par la droite. Une première version (grosse phrase, puis deux paragraphes sur un seul écran) a été abandonnée : elle ressemblait trop à « Projets ». Elle termine le site pour l'instant ; Contact viendra juste après.
+Écrite sur la dernière page blanche, dans le nuage qui cache le sommet. Choix de Louis : **phrase par phrase, en défilement latéral**. Une seule phrase à l'écran, en énorme, qui part vers la gauche pendant que la suivante arrive par la droite. Une première version (grosse phrase, puis deux paragraphes sur un seul écran) a été abandonnée : elle ressemblait trop à « Projets ». La dernière phrase mène au contact.
 
 - **Même principe que « Projets »** : vrai HTML (`About.tsx`, phrases dans `src/data/about.ts`), découvert par `MountainView` à `ASCENT_PAGE_AT`, quand l'écran est blanc à coup sûr, avec le coup de frein à l'arrivée.
-- **Défilement** (`src/lib/aboutTrack.ts`) : même épinglage, `ABOUT_SCROLL` = 80 % d'écran par phrase suivante (320 % pour 5 phrases), piloté au scroll dans les deux sens. Le mouvement **ralentit sur chaque phrase** pour laisser le temps de la lire, sans jamais s'arrêter (`DWELL`).
+- **Défilement** (`src/lib/aboutTrack.ts`) : même épinglage, `ABOUT_SCROLL` = 80 % d'écran par phrase suivante (400 % pour 6 phrases), piloté au scroll dans les deux sens. Le mouvement **ralentit sur chaque phrase** pour laisser le temps de la lire, sans jamais s'arrêter (`DWELL`).
 - **Écriture à l'encre** : le titre et la première phrase à l'arrivée (`durations.aboutWrite`, 1,2 s), les suivantes quand elles sont à moitié entrées (`durations.phraseWrite`, 0,8 s). Une seule fois.
 - **Taille** : plus la phrase est courte, plus elle est grosse (`phraseSize`). La chute, « Aujourd'hui, elle se fait sans moi. », est la plus grosse.
+- **Dernière phrase** : « Une tâche vous prend trop de temps ? », avec le bouton « Me contacter », un coup de pinceau plein (`InkButton`, `public/ink/button.svg`) qui s'étire au survol.
+- **Retour** : `/#contact` ramène directement sur cette phrase, déjà écrite, comme `/#projets` pour les projets. Au clavier, Tab y amène aussi.
 - **Trait de pinceau** en bas : il s'allonge d'un cran par phrase et montre où l'on en est. Décoratif.
 - **Formation** : masquée tant que `about.education` vaut `null` (`TODO(contenu)`) ; une fois remplie, elle devient la deuxième phrase.
 - **Niveaux** : identique en Complet et Allégé ; en Statique et sans JS, une section `#a-propos` à la suite des projets, avec les phrases empilées de haut en bas.
+
+#### La page de contact
+
+`/contact`, encre sur papier, sans 3D, comme la page d'un projet : la phrase en grand et l'invitation à gauche, le formulaire à droite (dessous sur mobile). Champs sans cadre, posés sur un filet d'encre qui s'épaissit quand on écrit. Après l'envoi, le message de confirmation remplace le formulaire ; en cas d'échec, le texte saisi est gardé. Envoi : [ADR 0005](decisions/0005-formulaire-de-contact.md).
 
 ### Alternance encre / papier
 

@@ -9,7 +9,7 @@
 | Compétences | 5 pages de neige | Oui, dans une version plus récente (`src/data/skills.json`) |
 | Projets | Page blanche dans le nuage, en descendant | Oui (`content/projects/`) |
 | À propos | Dernière page blanche, au sommet | Oui, sauf formation, masquée (`src/data/about.ts`) |
-| Contact | Juste après « À propos » | Non |
+| Contact | Dernière phrase d'« À propos » et page `/contact` | Oui, sauf e-mail et LinkedIn (`src/data/contact.ts`) |
 | Veille IA automatisée | Page du projet | Oui, sauf visuels et fin de page (`content/projects/veille-ia.mdx`) |
 
 ## Menu (toujours visible)
@@ -62,9 +62,11 @@ J'ai commencé par mon propre problème : une heure de veille chaque jour. Aujou
 
 **Formation :** TODO(contenu)
 
-## Contact (juste après « À propos »)
+## Contact (fin d'« À propos », puis page `/contact`)
 
-**Titre :** Une tâche vous prend trop de temps ?
+**Titre, et dernière phrase d'« À propos » :** Une tâche vous prend trop de temps ?
+
+**Bouton vers la page :** Me contacter
 
 **Texte :** Décrivez-la-moi en quelques lignes. Je vous dirai si elle peut s'automatiser, et comment.
 
@@ -75,6 +77,12 @@ J'ai commencé par mon propre problème : une heure de veille chaque jour. Aujou
 - Bouton : Envoyer
 
 **Message après envoi :** Merci, votre message est bien arrivé. Je vous réponds dès que possible.
+
+**Messages d'erreur** (rédigés par Claude, à relire)
+- Indiquez votre nom.
+- Indiquez une adresse e-mail valide.
+- Décrivez la tâche en quelques mots (5 000 caractères au maximum).
+- Le message n'est pas parti. Votre texte est toujours là : réessayez dans un instant.
 
 **Autres moyens de me joindre**
 - E-mail : TODO(contenu)

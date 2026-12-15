@@ -1,10 +1,16 @@
 import clsx from "clsx";
+import Link from "next/link";
 
+import { InkButtonLabel, inkButton } from "@/components/ui/InkButton";
 import { about } from "@/data/about";
-import { ABOUT_PHRASES } from "@/lib/aboutTrack";
+import { contact } from "@/data/contact";
+import { ABOUT_PHRASES, LAST_PHRASE } from "@/lib/aboutTrack";
+import { CONTACT_HASH } from "@/lib/landing";
 
 /** Plus la phrase est courte, plus elle est grosse : chacune remplit l'écran. */
-function phraseSize(phrase: string) {
+function phraseSize(phrase: string, withButton: boolean) {
+  // Sur deux lignes, pour laisser sa place au bouton
+  if (withButton) return "text-[max(2.75rem,min(8.4cqw,15svh))]";
   if (phrase.length < 45) return "text-[max(2.75rem,min(10.5cqw,19svh))]";
   if (phrase.length < 90) return "text-[max(2.5rem,min(7.6cqw,14svh))]";
   return "text-[max(2.25rem,min(5.8cqw,11svh))]";
@@ -18,7 +24,7 @@ type Props = {
 /**
  * Contenu de la page « À propos », écrite sur la dernière page blanche, au sommet. En
  * Complet / Allégé, Depths fait glisser la bande [data-about-track] au scroll, écrit chaque
- * phrase ([data-about-phrase]) à son entrée et tire le trait de pinceau ([data-about-stroke]).
+ * phrase ([data-about-panel]) à son entrée et tire le trait de pinceau ([data-about-stroke]).
  * À placer dans un `@container` de la taille de l'écran.
  */
 export function About({ lateral }: Props) {
@@ -41,17 +47,34 @@ export function About({ lateral }: Props) {
           lateral ? "h-full w-max items-center will-change-transform" : "flex-col gap-[14svh]",
         )}
       >
-        {ABOUT_PHRASES.map((phrase) => (
-          <div key={phrase} className="w-[100cqw] shrink-0 px-[8cqw]">
+        {ABOUT_PHRASES.map((phrase, i) => (
+          <div
+            key={phrase}
+            // Sans défilement latéral, l'ancre du navigateur suffit
+            id={!lateral && i === LAST_PHRASE ? CONTACT_HASH.slice(1) : undefined}
+            data-about-panel
+            className="w-[100cqw] shrink-0 px-[8cqw]"
+          >
             <p
-              data-about-phrase
               className={clsx(
                 "w-fit font-sf leading-[0.98] font-extrabold tracking-[-0.055em] text-balance",
-                phraseSize(phrase),
+                phraseSize(phrase, i === LAST_PHRASE),
               )}
             >
               {phrase}
             </p>
+            {i === LAST_PHRASE && (
+              <div className="mt-[clamp(2rem,6svh,4rem)] w-fit">
+                <Link
+                  href="/contact"
+                  className={`${inkButton} text-[clamp(1.25rem,2cqw,1.875rem)]`}
+                  // Le retour du navigateur ramène ici, sans refaire tout le parcours
+                  onNavigate={() => window.history.replaceState(null, "", CONTACT_HASH)}
+                >
+                  <InkButtonLabel>{contact.cta}</InkButtonLabel>
+                </Link>
+              </div>
+            )}
           </div>
         ))}
       </div>

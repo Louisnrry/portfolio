@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { PROJECT_SLOTS, type ProjectSummary } from "@/lib/projectSchema";
-import { PROJECTS_HASH } from "@/lib/projectsPage";
+import { PROJECTS_HASH } from "@/lib/landing";
 
 type Props = { projects: ProjectSummary[] };
 

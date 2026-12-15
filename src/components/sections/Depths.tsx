@@ -10,12 +10,18 @@ import { Projects } from "@/components/sections/Projects";
 import { SkillText } from "@/components/sections/SkillText";
 import { skills } from "@/data/skills";
 import { useEffectsLevel } from "@/hooks/useEffectsLevel";
-import { ABOUT_PHRASES, ABOUT_SCROLL, isPhraseReached, phrasePosition } from "@/lib/aboutTrack";
+import {
+  ABOUT_PHRASES,
+  ABOUT_SCROLL,
+  isPhraseReached,
+  LAST_PHRASE,
+  phrasePosition,
+} from "@/lib/aboutTrack";
 import { depthsScene } from "@/lib/depths";
 import { ASCENT_LEAVE, ASCENT_PAGE_AT, ASCENT_SCROLL, FLIGHT_SCROLL, PAGE_AT } from "@/lib/flight";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import type { ProjectSummary } from "@/lib/projectSchema";
-import { opensOnProjects } from "@/lib/projectsPage";
+import { CONTACT_HASH, landingHash } from "@/lib/landing";
 import { brakeScroll } from "@/lib/scrollLock";
 import { arrivalOf, PATCHES, TOUR_LENGTH, TOUR_START, tourState } from "@/lib/skillsTour";
 import { durations } from "@/lib/tokens";
@@ -109,8 +115,9 @@ export function Depths({ projects }: Props) {
   const projectsRef = useRef<HTMLDivElement>(null);
   const aboutRef = useRef<HTMLDivElement>(null);
   const lenisRef = useLenis();
-  /** Va directement à la page « Projets » (retour depuis un projet, touche Tab). */
+  /** Vont directement à une étape (retour depuis une autre page, touche Tab). */
   const goToProjectsRef = useRef(() => {});
+  const goToContactRef = useRef(() => {});
 
   useGSAP(
     () => {
@@ -129,12 +136,18 @@ export function Depths({ projects }: Props) {
       // « À propos » : une écriture par phrase ; le titre s'écrit avec la première
       const aboutTrack = within(aboutPage, "[data-about-track]");
       const aboutStroke = within(aboutPage, "[data-about-stroke]");
-      const aboutWritings = within(aboutPage, "[data-about-phrase]").map((phrase, i) =>
-        i === 0
-          ? inkWriting([...within(aboutPage, "[data-about-title]"), phrase], durations.aboutWrite)
-          : inkWriting([phrase], durations.phraseWrite),
-      );
+      const aboutWritings = within(aboutPage, "[data-about-panel]").map((panel, i) => {
+        // La phrase et, pour la dernière, son bouton
+        const parts = Array.from(panel.children) as HTMLElement[];
+        if (i > 0) return inkWriting(parts, durations.phraseWrite);
+        return inkWriting(
+          [...within(aboutPage, "[data-about-title]"), ...parts],
+          durations.aboutWrite,
+        );
+      });
 
+      // Phrase d'« À propos » à l'écran
+      let phrase = 0;
       // Position précédente dans la scène épinglée et frein en cours
       let previous = 0;
       let releaseBrake = () => {};
@@ -178,7 +191,7 @@ export function Depths({ projects }: Props) {
         }
         if (scrolled >= PROJECTS_SCROLL) writing.play();
         // « À propos » : le scroll fait glisser les phrases de droite à gauche, une par écran
-        const phrase = phrasePosition((scrolled - SUMMIT_SCROLL) / (PIN_SCROLL - SUMMIT_SCROLL));
+        phrase = phrasePosition((scrolled - SUMMIT_SCROLL) / (PIN_SCROLL - SUMMIT_SCROLL));
         gsap.set(aboutTrack, { xPercent: (-100 * phrase) / ABOUT_PHRASES.length });
         gsap.set(aboutStroke, { scaleX: (phrase + 1) / ABOUT_PHRASES.length });
         if (scrolled >= SUMMIT_SCROLL) {
@@ -211,28 +224,49 @@ export function Depths({ projects }: Props) {
       });
       depthsScene.inDepths = trigger.isActive;
 
-      const goToProjects = () => {
+      let moving = false;
+      const goTo = (scrolled: number) => {
+        if (moving) return;
+        moving = true;
+        const focused = document.activeElement;
         ScrollTrigger.refresh();
         // Au retour d'une autre page, Lenis connaît encore la hauteur de celle-ci
         lenisRef.current?.resize();
         // Déjà « passées » : pas de coup de frein sur les pages que l'on saute
-        previous = PROJECTS_SCROLL;
-        lenisRef.current?.scrollTo(scrollOf(tourTrigger, PROJECTS_SCROLL), {
+        previous = scrolled;
+        lenisRef.current?.scrollTo(scrollOf(tourTrigger, scrolled), {
           immediate: true,
           force: true,
         });
+        // Le refresh déplace la scène épinglée dans la page : l'élément au focus le perd
+        if (focused instanceof HTMLElement && focused !== document.activeElement) {
+          focused.focus({ preventScroll: true });
+        }
+        moving = false;
       };
-      goToProjectsRef.current = goToProjects;
+      goToProjectsRef.current = () => {
+        if (flight.f < PAGE_AT || ascent.a > 0) goTo(PROJECTS_SCROLL);
+      };
+      goToContactRef.current = () => {
+        if (!isPhraseReached(LAST_PHRASE, phrase)) goTo(PIN_SCROLL);
+      };
       // Lenis est créé après cet effet : on attend l'image suivante
-      const opening = opensOnProjects() ? requestAnimationFrame(goToProjects) : 0;
-      if (opening && projectsPage) {
+      const landing = landingHash();
+      const onContact = landing === CONTACT_HASH;
+      const opening = landing
+        ? requestAnimationFrame(() => goTo(onContact ? PIN_SCROLL : PROJECTS_SCROLL))
+        : 0;
+      if (landing) {
         // Page affichée sans attendre le canvas, déjà écrite
-        projectsPage.style.opacity = "1";
+        const page = onContact ? aboutPage : projectsPage;
+        if (page) page.style.opacity = "1";
         writing.progress(1);
+        if (onContact) aboutWritings.forEach((item) => item.progress(1));
       }
       return () => {
         cancelAnimationFrame(opening);
         goToProjectsRef.current = () => {};
+        goToContactRef.current = () => {};
         for (const page of [projectsPage, aboutPage])
           page
             ?.querySelectorAll(".ink-writing")
@@ -276,7 +310,7 @@ export function Depths({ projects }: Props) {
       <h2 id="skills-title" className="sr-only">
         Compétences
       </h2>
-      <div ref={stageRef} className="relative h-svh overflow-hidden">
+      <div ref={stageRef} className="relative h-svh overflow-clip">
         {/* Statique et sans JS : le rendu Blender, à fond perdu */}
         <Image
           src="/mountain/mountain.webp"
@@ -298,10 +332,7 @@ export function Depths({ projects }: Props) {
             ref={projectsRef}
             aria-labelledby="projects-title"
             // Au clavier, un lien atteint avant ou après la page y ramène
-            onFocus={() => {
-              const { flight, ascent } = depthsScene;
-              if (flight.f < PAGE_AT || ascent.a > 0) goToProjectsRef.current();
-            }}
+            onFocus={() => goToProjectsRef.current()}
             className="@container pointer-events-none absolute inset-0 flex flex-col justify-center bg-paper text-ink opacity-0"
           >
             <Projects projects={projects} />
@@ -312,6 +343,8 @@ export function Depths({ projects }: Props) {
           <section
             ref={aboutRef}
             aria-labelledby="about-title"
+            // Au clavier, le bouton de contact est sur la dernière phrase
+            onFocus={() => goToContactRef.current()}
             className="@container pointer-events-none absolute inset-0 flex flex-col justify-center bg-paper text-ink opacity-0"
           >
             <About lateral />

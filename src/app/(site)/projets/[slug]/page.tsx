@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import * as runtime from "react/jsx-runtime";
 
 import { readProject, projectSlugs } from "@/lib/projects";
-import { PROJECTS_HASH } from "@/lib/projectsPage";
+import { PROJECTS_HASH } from "@/lib/landing";
 
 type Props = PageProps<"/projets/[slug]">;
 

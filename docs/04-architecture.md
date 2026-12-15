@@ -26,6 +26,7 @@ portfolio/
 │   │   ├── (site)/             # Pages publiques : layout.tsx (lien « Aller au contenu », providers, canvas), page.tsx (accueil : <Hero /> puis <Depths />)
 │   │   ├── admin/              # Back-office, en dev uniquement (routes en .dev.tsx, voir 11-back-office)
 │   │   ├── globals.css         # Tailwind + design tokens + styles des niveaux d'effets et du hero
+│   │   ├── (site)/contact/     # page.tsx + actions.ts (Server Action du formulaire)
 │   │   ├── (site)/projets/     # [slug]/page.tsx : page d'un projet (generateStaticParams)
 │   │   ├── not-found.tsx       # (à venir) page 404
 │   │   └── sitemap.ts, robots.ts  # (à venir)
@@ -40,7 +41,7 @@ portfolio/
 │   │   │   ├── text/               # Textes HTML fendus par le curseur (zones data-ink-water)
 │   │   │   ├── cursor/             # Curseur d'encre (InkTrail) + champ « encre dans l'eau » (InkWater)
 │   │   │   └── mountain/           # Montagne, flocons (Snow), pages des compétences (SkillPage, pageTextures), cadre du point (frame), descente en parapente (flightCamera, Clouds)
-│   │   ├── ui/                 # (à venir) briques génériques (Button, Tag, Card…)
+│   │   ├── ui/                 # Briques génériques : InkButton (bouton en coup de pinceau)
 │   │   ├── motion/             # (à venir) composants d'animation réutilisables (InkText, InkReveal…)
 │   │   └── scroll/             # (à venir) HorizontalSection, StackedSection, ScrollProgress…
 │   ├── shaders/                # Shaders GLSL en chaînes TypeScript : flower, name, text, cursor, water, mountain, snow, page, frame, clouds
@@ -49,6 +50,7 @@ portfolio/
 │   ├── data/
 │   │   ├── site.ts             # Nom, liens sociaux, navigation
 │   │   ├── about.ts            # Textes de la page « À propos »
+│   │   ├── contact.ts          # Textes du contact (dernière phrase, page, formulaire)
 │   │   ├── skills.ts + skills.json  # Les 5 compétences écrites sur la neige de la montagne (type + textes + nom du dessin)
 │   │   └── flower.json         # Dimensions du dessin de la fleur (généré par le script)
 │   └── lib/
@@ -69,7 +71,8 @@ portfolio/
 │       ├── flight.ts           # Descente en parapente : trajet, mer de nuages, vitesse le long du trajet
 │       ├── utils.ts            # cn() : fusion des classes Tailwind
 │       ├── projectSchema.ts    # Schéma Zod et types d'un projet
-│       ├── projectsPage.ts     # Adresse de la page « Projets » dans l'accueil (/#projets)
+│       ├── landing.ts          # Adresses qui ouvrent l'accueil à une étape (/#projets, /#contact)
+│       ├── contactEmail.ts     # Envoi d'un message de contact (Resend), serveur uniquement
 │       └── projects.ts         # Lecture des fichiers MDX (serveur)
 ├── .claude/launch.json         # Serveur de dev pour l'aperçu de Claude Code
 ├── .github/workflows/          # CI
@@ -86,7 +89,7 @@ portfolio/
 
 1. **Le contenu est séparé du code.** Textes et projets dans `content/` et `src/data/`, jamais en dur dans les composants.
 2. **Server Components par défaut.** `"use client"` uniquement pour l'interactivité, dans un petit composant dédié (ex. `MobileMenu.tsx`), jamais sur une page entière.
-3. **Tout est statique.** Chaque page est générée au build ; les pages projets via `generateStaticParams`.
+3. **Tout est statique**, sauf l'envoi du formulaire de contact (Server Action, ADR 0005). Chaque page est générée au build ; les pages projets via `generateStaticParams`.
 4. **Composants petits et prévisibles.** Un composant = un rôle. Props typées.
 5. **SEO par page.** Chaque `page.tsx` exporte `metadata` ou `generateMetadata` ; les valeurs par défaut sont dans `layout.tsx`.
 6. **La 3D est isolée.** Le canvas global est au-dessus du contenu (`z-index: 20`) mais ne capte jamais la souris (`pointer-events: none`). Tout le code WebGL vit dans `components/canvas/` et `shaders/`, est chargé via `next/dynamic` (`ssr: false`) et n'est jamais nécessaire pour lire le contenu. Un seul canvas global partagé (`components/canvas/GlobalCanvas.tsx`).
