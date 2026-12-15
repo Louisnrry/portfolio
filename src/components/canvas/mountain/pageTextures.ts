@@ -59,7 +59,10 @@ function drawPage(article: HTMLElement, area: DOMRect, maxSize: number) {
   for (const word of words) {
     const { style } = word;
     ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-    if ("letterSpacing" in ctx) ctx.letterSpacing = style.letterSpacing;
+    // Le canvas refuse « normal » et garderait l'espacement du mot précédent (celui du titre)
+    if ("letterSpacing" in ctx) {
+      ctx.letterSpacing = style.letterSpacing === "normal" ? "0px" : style.letterSpacing;
+    }
     const metrics = ctx.measureText(word.text);
     const ascent = metrics.fontBoundingBoxAscent;
     const descent = metrics.fontBoundingBoxDescent;
