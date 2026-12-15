@@ -11,7 +11,7 @@ export function About() {
     : about.paragraphs;
 
   return (
-    <div className="px-[8cqw]">
+    <div data-ink-water className="px-[8cqw]">
       <h2
         id="about-title"
         data-ink-write

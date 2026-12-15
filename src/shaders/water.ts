@@ -5,12 +5,16 @@
  * calculé en ping-pong par InkWater (components/canvas/cursor) :
  * - rg : déplacement de l'encre (px) — les bords de la coupure sont repoussés de
  *        part et d'autre du passage, avec un léger sillage dans le sens du mouvement ;
- * - b  : coupure (0..1) — là où le curseur vient de passer, l'encre est fendue.
+ * - b  : coupure (0..1) — là où le curseur vient de passer, l'encre est fendue ;
+ * - a  : la même coupure, plus fine, pour les petits textes (ils restent lisibles).
  * Le tout se résorbe en ~1 s : la coupure se referme des bords vers le centre
  * et l'encre repoussée revient. Plus le geste est rapide, plus la coupure est large.
  *
- * Les shaders d'encre (nom, fleurs) lisent ce champ avec `waterSampling`.
+ * Les shaders d'encre (nom, fleurs, textes) lisent ce champ avec `waterSampling`.
  */
+
+/** Largeur de la coupure fine (petits textes) par rapport à la coupure normale. */
+const FINE = "0.35";
 
 export const waterVertexShader = /* glsl */ `
 varying vec2 vUv;
@@ -49,7 +53,7 @@ void main() {
   state.rg = mix(previous.rg, around.rg, 0.2);
   state.b = mix(previous.b, around.b, 0.05);
   state.rg *= uDecayPush;
-  state.b *= uDecayCut;
+  state.ba *= uDecayCut;
 
   float k = uStrength * uActive;
   if (k > 0.001) {
@@ -66,6 +70,8 @@ void main() {
     // Demi-largeur de la coupure (px) : fine, un peu plus large si le geste est rapide
     float core = mix(3.0, 10.0, uStrength);
     float cut = exp(-(d * d) / (core * core)) * k;
+    float fineCore = core * ${FINE};
+    float fineCut = exp(-(d * d) / (fineCore * fineCore)) * k;
 
     // Les bords sont repoussés vers l'extérieur (seulement hors de la fente, sinon
     // l'encre de l'autre côté viendrait la reboucher), plus un sillage dans le sens du geste
@@ -76,6 +82,7 @@ void main() {
 
     if (dot(displacement, displacement) > dot(state.rg, state.rg)) state.rg = displacement;
     state.b = max(state.b, cut);
+    state.a = max(state.a, fineCut);
   }
 
   gl_FragColor = state;
@@ -96,6 +103,11 @@ uniform vec2 uViewPx;
 // État du champ sous ce pixel
 vec4 waterAt() {
   return texture2D(uWater, gl_FragCoord.xy / uScreen) * uWaterOn;
+}
+
+// État du champ pour un texte : fine = 0 grand titre (comme le nom), 1 petit texte
+vec4 waterFor(vec4 water, float fine) {
+  return vec4(water.rg * mix(1.0, ${FINE}, fine), mix(water.b, water.a, fine), water.a);
 }
 
 // Coordonnées d'où vient l'encre de ce pixel (déplacée par l'eau)

@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
-import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace } from "three";
+import {
+  CanvasTexture,
+  LinearFilter,
+  LinearMipmapLinearFilter,
+  NoColorSpace,
+  Vector4,
+} from "three";
+
+import { drawWord, readWords } from "@/lib/inkWords";
 
 /** Le dessin commence juste après le début du texte, et finit avec lui (moment, 0 → 1). */
 const DRAWING_FROM = 0.1;
@@ -63,65 +71,21 @@ function drawPage(
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvas;
   ctx.scale(scale, scale);
-  ctx.textAlign = "left";
-  ctx.textBaseline = "alphabetic";
 
   // 1. Mots, dans l'ordre du document, avec leur boîte à l'écran
-  type Word = {
-    text: string;
-    x: number;
-    top: number;
-    height: number;
-    width: number;
-    style: CSSStyleDeclaration;
-  };
-  const words: Word[] = [];
-  const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
-  const range = document.createRange();
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    const parent = node.parentElement;
-    if (!parent) continue;
-    const style = getComputedStyle(parent);
-    for (const match of (node.textContent ?? "").matchAll(/\S+/g)) {
-      range.setStart(node, match.index);
-      range.setEnd(node, match.index + match[0].length);
-      const box = range.getClientRects()[0];
-      if (!box || box.width === 0) continue;
-      words.push({
-        text: match[0],
-        x: box.left - area.left,
-        top: box.top - area.top,
-        height: box.height,
-        width: box.width,
-        style,
-      });
-    }
-  }
+  const words = readWords(article, area);
 
   // 2. Encre, avec le moment du passage du pinceau en rouge
   const total = words.reduce((sum, word) => sum + word.width, 0) || 1;
   let done = 0;
   for (const word of words) {
-    const { style } = word;
-    ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-    // Le canvas refuse « normal » et garderait l'espacement du mot précédent (celui du titre)
-    if ("letterSpacing" in ctx) {
-      ctx.letterSpacing = style.letterSpacing === "normal" ? "0px" : style.letterSpacing;
-    }
-    const metrics = ctx.measureText(word.text);
-    const ascent = metrics.fontBoundingBoxAscent;
-    const descent = metrics.fontBoundingBoxDescent;
-    // En CSS, la zone de texte (ascendante + descendante) est centrée dans la boîte
-    const baseline = word.top + word.height / 2 + (ascent - descent) / 2;
-
     const from = done / total;
     done += word.width;
     const to = done / total;
     const gradient = ctx.createLinearGradient(word.x, 0, word.x + word.width, 0);
     gradient.addColorStop(0, `rgb(${Math.round(from * 255)}, 0, 0)`);
     gradient.addColorStop(1, `rgb(${Math.round(to * 255)}, 0, 0)`);
-    ctx.fillStyle = gradient;
-    ctx.fillText(word.text, word.x, baseline);
+    drawWord(ctx, word, gradient);
   }
 
   // 3. Dessin
@@ -133,6 +97,26 @@ function drawPage(
     ctx.drawImage(drawing, box.left - area.left, box.top - area.top, box.width, box.height);
   }
   return canvas;
+}
+
+/** Marge (px) autour du titre et du dessin, pour les lettres et les traits qui débordent. */
+const BOLD_PAD = 12;
+
+/**
+ * Zones de la page où le curseur fend l'encre aussi largement que sur le nom : titre et
+ * dessin (gauche, bas, droite, haut, en uv). Ailleurs (petits textes), la fente est fine.
+ */
+function boldZones(article: HTMLElement, area: DOMRect) {
+  return ["h3", "[data-skill-drawing]"].map((selector) => {
+    const box = article.querySelector(selector)?.getBoundingClientRect();
+    if (!box) return new Vector4(2, 2, 2, 2);
+    return new Vector4(
+      (box.left - BOLD_PAD - area.left) / area.width,
+      1 - (box.bottom + BOLD_PAD - area.top) / area.height,
+      (box.right + BOLD_PAD - area.left) / area.width,
+      1 - (box.top - BOLD_PAD - area.top) / area.height,
+    );
+  });
 }
 
 function toTexture(canvas: HTMLCanvasElement) {
@@ -166,7 +150,9 @@ export function usePageTextures(pagesRef: RefObject<HTMLElement | null>, maxSize
       if (area.width === 0 || area.height === 0) return;
       container.querySelectorAll<HTMLElement>("[data-skill-page]").forEach((article, i) => {
         list[i]?.dispose();
-        list[i] = toTexture(drawPage(article, area, maxSize, images));
+        const texture = toTexture(drawPage(article, area, maxSize, images));
+        texture.userData.boldZones = boldZones(article, area);
+        list[i] = texture;
       });
     };
 

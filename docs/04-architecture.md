@@ -37,12 +37,13 @@ portfolio/
 │   │   │   ├── useInkWater.ts      # Branche un shader d'encre sur le champ « encre dans l'eau »
 │   │   │   ├── flower/             # Fleur du hero
 │   │   │   ├── name/               # Nom écrit à l'encre
+│   │   │   ├── text/               # Textes HTML fendus par le curseur (zones data-ink-water)
 │   │   │   ├── cursor/             # Curseur d'encre (InkTrail) + champ « encre dans l'eau » (InkWater)
 │   │   │   └── mountain/           # Montagne, flocons (Snow), pages des compétences (SkillPage, pageTextures), cadre du point (frame), descente en parapente (flightCamera, Clouds)
 │   │   ├── ui/                 # (à venir) briques génériques (Button, Tag, Card…)
 │   │   ├── motion/             # (à venir) composants d'animation réutilisables (InkText, InkReveal…)
 │   │   └── scroll/             # (à venir) HorizontalSection, StackedSection, ScrollProgress…
-│   ├── shaders/                # Shaders GLSL en chaînes TypeScript : flower, name, cursor, water, mountain, snow, page, frame, clouds
+│   ├── shaders/                # Shaders GLSL en chaînes TypeScript : flower, name, text, cursor, water, mountain, snow, page, frame, clouds
 │   ├── providers/              # SmoothScroll (Lenis + ScrollTrigger + blocage du scroll), EffectsLevelProvider, CanvasRoot (canvas global chargé à la demande)
 │   ├── hooks/                  # useEffectsLevel
 │   ├── data/
@@ -59,6 +60,7 @@ portfolio/
 │       ├── intro.ts            # Séquence d'arrivée sur l'accueil + état de la plongée (heroZoom)
 │       ├── scrollLock.ts       # Demande de blocage du scroll (appliquée par SmoothScroll)
 │       ├── glyphDot.ts         # Position du point du « i » dans la police réellement utilisée
+│       ├── inkWords.ts         # Mots d'un texte HTML, placés et redessinés dans un canvas 2D
 │       ├── inkWater.ts         # Champ « encre dans l'eau » partagé (écrit par le curseur, lu par l'encre)
 │       ├── depths.ts           # État de la scène de la montagne (à l'écran, éclairage, parcours) partagé DOM ↔ WebGL
 │       ├── skillsTour.ts       # Parcours des compétences : patchs de neige et découpage du scroll

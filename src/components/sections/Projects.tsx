@@ -18,7 +18,7 @@ export function Projects({ projects }: Props) {
   );
 
   return (
-    <div className="px-[8cqw]">
+    <div data-ink-water className="px-[8cqw]">
       <h2
         id="projects-title"
         data-ink-write

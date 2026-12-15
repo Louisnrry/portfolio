@@ -25,7 +25,7 @@ Le site est pensé comme une **feuille de papier sur laquelle l'encre vit** : el
 | Encre qui se diffuse dans l'eau (volume 3D) | À placer | Shader de fluide ou de bruit volumétrique (Three.js / React Three Fiber) |
 | **Curseur d'encre** (en place) | Global (niveau Complet, souris) | Rond + petite traînée, shaders maison, voir « Le curseur d'encre » |
 | **Nom écrit à l'encre** (en place) | Accueil | Texte en texture + shader, voir « L'arrivée sur l'accueil » |
-| **Encre dans l'eau** (en place) | Nom et fleurs (niveau Complet, souris) | Champ partagé en coordonnées d'écran + shaders maison, voir « L'encre dans l'eau » |
+| **Encre dans l'eau** (en place) | Nom, fleurs et tous les textes (niveau Complet, souris) | Champ partagé en coordonnées d'écran + shaders maison, voir « L'encre dans l'eau » |
 | Texte qui « boit » l'encre en apparaissant | Titres | GSAP SplitText + masque ou filtre SVG (`feTurbulence` + `feDisplacementMap`) |
 | Transition de page en lavis d'encre | Changement de page | Overlay WebGL ou masque SVG animé, orchestré par GSAP |
 | Images de projets révélées par une tache | Cartes et pages projets | Shader de révélation par bruit sur un plan texturé |
@@ -81,12 +81,15 @@ Au scroll, on **entre dans le point du « i » de « Louis »** jusqu'à un écr
 
 ### L'encre dans l'eau
 
-Le nom **et les fleurs** se comportent comme de l'encre dans l'eau (niveau Complet, souris) : **le curseur fend l'encre comme un doigt dans l'eau** — la lettre ou le pétale s'ouvre, les bords sont repoussés de part et d'autre du passage, avec un léger sillage dans le sens du geste — puis **l'encre se reforme en ~1 s**, la fente se refermant des bords vers le centre.
+Le nom, **les fleurs et tous les textes du site** se comportent comme de l'encre dans l'eau (niveau Complet, souris) : **le curseur fend l'encre comme un doigt dans l'eau** — la lettre ou le pétale s'ouvre, les bords sont repoussés de part et d'autre du passage, avec un léger sillage dans le sens du geste — puis **l'encre se reforme en ~1 s**, la fente se refermant des bords vers le centre.
 
 - **Selon la vitesse** : un passage lent (< 150 px/s) écarte à peine l'encre ; un geste rapide (≥ 1 400 px/s) coupe franchement. La fente reste **fine** : ~6 à ~20 px de large selon la vitesse.
-- **Champ partagé** (`InkWater`, `src/shaders/water.ts`) : une texture en coordonnées d'écran (px CSS), en ping-pong en pleine résolution (pour garder la fente nette), pilotée par le curseur d'encre. Canaux : `rg` = déplacement de l'encre (px), `b` = coupure. À chaque image : diffusion légère, résorption (coupure ~0,85 s, poussée ~0,6 s), puis tampon du segment parcouru par le curseur.
+- **Champ partagé** (`InkWater`, `src/shaders/water.ts`) : une texture en coordonnées d'écran (px CSS), en ping-pong en pleine résolution (pour garder la fente nette), pilotée par le curseur d'encre. Canaux : `rg` = déplacement de l'encre (px), `b` = coupure, `a` = coupure fine (35 % de la largeur) pour les petits textes. À chaque image : diffusion légère, résorption (coupure ~0,85 s, poussée ~0,6 s), puis tampon du segment parcouru par le curseur.
 - **Lecture** : chaque shader d'encre inclut `waterSampling` et lit le champ sous son pixel (`gl_FragCoord`) : il va chercher l'encre à la position déplacée, masque la fente (bords bruités) et éclaircit l'encre au bord. Le branchement se fait avec `useInkWater(materialRef)` (`components/canvas/useInkWater.ts`). Une nouvelle scène d'encre réagit donc au curseur en deux lignes.
-- Réglages : vitesses et durées en tête de `InkWater.ts` ; largeur de la fente et poussée dans `waterFragmentShader`.
+- **Petits textes** (choix de Louis) : la fente s'affine avec la taille du texte, pour que les paragraphes restent lisibles. Pleine à partir de 64 px, fine en dessous de 22 px, intermédiaire entre les deux (`waterFor` dans `water.ts`).
+- **Compétences** : la page blanche plein écran (`SkillPage`) fend le texte et le dessin. Titre et dessin ont la fente large, numéro et paragraphe la fente fine (`boldZones` dans `pageTextures.ts`). Les traces laissées sur la neige ne réagissent pas.
+- **Textes HTML** (« Projets », « À propos », page d'un projet) : ils restent du HTML, nets et cliquables. `InkTexts` (`components/canvas/text/`) ne redessine que l'encre dérangée : là où l'eau bouge, il recouvre le texte de papier et le repeint déplacé et fendu. Eau calme : rien n'est dessiné. Pour qu'un nouveau texte réagisse, il suffit de mettre `data-ink-water` sur son conteneur, **sur fond papier uni** (titres, paragraphes, listes ; sur le lien lui-même pour un lien isolé).
+- Réglages : vitesses et durées en tête de `InkWater.ts` ; largeur de la fente, finesse (`FINE`) et poussée dans `water.ts` ; seuils de taille en tête de `InkTexts.ts`.
 
 ### Le curseur d'encre
 

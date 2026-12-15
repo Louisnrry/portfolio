@@ -1,3 +1,5 @@
+import { waterSampling } from "./water";
+
 /**
  * Pages des compétences (section Depths) : texte écrit à l'encre sur un patch de neige.
  *
@@ -57,13 +59,28 @@ uniform float uReveal;
 uniform float uOpacity;
 uniform vec3 uPaper;         // linéaire
 uniform vec3 uInk;           // linéaire
+uniform vec4 uBold[2];       // titre et dessin (uv) : fente large, fine ailleurs
 
 varying vec2 vUv;
 
 ${pageInk}
 
+// Bruit attendu par waterSampling
+float noise(vec2 p) { return pageNoise(p); }
+
+${waterSampling}
+
+float inZone(vec4 zone) {
+  vec2 inside = step(zone.xy, vUv) * step(vUv, zone.zw);
+  return inside.x * inside.y;
+}
+
 void main() {
-  float ink = pageInk(texture2D(uPage, vUv), vUv, uReveal);
+  // Le curseur fend le texte et le dessin comme le nom (shaders/water.ts)
+  float fine = 1.0 - max(inZone(uBold[0]), inZone(uBold[1]));
+  vec4 water = waterFor(waterAt(), fine);
+  vec2 uv = waterUv(vUv, water, 0.0);
+  float ink = pageInk(texture2D(uPage, uv), uv, uReveal) * (1.0 - waterCut(water));
   // Même mélange (en linéaire) que sur la montagne : le relais est invisible
   gl_FragColor = vec4(pageToSrgb(mix(uPaper, uInk, ink)), uOpacity);
 }

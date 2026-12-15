@@ -8,6 +8,8 @@ import { useEffectsLevel } from "@/hooks/useEffectsLevel";
 const GlobalCanvas = dynamic(() => import("@/components/canvas/GlobalCanvas"), { ssr: false });
 // Curseur d'encre : niveau Complet uniquement (desktop, souris)
 const CursorView = dynamic(() => import("@/components/canvas/cursor/CursorView"), { ssr: false });
+// Textes HTML fendus par ce curseur : même niveau
+const InkTextView = dynamic(() => import("@/components/canvas/text/InkTextView"), { ssr: false });
 
 export function CanvasRoot() {
   const level = useEffectsLevel();
@@ -15,6 +17,7 @@ export function CanvasRoot() {
   return (
     <>
       <GlobalCanvas level={level} />
+      {level === "full" && <InkTextView />}
       {level === "full" && <CursorView />}
     </>
   );

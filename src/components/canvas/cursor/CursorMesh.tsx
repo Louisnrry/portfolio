@@ -18,7 +18,7 @@ const TRAIL_RADIUS = 6;
 
 /**
  * Curseur d'encre plein écran. Doit vivre dans une <View> qui couvre la fenêtre.
- * Pilote aussi le champ « encre dans l'eau » (InkWater) que lisent le nom et les fleurs.
+ * Pilote aussi le champ « encre dans l'eau » (InkWater) que lisent le nom, les fleurs et les textes.
  */
 export function CursorMesh() {
   const materialRef = useRef<ShaderMaterial>(null);
