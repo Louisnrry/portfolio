@@ -240,7 +240,7 @@ Après la page « Projets », on se retrouve **tout en bas de la montagne**, sou
 
 #### La page de contact
 
-`/contact`, encre sur papier, sans 3D, comme la page d'un projet : la phrase en grand et l'invitation à gauche, le formulaire à droite (dessous sur mobile). Champs sans cadre, posés sur un filet d'encre qui s'épaissit quand on écrit. Après l'envoi, le message de confirmation remplace le formulaire ; en cas d'échec, le texte saisi est gardé. Envoi : [ADR 0005](decisions/0005-formulaire-de-contact.md).
+`/contact`, encre sur papier, sans 3D, comme la page d'un projet : la phrase en grand et l'invitation à gauche, le formulaire à droite (dessous sur mobile). Champs sans cadre, posés sur un filet d'encre qui s'épaissit quand on écrit. Après l'envoi, le message de confirmation remplace le formulaire ; en cas d'échec ou de trop d'envois, le texte saisi est gardé. Envoi : [ADR 0005](decisions/0005-formulaire-de-contact.md).
 
 ### Alternance encre / papier
 

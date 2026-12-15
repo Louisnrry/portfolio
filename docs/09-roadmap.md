@@ -58,7 +58,9 @@
 - [ ] Phrase d'accroche sous le nom
 - [x] À propos (étape de l'accueil) ; formation à fournir
 - [x] Contact : page et formulaire
-- [ ] Contact : compte Resend et variables d'environnement (local et hébergement)
+- [x] Contact : limite d'envois du formulaire
+- [x] Contact : compte Resend et variables d'environnement en local
+- [ ] Contact : variables d'environnement et serveur web devant Next.js sur l'hébergement (ADR 0005)
 - [ ] 404
 - [x] Back-office local `/admin` : compétences et projets (ADR 0004)
 - [ ] Back-office : ajouter chaque nouveau contenu quand il arrive sur le site

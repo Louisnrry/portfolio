@@ -18,6 +18,8 @@ export const contact = {
     email: "Indiquez une adresse e-mail valide.",
     task: "Décrivez la tâche en quelques mots (5 000 caractères au maximum).",
     failed: "Le message n’est pas parti. Votre texte est toujours là : réessayez dans un instant.",
+    limited:
+      "Trop de messages ont été envoyés. Votre texte est toujours là : réessayez un peu plus tard.",
   },
   /** TODO(contenu) : e-mail public et LinkedIn. */
   links: [{ label: "GitHub", href: "https://github.com/Louisnrry" }],

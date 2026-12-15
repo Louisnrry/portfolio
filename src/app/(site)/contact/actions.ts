@@ -1,9 +1,11 @@
 "use server";
 
+import { headers } from "next/headers";
 import { z } from "zod";
 
 import { contact } from "@/data/contact";
 import { sendContactEmail } from "@/lib/contactEmail";
+import { allowSend, visitorIp } from "@/lib/sendLimit";
 
 const schema = z.object({
   name: z.string().trim().min(1).max(100),
@@ -14,7 +16,7 @@ const schema = z.object({
 type Field = keyof z.infer<typeof schema>;
 
 export type ContactState = {
-  status: "idle" | "sent" | "failed" | "invalid";
+  status: "idle" | "sent" | "failed" | "limited" | "invalid";
   /** Champs à corriger. */
   invalid: Field[];
   /** Texte saisi, rendu au formulaire si le message n'est pas parti. */
@@ -45,6 +47,8 @@ export async function sendContact(_: ContactState, form: FormData): Promise<Cont
     );
     return { status: "invalid", invalid, values };
   }
+  if (!allowSend(visitorIp(await headers()))) return { status: "limited", invalid: [], values };
+
   const ok = await sendContactEmail(parsed.data);
   return ok ? sent : { status: "failed", invalid: [], values };
 }

@@ -97,6 +97,7 @@ export function ContactForm() {
         </button>
         <p role="alert" className="mt-5 max-w-[42ch] font-bold">
           {state.status === "failed" && contact.errors.failed}
+          {state.status === "limited" && contact.errors.limited}
         </p>
       </div>
     </form>

@@ -83,6 +83,7 @@ J'ai commencé par mon propre problème : une heure de veille chaque jour. Aujou
 - Indiquez une adresse e-mail valide.
 - Décrivez la tâche en quelques mots (5 000 caractères au maximum).
 - Le message n'est pas parti. Votre texte est toujours là : réessayez dans un instant.
+- Trop de messages ont été envoyés. Votre texte est toujours là : réessayez un peu plus tard.
 
 **Autres moyens de me joindre**
 - E-mail : TODO(contenu)
