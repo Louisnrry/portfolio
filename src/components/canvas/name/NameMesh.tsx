@@ -22,15 +22,21 @@ const MAX_DPR = 2;
 /**
  * Dessine le texte du <h1> dans un canvas 2D, à la même place que dans la page :
  * chaque ligne ([data-line]) est posée sur sa ligne de base réelle.
+ * Les mesures sont ramenées à la taille hors zoom : au retour d'une autre page, on arrive
+ * en bas du parcours, l'accueil déjà grossi des dizaines de fois par la plongée (Hero).
  */
 function drawText(text: HTMLElement, track: HTMLElement) {
   const area = track.getBoundingClientRect();
   const style = getComputedStyle(text);
+  // La largeur calculée en CSS ignore les transformations, pas getBoundingClientRect
+  const zoom = area.width / parseFloat(getComputedStyle(track).width) || 1;
+  const width = area.width / zoom;
+  const height = area.height / zoom;
   const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
 
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(area.width * dpr));
-  canvas.height = Math.max(1, Math.round(area.height * dpr));
+  canvas.width = Math.max(1, Math.round(width * dpr));
+  canvas.height = Math.max(1, Math.round(height * dpr));
   const ctx = canvas.getContext("2d");
   if (ctx) {
     ctx.scale(dpr, dpr);
@@ -49,11 +55,11 @@ function drawText(text: HTMLElement, track: HTMLElement) {
       const metrics = ctx.measureText(content);
       const ascent = metrics.fontBoundingBoxAscent;
       const descent = metrics.fontBoundingBoxDescent;
-      const baseline = box.top - area.top + box.height / 2 + (ascent - descent) / 2;
-      ctx.fillText(content, box.left - area.left, baseline);
+      const baseline = (box.top - area.top + box.height / 2) / zoom + (ascent - descent) / 2;
+      ctx.fillText(content, (box.left - area.left) / zoom, baseline);
     }
   }
-  return { canvas, aspect: area.width / area.height };
+  return { canvas, aspect: width / height };
 }
 
 /**
