@@ -189,15 +189,30 @@ void main() {
 
 /**
  * Entrée dans le nuage : la page blanche, d'un coup (uAmount passe de 0 à 1 sur quelques
- * centimètres de nuage traversés, voir src/lib/clouds.ts).
+ * centimètres de nuage traversés, voir src/lib/clouds.ts). Au départ de la remontée, elle se
+ * dissipe en volutes (uMist : 1 = tout blanc, 0 = plus rien).
  */
 export const whiteoutFragmentShader = /* glsl */ `
 precision highp float;
 
 uniform float uAmount;
+uniform float uMist;
+uniform float uTime;
+uniform float uAspect;
 uniform vec3 uPaper;       // sRGB
 
+varying vec2 vUv;
+
+${cloudNoise}
+
 void main() {
-  gl_FragColor = vec4(uPaper, uAmount);
+  float mist = 0.0;
+  if (uMist > 0.0) {
+    vec2 p = vec2(vUv.x * uAspect, vUv.y) * 1.8 + vec2(uTime * 0.03, 0.0);
+    float n = clamp(cloudFbm(p + cloudFbm(p * 1.7, 3), 5), 0.0, 1.0);
+    // Les volutes fines partent d'abord, les plus denses ensuite ; larges bords fondus
+    mist = smoothstep((1.0 - n) * 0.45, (1.0 - n) * 0.45 + 0.55, uMist);
+  }
+  gl_FragColor = vec4(uPaper, max(uAmount, mist));
 }
 `;

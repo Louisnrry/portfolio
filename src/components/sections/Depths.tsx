@@ -57,8 +57,8 @@ const WRITE_AT = 0.999;
  *   compétence s'écrit à l'encre (src/lib/skillsTour.ts). Enfin, la caméra monte au
  *   sommet et dévale la montagne comme en parapente, jusque dans les nuages, qui
  *   deviennent une page blanche (src/lib/flight.ts) où s'écrivent les projets. Elle
- *   ressort alors sous les nuages et remonte le même couloir jusqu'au sommet, caché dans
- *   le nuage : dernière page blanche ;
+ *   repart alors du fond de la vallée, sous les nuages, et remonte le même couloir jusqu'au
+ *   sommet, caché dans le nuage : dernière page blanche ;
  * - Statique et sans JS : le rendu Blender en image, sans flocons, puis les compétences
  *   sur des pages blanches à la suite, la vue depuis le sommet et les projets.
  *

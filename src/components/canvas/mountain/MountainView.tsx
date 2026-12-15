@@ -7,7 +7,7 @@ import { MathUtils, Vector3, type Group, type PerspectiveCamera as Camera } from
 
 import { ceilingEntry, cloudEntry } from "@/lib/clouds";
 import { depthsScene } from "@/lib/depths";
-import { ASCENT_LEAVE, ASCENT_PAGE_AT, PAGE_AT } from "@/lib/flight";
+import { ASCENT_CLEAR, ASCENT_LEAVE, ASCENT_PAGE_AT, PAGE_AT } from "@/lib/flight";
 import { heroZoom, ZOOM_BLACK } from "@/lib/intro";
 import { r3f } from "@/lib/r3fTunnel";
 import { PATCHES, TOUR_START } from "@/lib/skillsTour";
@@ -217,6 +217,8 @@ function SceneController({
     // le plafond qui cache le sommet)
     const { x, y, z } = camera.position;
     const time = state.clock.elapsedTime;
+    // Départ de la remontée : la page blanche se dissipe comme une brume
+    scene.ascent.mist = ascending ? 1 - MathUtils.smoothstep(a, ASCENT_LEAVE, ASCENT_CLEAR) : 0;
     if (a >= ASCENT_PAGE_AT) flight.whiteout = 1;
     else if (ascending) flight.whiteout = ceilingEntry(x, y, z, time, cloudOctaves);
     else flight.whiteout = flight.f > 0 ? cloudEntry(x, y, z, time, cloudOctaves) : 0;

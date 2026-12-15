@@ -184,7 +184,8 @@ export function Clouds({ octaves, layers, resolution, shadows }: Props) {
 
 /**
  * Entrée dans le nuage, plein écran : page blanche dès que la caméra passe sous la surface
- * de la mer de nuages (depthsScene.flight.whiteout, calculé par MountainView).
+ * de la mer de nuages (depthsScene.flight.whiteout, calculé par MountainView). Au départ de
+ * la remontée, elle se dissipe en volutes (depthsScene.ascent.mist).
  */
 export function Whiteout() {
   const meshRef = useRef<Mesh>(null);
@@ -192,20 +193,27 @@ export function Whiteout() {
   const uniforms = useMemo(
     () => ({
       uAmount: { value: 0 },
+      uMist: { value: 0 },
+      uTime: { value: 0 },
+      uAspect: { value: 1 },
       uPaper: { value: hexToRgb01(colors.paper) },
     }),
     [],
   );
 
-  useFrame(() => {
+  useFrame((state) => {
     const mesh = meshRef.current;
     const material = materialRef.current;
     if (!mesh || !material) return;
     const amount = depthsScene.flight.whiteout * depthsScene.visible;
-    mesh.visible = amount > 0;
+    const mist = depthsScene.ascent.mist * depthsScene.visible;
+    mesh.visible = amount > 0 || mist > 0;
     if (!mesh.visible) return;
     const u = material.uniforms as typeof uniforms;
     u.uAmount.value = amount;
+    u.uMist.value = mist;
+    u.uTime.value = state.clock.elapsedTime;
+    u.uAspect.value = state.size.width / state.size.height;
   });
 
   return (

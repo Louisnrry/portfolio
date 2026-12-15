@@ -242,7 +242,7 @@ function finish(f: number, baseFov: number, out: FlightPose) {
   return out;
 }
 
-/** Hauteur visée sur l'axe du pic : à mi-pente en sortant du nuage, puis là où il le cache. */
+/** Hauteur visée sur l'axe du pic : à mi-pente depuis la vallée, puis là où le nuage le cache. */
 const ASCENT_LOOK_LOW = 4.8;
 const ASCENT_LOOK_HIGH = 8;
 /** Trajet de la remontée, dans le repère de l'objet (il ne dépend d'aucune rotation). */
@@ -254,7 +254,7 @@ const ascentCurve = new CatmullRomCurve3(
 ascentCurve.arcLengthDivisions = 2000;
 
 /**
- * Pose de la caméra pendant la remontée (t : 0 → 1, de la sortie du nuage au sommet). Le
+ * Pose de la caméra pendant la remontée (t : 0 → 1, du fond de la vallée au sommet). Le
  * regard vise toujours l'axe du pic : il ne fait que se lever, sans virage ni roulis.
  */
 export function ascentPose(t: number, angle: number, out: FlightPose) {

@@ -98,21 +98,21 @@ export function flightDistance(f: number, summitAt: number) {
 }
 
 /**
- * Remontée, après la page « Projets » : la couche de nuages, montée près du sommet pendant
- * que l'écran est blanc, sert de plafond. La caméra en ressort par le dessous, au large,
- * plonge vers la vallée, puis remonte le couloir de la descente en sens inverse, le regard
- * vers le sommet caché. Elle rentre dans le nuage au sommet : page blanche.
+ * Remontée, après la page « Projets » : pendant que l'écran est blanc, la caméra passe au
+ * fond de la vallée et la couche de nuages près du sommet, où elle sert de plafond. La brume
+ * se dissipe, puis la caméra avance vers la paroi et remonte le couloir de la descente en
+ * sens inverse. Elle ne descend jamais : la hauteur des points ne fait que croître. Elle
+ * rentre dans le nuage au sommet : page blanche.
  */
 export const ASCENT: readonly Vec3[] = [
-  // Sortie du nuage par le bas, au large
-  [-15.5, 8.4, 0.0],
-  [-14.4, 7.1, 0.0],
-  [-12.4, 5.3, 0.0],
-  [-9.8, 4.0, 0.06],
+  // Au fond de la vallée, avec du recul : la montagne entière se dresse devant
+  [-13.5, 1.0, 0.0],
+  [-11.5, 1.35, 0.0],
+  [-9.6, 1.85, 0.06],
   // Le couloir de la descente (DESCENT), à l'envers
-  [-7.25, 3.4, 0.25],
-  [-4.85, 3.5, 0.15],
-  [-3.65, 4.1, 0.45],
+  [-7.25, 2.45, 0.25],
+  [-4.85, 3.2, 0.15],
+  [-3.65, 4.0, 0.45],
   [-2.5, 5.35, 0.6],
   [-1.5, 6.8, 0.05],
   [-0.95, 8.4, -0.55],
@@ -123,29 +123,32 @@ export const ASCENT: readonly Vec3[] = [
 export const CEILING_TOP = 8.6;
 
 /** Longueur de scroll de la remontée, en % de hauteur d'écran. */
-export const ASCENT_SCROLL = 500;
+export const ASCENT_SCROLL = 400;
 
 /** Début de la remontée (progression a, 0 → 1) : le texte « Projets » s'en va, sur papier. */
-export const ASCENT_LEAVE = 0.08;
+export const ASCENT_LEAVE = 0.1;
+
+/** Progression où la brume du départ est entièrement dissipée. */
+export const ASCENT_CLEAR = 0.36;
 
 /** Progression où l'écran est blanc à coup sûr : la dernière page blanche, au sommet. */
 export const ASCENT_PAGE_AT = 0.97;
 
-/** Vitesse de la sortie du nuage, par rapport à celle de la remontée le long de la paroi. */
-const EXIT_SPEED = 3;
-const SLOW_FROM = 0.12;
-const SLOW_TO = 0.42;
+/** Vitesse de l'approche dans la vallée, par rapport à celle de la remontée le long de la paroi. */
+const APPROACH_SPEED = 1.5;
+const SLOW_FROM = 0.2;
+const SLOW_TO = 0.5;
 
 /**
  * Position le long de ASCENT (0 → 1 de sa longueur) pour une progression t (0 → 1) : on
- * sort vite du nuage, puis on ralentit en douceur jusqu'à une allure régulière.
+ * avance vers la paroi, puis on ralentit en douceur jusqu'à une allure régulière.
  */
 export function ascentDistance(t: number) {
   const travelled = (x: number) => {
     const k = clamp01((x - SLOW_FROM) / (SLOW_TO - SLOW_FROM));
     // Intégrale d'un smoothstep : le ralentissement cumulé
     const slowed = (SLOW_TO - SLOW_FROM) * (k ** 3 - k ** 4 / 2) + Math.max(0, x - SLOW_TO);
-    return EXIT_SPEED * x - (EXIT_SPEED - 1) * slowed;
+    return APPROACH_SPEED * x - (APPROACH_SPEED - 1) * slowed;
   };
   return travelled(clamp01(t)) / travelled(1);
 }

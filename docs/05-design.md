@@ -208,16 +208,17 @@ La **page d'un projet** est une page papier sans 3D : grand titre, résumé, chi
 
 #### La remontée, sous les nuages
 
-Après la page « Projets », on ressort **sous** la mer de nuages et on **remonte par le couloir de la descente, en sens inverse** (demandé par Louis : pas de spirale autour du pic), jusqu'à entrer dans le nuage qui cache le sommet : **nouvelle page blanche**. Même épinglage, `ASCENT_SCROLL` = 500 % d'écran, piloté au scroll dans les deux sens. Progression `a` (`depthsScene.ascent`) :
+Après la page « Projets », on se retrouve **tout en bas de la montagne**, sous les nuages, et on **remonte par le couloir de la descente, en sens inverse** (demandé par Louis : pas de spirale autour du pic), jusqu'à entrer dans le nuage qui cache le sommet : **nouvelle page blanche**. Même épinglage, `ASCENT_SCROLL` = 400 % d'écran, piloté au scroll dans les deux sens. Progression `a` (`depthsScene.ascent`) :
 
-1. **Départ** (0 → 8 %, `ASCENT_LEAVE`) : le texte « Projets » s'élève et s'efface, il ne reste que le papier. Pendant que l'écran est blanc, la couche de nuages passe de `CLOUD_TOP` (2,6) à `CEILING_TOP` (8,6), sans que cela se voie : à sa hauteur d'origine, il ne resterait presque rien à remonter dessous ;
-2. **Sortie par le bas** : la caméra sort du plafond au large, côté vallée, la brume s'ouvre sur toute la montagne, le sommet coupé par les nuages. Elle plonge vers la vallée, vite, puis ralentit (`ascentDistance`) ;
+1. **Départ** (0 → 10 %, `ASCENT_LEAVE`) : le texte « Projets » s'élève et s'efface, il ne reste que le papier. Pendant que l'écran est blanc, la couche de nuages passe de `CLOUD_TOP` (2,6) à `CEILING_TOP` (8,6), et la caméra au fond de la vallée, sans que cela se voie. À sa hauteur d'origine, la couche ne laisserait presque rien à remonter dessous ;
+2. **La brume se dissipe** (10 → 36 %, `ASCENT_CLEAR`) : au ras du sol, avec du recul, la montagne entière se dresse devant nous, le sommet caché par les nuages. Le blanc s'efface en volutes (`uMist`, `Whiteout`) pendant que la caméra avance déjà vers la paroi ;
 3. **Remontée** : le couloir à l'envers, à moins d'une unité de la paroi par endroits. Le regard vise toujours l'axe du pic et ne fait que se lever : ni virage, ni roulis ;
 4. **Entrée dans le nuage** : le blanc monte sur la dernière demi-unité sous le plafond, et l'écran est blanc à coup sûr à 97 % (`ASCENT_PAGE_AT`), avec un coup de frein. La page est **vide pour l'instant** : elle portera À propos, puis Contact ([12-textes.md](12-textes.md)).
 
+- **La caméra ne descend jamais** (demandé par Louis : une première version sortait du nuage par le haut et plongeait avant de remonter) : la hauteur des points de `ASCENT` ne fait que croître.
 - **Plafond** : c'est la même couche (`Clouds.tsx`, `uBelow`), retournée (les dômes pendent), sans trou (`CEILING_FILL`) et sombre comme un lavis d'encre. La matière du lavis est calculée une fois par image dans la carte de relief (canal `g`), pas dans chaque tranche : 28 → 60 images/s sur un M2. Le blanc suit `ceilingEntry()` (`src/lib/clouds.ts`), calé sur le même relief.
 - **Pied de la montagne** : la mer de nuages ne le cache plus, son fondu dans le noir descend donc plus bas (`BASE_FADE_ASCENT`).
-- **Trajet** : `ASCENT` dans `src/lib/flight.ts`, vérifié par `pnpm mountain:flight` (marge minimale ~1,2 unité).
+- **Trajet** : `ASCENT` dans `src/lib/flight.ts`, vérifié par `pnpm mountain:flight` (marge minimale ~0,7 unité).
 - **Niveaux** : Complet et Allégé jouent la remontée (nuages et flocons allégés comme pour la descente) ; en Statique et sans JS, elle n'existe pas : la page s'arrête après « Projets », tant que la dernière page est vide.
 
 ### Alternance encre / papier

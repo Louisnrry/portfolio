@@ -17,7 +17,7 @@ Le scroll est **l'élément central de la navigation** : le visiteur ne fait pas
  ↓ épinglé       Compétences : plongées successives dans 5 patchs de neige, une page blanche écrite à l'encre par compétence (en place, 9,5 écrans de scroll, démarre dès la fin de la plongée, coup de frein à chaque page, voir 05-design.md « Le parcours des compétences »)
  ↓ épinglé       Descente en parapente : montée au sommet, puis on dévale le couloir à la première personne (caméra sans tangage) jusqu'à raser les nuages, et le papier se referme en page blanche (en place, 9,6 écrans de scroll, même épinglage, rotation de caméra régulière, voir 05-design.md « La descente en parapente »)
  ↓ épinglé       Dans le nuage : page « Projets » écrite sur la page blanche (en place, coup de frein, voir 05-design.md « La page « Projets », dans le nuage »)
- ↓ épinglé       Remontée : sortie sous les nuages, puis le couloir de la descente à l'envers jusqu'au plafond qui cache le sommet (en place, 5 écrans, même épinglage, voir 05-design.md « La remontée, sous les nuages »)
+ ↓ épinglé       Remontée : la brume se dissipe au pied de la montagne, puis on remonte le couloir de la descente jusqu'au plafond de nuages qui cache le sommet (en place, 4 écrans, même épinglage, voir 05-design.md « La remontée, sous les nuages »)
  ↓ épinglé       Au sommet, dans le nuage : page blanche (en place, coup de frein, vide et fin du site pour l'instant ; À propos, puis Contact à faire)
 ```
 
