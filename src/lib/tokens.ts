@@ -8,6 +8,7 @@ export const colors = {
   ink: "#0b0b0c",
   ink90: "#1e1e20",
   ink60: "#5c5c60",
+  ink45: "#8a8985",
   ink30: "#a9a8a4",
   ink10: "#dedbd3",
 } as const;
@@ -25,6 +26,8 @@ export const durations = {
   nameWrite: 1.4,
   /** Écriture d'une page de compétence (patch de neige de la montagne). */
   pageWrite: 1,
+  /** Écriture de la page « Projets », dans le nuage. */
+  projectsWrite: 1.2,
 } as const;
 
 /** Courbes équivalentes à --ease-ink / --ease-drop, au format GSAP. */

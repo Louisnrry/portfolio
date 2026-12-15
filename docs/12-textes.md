@@ -7,10 +7,10 @@
 | Menu | Toujours visible | Non |
 | Arrivée | Sous le nom | Non |
 | Compétences | 5 pages de neige | Oui, dans une version plus récente (`src/data/skills.json`) |
-| Projets | Page blanche dans le nuage, en descendant | Non |
+| Projets | Page blanche dans le nuage, en descendant | Oui (`content/projects/`) |
 | À propos | Dernière page blanche, au sommet | Non |
 | Contact | Juste après « À propos » | Non |
-| Veille IA automatisée | Page du projet | Non |
+| Veille IA automatisée | Page du projet | Oui, sauf visuels et fin de page (`content/projects/veille-ia.mdx`) |
 
 ## Menu (toujours visible)
 

@@ -63,6 +63,12 @@ export const FLIGHT_SCROLL = 960;
 export const CLIMB_END = 0.46;
 export const DROP = 0.49;
 
+/**
+ * Progression où la page « Projets » s'écrit : la caméra est assez enfoncée dans la couche
+ * pour que l'écran soit tout blanc, même entrée par un trou (cloudEntry, src/lib/clouds.ts).
+ */
+export const PAGE_AT = 0.985;
+
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 /** Part de l'arrêt au sommet dans la longueur du trajet après le sommet. */

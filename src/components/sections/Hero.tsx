@@ -17,6 +17,7 @@ import {
   ZOOM_COVER,
 } from "@/lib/intro";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { opensOnProjects } from "@/lib/projectsPage";
 import { setScrollLocked } from "@/lib/scrollLock";
 import { colors, durations } from "@/lib/tokens";
 
@@ -86,6 +87,12 @@ export function Hero() {
   useGSAP(
     () => {
       if (!animated || !stageRef.current) return;
+      // Retour sur la page « Projets » : pas d'arrivée à jouer ni de scroll à bloquer
+      if (opensOnProjects()) {
+        nameReveal.value = 1;
+        gsap.set(stageRef.current, { "--parted": 1 });
+        return;
+      }
       nameReveal.value = 0;
       setScrollLocked(true);
       const timeline = gsap

@@ -18,32 +18,32 @@ Dans l'ordre du scroll (voir [10-scroll.md](10-scroll.md)) :
 
 1. **Arrivée** : nom, fleurs et phrase d'accroche sous le nom
 2. **Compétences** : 5 compétences (titre + court paragraphe) écrites sur la neige de la montagne, dans `src/data/skills.json`, modifiables depuis le [back-office](11-back-office.md) (voir [05-design.md](05-design.md), « Le parcours des compétences »)
-3. **Projets** : sur la page blanche **dans le nuage**, en descendant. 3 projets numérotés : nom, une phrase, un chiffre fort, lien « Voir le projet ». Seul le premier est rédigé
+3. **Projets** : sur la page blanche **dans le nuage**, en descendant. 3 projets numérotés : nom, une phrase, un chiffre fort, lien « Voir le projet ». Seul le premier est rédigé, les deux autres affichent « À venir »
 4. **À propos** : sur la dernière page blanche, au sommet
 5. **Contact** : juste après « À propos ». Formulaire de 3 champs (nom, e-mail, tâche à ne plus faire), message de confirmation et autres moyens de contact
 
 ## Fiche projet
 
-Chaque projet est un fichier `content/projects/<slug>.mdx` avec ce frontmatter (validé par un schéma Zod dans `src/lib/projects.ts`) :
+Chaque projet est un fichier `content/projects/<slug>.mdx`. Son frontmatter est vérifié par un schéma Zod (`src/lib/projectSchema.ts`) : un champ manquant arrête le build avec un message clair.
 
 ```yaml
 ---
-title: "Nom du projet"
-slug: "nom-du-projet"
-date: 2026-01-15          # date de fin ou de publication
-category: "web"           # web | design | 3d | autre
-tags: ["Next.js", "Figma"]
-summary: "Une phrase qui résume le projet."
-cover: "/projects/nom-du-projet/cover.jpg"  # image principale (16:9), dans public/
-role: "Développeur front-end"
-duration: "3 semaines"
-links:
-  live: "https://..."     # optionnel
-  repo: "https://..."     # optionnel
-featured: true
-draft: false
+order: 1                        # place dans la liste
+title: Nom du projet
+summary: Une phrase, sous le nom dans la liste.
+highlight: 1 h gagnée par jour  # chiffre fort, à droite dans la liste
+intro: Le résumé en tête de la page du projet.
+figures:                        # « En chiffres »
+  - value: 1 h
+    label: gagnée par jour
+role: Conception, construction…
+tools:
+  - n8n
+repo: https://github.com/...    # optionnel
 ---
 ```
+
+La liste de l'accueil a 3 lignes (`PROJECT_SLOTS`) : celles sans fichier affichent « À venir ». Ajouter un fichier remplit la suivante. Le corps se compose de titres `##` et de paragraphes.
 
 Corps de la page (structure du premier projet, « Veille IA automatisée ») :
 
@@ -58,7 +58,7 @@ Corps de la page (structure du premier projet, « Veille IA automatisée ») :
 9. **Visuels** et **liens**
 10. **Fin de page** : renvoi vers le contact
 
-Le frontmatter ci-dessus date d'avant ce texte : il reste à l'adapter (chiffre fort affiché sur l'accueil, catégorie « automatisation ») au moment de construire les projets.
+Résumé, chiffres, rôle, outils et lien viennent du frontmatter, le reste du corps. La fin de page (« Parlons-en ») sera ajoutée avec la section Contact, vers laquelle elle renvoie.
 
 ## Contenus à fournir par Louis
 

@@ -10,6 +10,7 @@
   --color-ink: #0b0b0c;
   --color-ink-90: #1e1e20;
   --color-ink-60: #5c5c60;
+  --color-ink-45: #8a8985;
   --color-ink-30: #a9a8a4;
   --color-ink-10: #dedbd3;
 
@@ -92,6 +93,29 @@ html[data-effects="lite"] .hero-stage {
 html[data-effects="full"] .hero-name,
 html[data-effects="lite"] .hero-name {
   color: transparent;
+}
+
+/*
+ * Écriture à l'encre d'un texte HTML (page « Projets ») : un masque au bord irrégulier
+ * passe de gauche à droite. Depths anime sa position de 500 % (texte caché) à 0 % (écrit),
+ * puis retire la classe. Le rembourrage évite de rogner accents et jambages.
+ */
+.ink-writing {
+  padding-block: 0.2em;
+  margin-block: -0.2em;
+  mask: url("/ink/front.svg") 500% 0 / 125% 100% no-repeat;
+}
+
+/* Trait de pinceau qui souligne un lien au survol ou au clavier */
+.ink-underline {
+  padding-bottom: 0.08em;
+  background: url("/ink/stroke.svg") 0 100% / 0% 0.1em no-repeat;
+  transition: background-size var(--duration-base) var(--ease-ink);
+}
+
+:is(a, .group):hover .ink-underline,
+a:focus-visible .ink-underline {
+  background-size: 100% 0.1em;
 }
 
 /* Curseur d'encre (components/canvas/cursor) : le curseur natif est masqué tant qu'il est actif */

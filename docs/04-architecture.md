@@ -14,8 +14,9 @@ portfolio/
 │   ├── flower/                 # gen_growth_map.py + requirements.txt + run.mjs (lance Python sur Windows comme sur Mac) : textures de la fleur (voir 05-design)
 │   └── mountain/               # hd.py (dans Blender) : montagne haute définition, cartes, matières et GLB ; heightmap.mjs + flight-path.mjs : trajet de la descente en parapente ; render-summit.py : rendu Statique du sommet
 ├── content/
-│   └── projects/               # (à venir) un fichier .mdx par projet
+│   └── projects/               # Un fichier .mdx par projet
 ├── public/                     # Fichiers servis tels quels (favicon, CV, images de projets)
+│   ├── ink/                    # Trait de pinceau et bord de l'écriture à l'encre (SVG)
 │   ├── flower/                 # ink.png + growth.png (générés par le script)
 │   ├── mountain/               # mountain(-lite).glb, cartes data / normal, matières rock-detail / snow-detail (Complet, -lite = Allégé) ; mountain.webp + summit.webp (Statique) ; générés par hd.py
 │   └── projects/<slug>/        # (à venir) images d'un projet
@@ -25,12 +26,12 @@ portfolio/
 │   │   ├── (site)/             # Pages publiques : layout.tsx (lien « Aller au contenu », providers, canvas), page.tsx (accueil : <Hero /> puis <Depths />)
 │   │   ├── admin/              # Back-office, en dev uniquement (routes en .dev.tsx, voir 11-back-office)
 │   │   ├── globals.css         # Tailwind + design tokens + styles des niveaux d'effets et du hero
-│   │   ├── (site)/projets/     # (à venir) [slug]/page.tsx : page d'un projet (generateStaticParams)
+│   │   ├── (site)/projets/     # [slug]/page.tsx : page d'un projet (generateStaticParams)
 │   │   ├── not-found.tsx       # (à venir) page 404
 │   │   └── sitemap.ts, robots.ts  # (à venir)
 │   ├── components/
-│   │   ├── sections/           # Sections de page : Hero (fleurs + nom + plongée dans le « i »), HeroFlower, Depths (section noire + parcours des compétences + descente en parapente), SkillText (textes et dessin d'une compétence)
-│   │   ├── admin/              # Back-office : SkillsEditor, SkillPreview, PublishPanel
+│   │   ├── sections/           # Sections de page : Hero (fleurs + nom + plongée dans le « i »), HeroFlower, Depths (section noire + parcours des compétences + descente en parapente), SkillText (textes et dessin d'une compétence), Projects (page « Projets » dans le nuage)
+│   │   ├── admin/              # Back-office : SkillsEditor, SkillPreview, ProjectEditor, PublishPanel
 │   │   ├── canvas/             # Tout le WebGL (R3F), tous "use client"
 │   │   │   ├── GlobalCanvas.tsx    # Le canvas unique, au-dessus de <main>
 │   │   │   ├── useInkWater.ts      # Branche un shader d'encre sur le champ « encre dans l'eau »
@@ -63,7 +64,9 @@ portfolio/
 │       ├── clouds.ts           # Mer de nuages : relief en un point, entrée de la caméra dans le nuage (page blanche)
 │       ├── flight.ts           # Descente en parapente : trajet, mer de nuages, vitesse le long du trajet
 │       ├── utils.ts            # cn() : fusion des classes Tailwind
-│       └── projects.ts         # (à venir) lecture + validation (Zod) des fichiers MDX
+│       ├── projectSchema.ts    # Schéma Zod et types d'un projet
+│       ├── projectsPage.ts     # Adresse de la page « Projets » dans l'accueil (/#projets)
+│       └── projects.ts         # Lecture des fichiers MDX (serveur)
 ├── .claude/launch.json         # Serveur de dev pour l'aperçu de Claude Code
 ├── .github/workflows/          # CI
 ├── .gitattributes              # Fins de ligne LF partout

@@ -33,7 +33,12 @@ export async function readContent(file: string): Promise<unknown> {
  * n'est pas embarqué. Renvoie false si le contenu était déjà commité à l'identique.
  */
 export async function saveContent(file: string, data: unknown, message: string) {
-  await writeFile(join(process.cwd(), file), `${JSON.stringify(data, null, 2)}\n`);
+  return saveText(file, `${JSON.stringify(data, null, 2)}\n`, message);
+}
+
+/** Comme saveContent, pour un fichier de texte (MDX). */
+export async function saveText(file: string, text: string, message: string) {
+  await writeFile(join(process.cwd(), file), text);
   if (!(await git("status", "--porcelain", "--", file))) return false;
   await git("commit", "-m", message, "--", file);
   return true;

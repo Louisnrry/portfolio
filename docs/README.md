@@ -20,7 +20,7 @@ Point d'entrée de toute la documentation du projet. Avant de contribuer (humain
 
 ## Statut
 
-> 🟡 **Socle technique en place, accueil en cours** : arrivée (fleurs dessinées trait par trait, qui s'écartent sur le nom écrit à l'encre), plongée au scroll dans le point du « i », montagne 3D dans le noir et parcours des 5 compétences écrites sur sa neige, puis montée au sommet et descente en parapente dans les nuages. Pas encore de projets, d'à propos ni de contact, mais leurs textes sont rédigés ([12-textes.md](12-textes.md)). Stack validée : **Next.js + Tailwind**. Les autres choix marqués *« proposé »* ou *« à définir »* ne sont pas encore validés.
+> 🟡 **Socle technique en place, accueil en cours** : arrivée (fleurs dessinées trait par trait, qui s'écartent sur le nom écrit à l'encre), plongée au scroll dans le point du « i », montagne 3D dans le noir et parcours des 5 compétences écrites sur sa neige, puis montée au sommet et descente en parapente dans les nuages. La page « Projets » s'écrit dans le nuage, et le projet 1 a sa page. Pas encore de menu, d'à propos ni de contact, mais leurs textes sont rédigés ([12-textes.md](12-textes.md)). Stack validée : **Next.js + Tailwind**. Les autres choix marqués *« proposé »* ou *« à définir »* ne sont pas encore validés.
 
 ## Règle d'or
 

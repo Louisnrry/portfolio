@@ -5,15 +5,19 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useRef } from "react";
 
+import { Projects } from "@/components/sections/Projects";
 import { SkillText } from "@/components/sections/SkillText";
 import { skills } from "@/data/skills";
 import { useEffectsLevel } from "@/hooks/useEffectsLevel";
 import { depthsScene } from "@/lib/depths";
-import { FLIGHT_SCROLL } from "@/lib/flight";
+import { FLIGHT_SCROLL, PAGE_AT } from "@/lib/flight";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import type { ProjectSummary } from "@/lib/projectSchema";
+import { opensOnProjects } from "@/lib/projectsPage";
 import { brakeScroll } from "@/lib/scrollLock";
 import { arrivalOf, PATCHES, TOUR_LENGTH, TOUR_START, tourState } from "@/lib/skillsTour";
 import { durations } from "@/lib/tokens";
+import { useLenis } from "@/providers/SmoothScroll";
 
 const MountainView = dynamic(() => import("@/components/canvas/mountain/MountainView"), {
   ssr: false,
@@ -25,6 +29,16 @@ const SCROLL_PER_PATCH = 180;
 const TOUR_SCROLL = (TOUR_LENGTH - TOUR_START) * SCROLL_PER_PATCH;
 /** Scène épinglée : parcours des compétences, puis descente en parapente. */
 const PIN_SCROLL = TOUR_SCROLL + FLIGHT_SCROLL;
+/**
+ * Position de la page « Projets » (dans le nuage) dans la scène épinglée, même unité. Un
+ * cheveu après PAGE_AT : sans marge, un arrondi laisserait l'arrêt juste avant la page.
+ */
+const PROJECTS_SCROLL = TOUR_SCROLL + (PAGE_AT + 0.0005) * FLIGHT_SCROLL;
+/** Pages blanches où l'élan du scroll est coupé, en descendant. */
+const STOPS = [
+  ...PATCHES.map((_, i) => (arrivalOf(i) - TOUR_START) * SCROLL_PER_PATCH),
+  PROJECTS_SCROLL,
+];
 /** La page n'est écrite qu'une fois la caméra posée sur le patch (écran entièrement blanc). */
 const WRITE_AT = 0.999;
 
@@ -39,19 +53,26 @@ const WRITE_AT = 0.999;
  *   plonge tour à tour dans 5 patchs de neige : chacun devient une page blanche où une
  *   compétence s'écrit à l'encre (src/lib/skillsTour.ts). Enfin, la caméra monte au
  *   sommet et dévale la montagne comme en parapente, jusque dans les nuages, qui
- *   deviennent une page blanche (src/lib/flight.ts) ;
+ *   deviennent une page blanche (src/lib/flight.ts) où s'écrivent les projets ;
  * - Statique et sans JS : le rendu Blender en image, sans flocons, puis les compétences
- *   sur des pages blanches à la suite, et la vue depuis le sommet.
+ *   sur des pages blanches à la suite, la vue depuis le sommet et les projets.
  *
  * Les compétences sont de vrais <article> : en Complet / Allégé leur texte est
- * transparent (mise en page et lecteurs d'écran) et redessiné en WebGL.
+ * transparent (mise en page et lecteurs d'écran) et redessiné en WebGL. Les projets, eux,
+ * restent en HTML : le canvas s'efface pour les laisser voir (MountainView).
  */
-export function Depths() {
+type Props = { projects: ProjectSummary[] };
+
+export function Depths({ projects }: Props) {
   const level = useEffectsLevel();
   const animated = level === "full" || level === "lite";
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const pagesRef = useRef<HTMLDivElement>(null);
+  const projectsRef = useRef<HTMLDivElement>(null);
+  const lenisRef = useLenis();
+  /** Va directement à la page « Projets » (retour depuis un projet, touche Tab). */
+  const goToProjectsRef = useRef(() => {});
 
   useGSAP(
     () => {
@@ -59,29 +80,54 @@ export function Depths() {
       const stage = stageRef.current;
       if (!animated || !section || !stage) return;
       const { tour, flight } = depthsScene;
-      // Position précédente du parcours et frein en cours
+      // Écriture de la page « Projets » : dans l'ordre du document, à vitesse régulière
+      const projectsPage = projectsRef.current;
+      const writing = gsap.timeline({ paused: true });
+      projectsPage
+        ?.querySelectorAll<HTMLElement>("[data-ink-write], [data-ink-line]")
+        .forEach((element) => {
+          if (element.hasAttribute("data-ink-line")) {
+            writing.from(element, { scaleX: 0, duration: 0.6, ease: "power2.out" }, ">-0.3");
+            return;
+          }
+          element.classList.add("ink-writing");
+          writing.fromTo(
+            element,
+            { maskPosition: "500% 0" },
+            {
+              maskPosition: "0% 0",
+              duration: 0.5,
+              ease: "power1.inOut",
+              clearProps: "maskPosition",
+              // Une fois écrit, plus de masque : il rognerait le contour du focus
+              onComplete: () => element.classList.remove("ink-writing"),
+            },
+            ">-0.2",
+          );
+        });
+      writing.duration(durations.projectsWrite);
+
+      // Position précédente dans la scène épinglée et frein en cours
       let previous = 0;
       let releaseBrake = () => {};
+      // Arrondi au pixel supérieur : arrêté juste avant la page, on freinerait deux fois
+      const scrollOf = (self: ScrollTrigger, scrolled: number) =>
+        Math.ceil(self.start + (scrolled / PIN_SCROLL) * (self.end - self.start));
       // Arrivée sur une page blanche en descendant (même d'un seul bond, avec un gros coup de
-      // scroll) : on coupe l'élan et on se cale sur la page, pour ne pas traverser la compétence.
-      // Renvoie la position du parcours à afficher (la page, si l'on a freiné).
-      const brakeOnArrival = (self: ScrollTrigger, s: number) => {
-        const k = PATCHES.findIndex((_, i) => previous < arrivalOf(i) && arrivalOf(i) <= s);
-        if (k < 0) return s;
-        const scrolled = (arrivalOf(k) - TOUR_START) * SCROLL_PER_PATCH;
-        releaseBrake = brakeScroll(self.start + (scrolled / PIN_SCROLL) * (self.end - self.start));
-        return arrivalOf(k);
+      // scroll) : on coupe l'élan et on se cale sur la page, pour ne pas la traverser.
+      // Renvoie la position à afficher (la page, si l'on a freiné).
+      const brakeOnArrival = (self: ScrollTrigger, scrolled: number) => {
+        const stop = STOPS.find((at) => previous < at && at <= scrolled);
+        if (stop === undefined) return scrolled;
+        releaseBrake = brakeScroll(scrollOf(self, stop));
+        return stop;
       };
       // Parcours des compétences puis descente : la scène est épinglée, le scroll pilote la caméra
       const update = (progress: number, self?: ScrollTrigger) => {
         let scrolled = progress * PIN_SCROLL;
-        let s = Math.min(TOUR_START + scrolled / SCROLL_PER_PATCH, TOUR_LENGTH);
-        const braked = self ? brakeOnArrival(self, s) : s;
-        if (braked !== s) {
-          s = braked;
-          scrolled = (s - TOUR_START) * SCROLL_PER_PATCH;
-        }
-        previous = s;
+        if (self) scrolled = brakeOnArrival(self, scrolled);
+        previous = scrolled;
+        const s = Math.min(TOUR_START + scrolled / SCROLL_PER_PATCH, TOUR_LENGTH);
         Object.assign(tour, { s }, tourState(s));
         flight.f = Math.min(1, Math.max(0, (scrolled - TOUR_SCROLL) / FLIGHT_SCROLL));
         // Arrivé sur la page blanche : le texte s'écrit (une fois pour toutes)
@@ -90,6 +136,7 @@ export function Depths() {
           page.started = true;
           gsap.to(page, { value: 1, duration: durations.pageWrite, ease: "power1.inOut" });
         }
+        if (scrolled >= PROJECTS_SCROLL) writing.play();
       };
       const tourTrigger = ScrollTrigger.create({
         trigger: stage,
@@ -116,7 +163,32 @@ export function Depths() {
         },
       });
       depthsScene.inDepths = trigger.isActive;
+
+      const goToProjects = () => {
+        ScrollTrigger.refresh();
+        // Au retour d'une autre page, Lenis connaît encore la hauteur de celle-ci
+        lenisRef.current?.resize();
+        // Déjà « passées » : pas de coup de frein sur les pages que l'on saute
+        previous = PROJECTS_SCROLL;
+        lenisRef.current?.scrollTo(scrollOf(tourTrigger, PROJECTS_SCROLL), {
+          immediate: true,
+          force: true,
+        });
+      };
+      goToProjectsRef.current = goToProjects;
+      // Lenis est créé après cet effet : on attend l'image suivante
+      const opening = opensOnProjects() ? requestAnimationFrame(goToProjects) : 0;
+      if (opening && projectsPage) {
+        // Page affichée sans attendre le canvas, déjà écrite
+        projectsPage.style.opacity = "1";
+        writing.progress(1);
+      }
       return () => {
+        cancelAnimationFrame(opening);
+        goToProjectsRef.current = () => {};
+        projectsPage
+          ?.querySelectorAll(".ink-writing")
+          .forEach((element) => element.classList.remove("ink-writing"));
         releaseBrake();
         depthsScene.inDepths = false;
         Object.assign(tour, { s: 0 }, tourState(0));
@@ -169,6 +241,20 @@ export function Depths() {
             {pages}
           </div>
         )}
+        {animated && (
+          /* Dans le nuage : la page « Projets », découverte par MountainView */
+          <section
+            ref={projectsRef}
+            aria-labelledby="projects-title"
+            // Au clavier, un lien atteint avant l'heure amène sur la page
+            onFocus={() => {
+              if (depthsScene.flight.f < PAGE_AT) goToProjectsRef.current();
+            }}
+            className="@container pointer-events-none absolute inset-0 flex flex-col justify-center bg-paper text-ink opacity-0"
+          >
+            <Projects projects={projects} />
+          </section>
+        )}
       </div>
       {/* Hors de la scène épinglée : un parent transformé par l'épinglage casserait le
           `fixed`, et la montagne ne serait plus à l'écran pendant la plongée (Hero) */}
@@ -176,6 +262,7 @@ export function Depths() {
         <MountainView
           level={level}
           pagesRef={pagesRef}
+          projectsRef={projectsRef}
           className="effects-animated-only pointer-events-none fixed inset-0"
         />
       )}
@@ -193,6 +280,15 @@ export function Depths() {
             className="pointer-events-none object-cover"
           />
         </div>
+      )}
+      {!animated && (
+        <section
+          id="projets"
+          aria-labelledby="projects-title"
+          className="@container flex min-h-svh flex-col justify-center bg-paper py-24 text-ink"
+        >
+          <Projects projects={projects} />
+        </section>
       )}
     </section>
   );

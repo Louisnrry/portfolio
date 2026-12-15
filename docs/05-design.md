@@ -189,17 +189,30 @@ Une fois toutes les compétences explorées, on **monte au sommet** puis on **d�
   - **Lumière** : haut des dômes clair, cœur plus sombre (vu par les trous et sur les flancs), et en Complet l'ombre des dômes voisins côté opposé au soleil (même soleil que la montagne). Les trous deviennent des creux sombres dans la couche.
 - **Page blanche** (`Whiteout`, plan plein écran couleur papier) : son opacité vient de `cloudEntry()` (`src/lib/clouds.ts`), calculée à chaque image par MountainView depuis la position de la caméra. Ce module recalcule en un point, sur le processeur, le même relief que la carte des nuages calculée sur la carte graphique (même bruit, même dérive, même horloge) : le blanc tombe là où l'on voit la surface. Si l'on change le relief dans `src/shaders/clouds.ts`, le changer aussi dans `src/lib/clouds.ts`.
 - **Flocons** : ceux de la vue d'ensemble s'effacent au début de la montée ; d'autres tombent dans une boîte de 6 unités qui **suit la caméra** (ramenés par modulo, fondus au bord), plus gros et plus nets. En Complet, ils s'étirent en **traînées** selon leur déplacement à l'écran depuis l'image précédente (pose de 1/30 s, 80 px max.), et pâlissent d'autant.
-- **Fin** : l'écran reste papier jusqu'à la fin de la section. La section suivante (dans le nuage, voir « La suite du parcours ») n'existe pas encore : elle devra commencer sur ce papier.
+- **Fin** : l'écran reste papier jusqu'à la fin de la section. La page « Projets » s'y écrit (voir plus bas).
 - **Niveaux** : Complet = GLB complet, 160 flocons avec traînées, nuages à 5 octaves en 40 tranches, relief en 1 024 px, avec ombres ; Allégé = `mountain-lite.glb`, 80 flocons sans traînée, nuages à 3 octaves en 16 tranches, relief en 512 px, sans ombres ; Statique et sans JS = une image de la **vue depuis le sommet** (`public/mountain/summit.webp`, ~60 Ko), pleine hauteur après les compétences. Elle est rendue par Blender avec la mer de nuages (`scripts/mountain/render-summit.py`, qui n'enregistre pas le `.blend`) ; ses nuages restent un plan plat, ce qui suffit vu du sommet.
+
+#### La page « Projets », dans le nuage
+
+Écrite sur la page blanche où finit la descente. Choix de Louis : **liste épurée** sur un seul écran, nom du projet en très gros, chiffre fort en gras à droite, filets d'encre entre les lignes, « À venir » en gris clair pour les projets 2 et 3, **papier uni**, aucun dessin.
+
+- **Vrai HTML** (`Projects.tsx`), pas de redessin en WebGL, pour des liens cliquables et un texte net. À partir de `PAGE_AT` (98,5 % de la descente, où l'écran est blanc à coup sûr), `MountainView` cesse de dessiner la scène et découvre la page, **dans la même image**.
+- **Écriture** : un masque au bord irrégulier (`public/ink/front.svg`, classe `ink-writing`) passe sur chaque élément `[data-ink-write]`, dans l'ordre de lecture, et les filets `[data-ink-line]` se tirent, en `durations.projectsWrite` (1,2 s). Une seule fois : la page reste écrite.
+- **Coup de frein** à l'arrivée, comme pour les compétences. La page termine le site pour l'instant.
+- **Survol et clavier** : un trait de pinceau souligne le nom (`ink-underline`, `public/ink/stroke.svg`). Toute la ligne est cliquable et ouvre `/projets/<slug>`.
+- **Retour** : `/#projets` (`src/lib/projectsPage.ts`) saute l'arrivée et se place directement sur la page, déjà écrite. Le clic sur un projet inscrit cette adresse dans l'historique : le bouton « précédent » y ramène aussi.
+- **Niveaux** : identique en Complet et Allégé ; en Statique et sans JS, une section à la suite de la vue depuis le sommet.
+
+La **page d'un projet** est une page papier sans 3D : grand titre, résumé, chiffres, puis titres à gauche et textes à droite.
 
 #### La suite du parcours (à venir)
 
-> Statut : **ordre validé par Louis**, rien n'est encore construit à part l'étape 1. Les détails (longueurs de scroll, contenu, rendu sous les nuages) restent à définir.
+> Statut : **ordre validé par Louis**, seules les étapes 1 et 2 sont construites. Les détails (longueurs de scroll, contenu, rendu sous les nuages) restent à définir.
 
 Après la descente en parapente, le parcours continue autour de la **même mer de nuages** :
 
 1. **Traversée du nuage** (en place) : la caméra pique dans la mer de nuages et l'écran devient la page blanche (voir « La descente en parapente », étape 4).
-2. **Section dans le nuage** (à construire plus tard) : la section **Projets** s'écrit **sur la page blanche du nuage**, on est à l'intérieur. Textes dans [12-textes.md](12-textes.md) (projets 2 et 3 à fournir). Mise en page et animation à définir.
+2. **Section dans le nuage** (en place, voir plus haut) : la section **Projets** s'écrit **sur la page blanche du nuage**, on est à l'intérieur. Textes dans [12-textes.md](12-textes.md) (projets 2 et 3 à fournir).
 3. **Sortie du nuage par le bas** : la section finie, on continue de descendre et on ressort **sous** la mer de nuages. Le blanc s'ouvre et laisse voir le bas de la montagne. Vu d'en dessous, la mer de nuages fait un **plafond** qui coupe la montagne et **cache le sommet** (c'est la même couche, pas une nouvelle).
 4. **Remontée vers le sommet** : la caméra **remonte en longeant la paroi au plus près**, comme la montée actuelle (spirale autour du pic, à ~2 unités du relief, caméra sans tangage, horizon droit).
 5. **Retraversée du nuage** : en montant, la caméra passe à travers le plafond de nuages qui cache le sommet, et l'écran redevient **une page toute blanche**. Cette dernière page blanche, au sommet, porte **À propos**, puis **Contact** juste après (textes dans [12-textes.md](12-textes.md)).
@@ -232,6 +245,7 @@ Toutes les valeurs visuelles passent par des variables CSS dans `src/app/globals
   --color-ink: #0b0b0c;        /* noir encre */
   --color-ink-90: #1e1e20;     /* encre très peu diluée */
   --color-ink-60: #5c5c60;     /* lavis moyen */
+  --color-ink-45: #8a8985;     /* grands textes en retrait (3:1 sur papier) */
   --color-ink-30: #a9a8a4;     /* lavis léger */
   --color-ink-10: #dedbd3;     /* trace d'encre */
 
@@ -250,7 +264,7 @@ Toutes les valeurs visuelles passent par des variables CSS dans `src/app/globals
 }
 ```
 
-Les mêmes valeurs sont exportées en TypeScript (`src/lib/tokens.ts`) pour être utilisées dans GSAP et dans les shaders (uniforms). `tokens.ts` ajoute les durées propres aux séquences : `draw` (fleur, 2,5 s), `part` (écartement, 1,2 s), `nameWrite` (nom, 1,4 s), `pageWrite` (page de compétence, 1 s).
+Les mêmes valeurs sont exportées en TypeScript (`src/lib/tokens.ts`) pour être utilisées dans GSAP et dans les shaders (uniforms). `tokens.ts` ajoute les durées propres aux séquences : `draw` (fleur, 2,5 s), `part` (écartement, 1,2 s), `nameWrite` (nom, 1,4 s), `pageWrite` (page de compétence, 1 s), `projectsWrite` (page « Projets », 1,2 s).
 
 ## Points de rupture (responsive)
 

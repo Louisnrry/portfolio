@@ -10,7 +10,10 @@ import { pendingCommits } from "@/lib/admin/repo";
 export const metadata: Metadata = { title: "Back-office" };
 
 /** Une entrée par type de contenu modifiable (voir docs/11-back-office.md pour en ajouter). */
-const sections = [{ label: "Compétences", href: "/admin/competences" }];
+const sections = [
+  { label: "Compétences", href: "/admin/competences" },
+  { label: "Projets", href: "/admin/projets" },
+];
 
 async function Publish() {
   if (!(await isLocalRequest())) notFound();

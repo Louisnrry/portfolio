@@ -7,6 +7,7 @@ import { MathUtils, Vector3, type Group, type PerspectiveCamera as Camera } from
 
 import { cloudEntry } from "@/lib/clouds";
 import { depthsScene } from "@/lib/depths";
+import { PAGE_AT } from "@/lib/flight";
 import { heroZoom, ZOOM_BLACK } from "@/lib/intro";
 import { r3f } from "@/lib/r3fTunnel";
 import { PATCHES, TOUR_START } from "@/lib/skillsTour";
@@ -101,12 +102,14 @@ function SceneController({
   mountain,
   scenery,
   cloudOctaves,
+  projectsRef,
 }: {
   mountain: ReactNode;
   /** Ce qui ne tourne pas avec la montagne : flocons, nuages. */
   scenery: ReactNode;
   /** Octaves du relief de la mer de nuages (pour savoir quand on y entre). */
   cloudOctaves: number;
+  projectsRef: RefObject<HTMLElement | null>;
 }) {
   const ref = useRef<Group>(null);
   const turn = useRef<Group>(null);
@@ -148,7 +151,17 @@ function SceneController({
     scene.light += (target - scene.light) * (1 - Math.exp(-rate * delta));
     if (scene.visible === 0) scene.light = 0;
 
-    const shown = scene.visible > 0;
+    // Page « Projets » (HTML, sous le canvas) : dans le nuage, l'écran est uniformément
+    // papier ; la scène n'est plus dessinée et laisse voir la page, sur le même papier.
+    // Les deux changent dans la même image : le relais est invisible
+    const onProjects = scene.inDepths && scene.flight.f >= PAGE_AT;
+    const projects = projectsRef.current;
+    if (projects) {
+      projects.style.opacity = onProjects ? "1" : "0";
+      projects.style.pointerEvents = onProjects ? "auto" : "none";
+    }
+
+    const shown = scene.visible > 0 && !onProjects;
     if (ref.current) ref.current.visible = shown;
     if (!shown || !turn.current) return;
 
@@ -211,6 +224,8 @@ type Props = {
   level: "full" | "lite";
   /** Conteneur des pages de compétences (<article data-skill-page>), de la taille de l'écran. */
   pagesRef: RefObject<HTMLElement | null>;
+  /** Page « Projets » (HTML), découverte quand la caméra est dans le nuage. */
+  projectsRef: RefObject<HTMLElement | null>;
   className?: string;
 };
 
@@ -220,7 +235,7 @@ type Props = {
  * qu'on scrolle dans la section (la montagne tourne lentement sur elle-même).
  * Chargée à la demande (next/dynamic, ssr: false) par Depths.
  */
-export default function MountainView({ level, pagesRef, className }: Props) {
+export default function MountainView({ level, pagesRef, projectsRef, className }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const full = level === "full";
   const pages = usePageTextures(pagesRef, full ? 2048 : 1280);
@@ -233,6 +248,7 @@ export default function MountainView({ level, pagesRef, className }: Props) {
           <MountainCamera />
           <SceneController
             cloudOctaves={full ? 5 : 3}
+            projectsRef={projectsRef}
             mountain={
               <Suspense fallback={null}>
                 <MountainMesh full={full} pages={pages} />

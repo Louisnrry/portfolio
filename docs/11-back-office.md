@@ -16,6 +16,7 @@ Page `/admin` pour modifier les contenus du site sans toucher au code. Elle n'ex
 | Contenu | Page | Fichier | Contraintes |
 |---------|------|---------|-------------|
 | Compétences | `/admin/competences` | `src/data/skills.json` | Exactement 5 (une par patch de neige), titre et texte obligatoires. Le dessin (`drawing`) n'est pas modifiable, mais il suit sa compétence quand on la déplace |
+| Projets | `/admin/projets` | `content/projects/<slug>.mdx` | Nom, phrase, chiffre fort, résumé et texte de la page. Les chiffres, outils et liens se modifient dans le fichier ; un nouveau projet = un nouveau fichier. Pas d'aperçu : liens vers le site |
 
 **Quand un nouveau contenu arrive sur le site, l'ajouter au back-office dans la même tâche.**
 
