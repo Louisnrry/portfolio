@@ -30,7 +30,7 @@ Créer le portfolio personnel de Louis Nourry : un site qui présente son profil
 ## Hors périmètre (v1)
 
 - Blog (envisageable en v2)
-- Back-office / CMS
+- Back-office en ligne / CMS (un back-office local existe : voir [11-back-office.md](11-back-office.md))
 - Comptes utilisateurs
 - Multilingue (envisageable en v2 : FR + EN)
 

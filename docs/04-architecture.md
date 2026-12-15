@@ -19,16 +19,18 @@ portfolio/
 │   └── projects/<slug>/        # (à venir) images d'un projet
 ├── src/
 │   ├── app/                    # Routes (App Router)
-│   │   ├── layout.tsx          # Layout racine : <html>, script du niveau d'effets, lien « Aller au contenu », providers, metadata par défaut
-│   │   ├── page.tsx            # Accueil : <Hero /> puis <Depths />
+│   │   ├── layout.tsx          # Layout racine : <html>, script du niveau d'effets, metadata par défaut
+│   │   ├── (site)/             # Pages publiques : layout.tsx (lien « Aller au contenu », providers, canvas), page.tsx (accueil : <Hero /> puis <Depths />)
+│   │   ├── admin/              # Back-office, en dev uniquement (routes en .dev.tsx, voir 11-back-office)
 │   │   ├── globals.css         # Tailwind + design tokens + styles des niveaux d'effets et du hero
-│   │   ├── projets/            # (à venir) page.tsx : liste ; [slug]/page.tsx : détail (generateStaticParams)
-│   │   ├── a-propos/page.tsx   # (à venir)
-│   │   ├── contact/page.tsx    # (à venir)
+│   │   ├── (site)/projets/     # (à venir) page.tsx : liste ; [slug]/page.tsx : détail (generateStaticParams)
+│   │   ├── (site)/a-propos/page.tsx  # (à venir)
+│   │   ├── (site)/contact/page.tsx   # (à venir)
 │   │   ├── not-found.tsx       # (à venir) page 404
 │   │   └── sitemap.ts, robots.ts  # (à venir)
 │   ├── components/
-│   │   ├── sections/           # Sections de page : Hero (fleurs + nom + plongée dans le « i »), HeroFlower, Depths (section noire + parcours des compétences + descente en parapente)
+│   │   ├── sections/           # Sections de page : Hero (fleurs + nom + plongée dans le « i »), HeroFlower, Depths (section noire + parcours des compétences + descente en parapente), SkillText (textes d'une compétence)
+│   │   ├── admin/              # Back-office : SkillsEditor, SkillPreview, PublishPanel
 │   │   ├── canvas/             # Tout le WebGL (R3F), tous "use client"
 │   │   │   ├── GlobalCanvas.tsx    # Le canvas unique, au-dessus de <main>
 │   │   │   ├── useInkWater.ts      # Branche un shader d'encre sur le champ « encre dans l'eau »
@@ -44,9 +46,10 @@ portfolio/
 │   ├── hooks/                  # useEffectsLevel
 │   ├── data/
 │   │   ├── site.ts             # Nom, liens sociaux, navigation
-│   │   ├── skills.ts           # Les 5 compétences écrites sur la neige de la montagne
+│   │   ├── skills.ts + skills.json  # Les 5 compétences écrites sur la neige de la montagne (type + textes)
 │   │   └── flower.json         # Dimensions du dessin de la fleur (généré par le script)
 │   └── lib/
+│       ├── admin/              # Back-office : accès local, lecture / écriture / git, vérification des contenus
 │       ├── tokens.ts           # Design tokens partagés avec GSAP et les shaders
 │       ├── gsap.ts             # Enregistrement unique des plugins GSAP
 │       ├── effectsLevel.ts     # Niveaux d'effets + script inline de détection

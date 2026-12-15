@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useRef } from "react";
 
+import { SkillText } from "@/components/sections/SkillText";
 import { skills } from "@/data/skills";
 import { useEffectsLevel } from "@/hooks/useEffectsLevel";
 import { depthsScene } from "@/lib/depths";
@@ -127,7 +128,7 @@ export function Depths() {
 
   const pages = skills.map((skill, i) => (
     <article
-      key={skill.title}
+      key={i}
       data-skill-page
       aria-labelledby={`skill-${i}`}
       className={clsx(
@@ -137,18 +138,7 @@ export function Depths() {
           : "relative min-h-svh bg-paper py-24 text-ink",
       )}
     >
-      <p aria-hidden="true" className="font-sf text-sm font-bold tracking-[0.2em]">
-        {String(i + 1).padStart(2, "0")}
-      </p>
-      <h3
-        id={`skill-${i}`}
-        className="mt-4 font-sf text-[clamp(2.75rem,8vw,7.5rem)] leading-[0.85] font-extrabold tracking-[-0.06em]"
-      >
-        {skill.title}
-      </h3>
-      <p className="mt-8 max-w-[42ch] text-[clamp(1rem,1.5vw,1.375rem)] leading-[1.5]">
-        {skill.body}
-      </p>
+      <SkillText id={`skill-${i}`} index={i} skill={skill} />
     </article>
   ));
 

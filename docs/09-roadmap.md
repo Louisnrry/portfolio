@@ -37,7 +37,7 @@
 - [ ] Section dans le nuage, sur la page blanche (contenu à définir, voir [05-design](05-design.md#la-suite-du-parcours-à-venir))
 - [ ] Sortie du nuage par le bas : la mer de nuages vue d'en dessous, en plafond qui cache le sommet
 - [ ] Remontée le long de la paroi jusqu'au sommet, retraversée du nuage, page toute blanche
-- [ ] Textes des 5 compétences (`src/data/skills.ts`, lorem ipsum pour l'instant)
+- [ ] Textes des 5 compétences (à écrire dans le [back-office](11-back-office.md), lorem ipsum pour l'instant)
 - [ ] Prototype : encre qui se diffuse
 - [ ] Prototype : texte qui boit l'encre
 - [ ] Prototype : transition de page en lavis
@@ -53,6 +53,8 @@
 - [ ] À propos
 - [ ] Contact
 - [ ] 404
+- [x] Back-office local `/admin` : compétences (ADR 0004)
+- [ ] Back-office : ajouter chaque nouveau contenu quand il arrive sur le site
 - [ ] Intégration des vrais contenus
 
 ## Étape 4 — Finitions

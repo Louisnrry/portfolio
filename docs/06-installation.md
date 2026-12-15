@@ -17,7 +17,7 @@ pnpm install
 pnpm dev
 ```
 
-Le site est accessible sur http://localhost:3000.
+Le site est accessible sur http://localhost:3000, et le [back-office](11-back-office.md) sur http://localhost:3000/admin.
 
 ## Scripts
 

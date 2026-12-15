@@ -14,6 +14,7 @@ Point d'entrée de toute la documentation du projet. Avant de contribuer (humain
 | 8 | [08-deploiement.md](08-deploiement.md) | Mise en ligne et CI |
 | 9 | [09-roadmap.md](09-roadmap.md) | Étapes du projet et tâches à venir |
 | 10 | [10-scroll.md](10-scroll.md) | Expérience de scroll (vertical + horizontal) |
+| 11 | [11-back-office.md](11-back-office.md) | Modifier les contenus depuis `/admin`, en local |
 | — | [decisions/](decisions/) | Journal des décisions techniques (ADR) |
 
 ## Statut
