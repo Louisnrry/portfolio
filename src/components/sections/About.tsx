@@ -1,37 +1,67 @@
+import clsx from "clsx";
+
 import { about } from "@/data/about";
+import { ABOUT_PHRASES } from "@/lib/aboutTrack";
+
+/** Plus la phrase est courte, plus elle est grosse : chacune remplit l'écran. */
+function phraseSize(phrase: string) {
+  if (phrase.length < 45) return "text-[max(2.75rem,min(10.5cqw,19svh))]";
+  if (phrase.length < 90) return "text-[max(2.5rem,min(7.6cqw,14svh))]";
+  return "text-[max(2.25rem,min(5.8cqw,11svh))]";
+}
+
+type Props = {
+  /** Complet / Allégé : une phrase par écran, côte à côte. Sinon, à la suite, de haut en bas. */
+  lateral: boolean;
+};
 
 /**
- * Contenu de la page « À propos », écrite sur la dernière page blanche, au sommet (Depths).
- * Même papier et même écriture à l'encre ([data-ink-write]) que la page « Projets ».
+ * Contenu de la page « À propos », écrite sur la dernière page blanche, au sommet. En
+ * Complet / Allégé, Depths fait glisser la bande [data-about-track] au scroll, écrit chaque
+ * phrase ([data-about-phrase]) à son entrée et tire le trait de pinceau ([data-about-stroke]).
  * À placer dans un `@container` de la taille de l'écran.
  */
-export function About() {
-  const paragraphs = about.education
-    ? [...about.paragraphs, `Formation : ${about.education}`]
-    : about.paragraphs;
-
+export function About({ lateral }: Props) {
   return (
-    <div data-ink-water className="px-[8cqw]">
+    <div data-ink-water className={clsx(lateral && "absolute inset-0")}>
       <h2
         id="about-title"
-        data-ink-write
-        className="w-fit font-sf text-[clamp(1.125rem,1.6cqw,1.5rem)] font-bold tracking-[-0.02em]"
+        data-about-title
+        className={clsx(
+          "w-fit font-sf text-[clamp(1.125rem,1.6cqw,1.5rem)] font-bold tracking-[-0.02em]",
+          lateral ? "absolute top-[9svh] left-[8cqw]" : "mx-[8cqw] mb-[6svh]",
+        )}
       >
         {about.title}
       </h2>
-      <p
-        data-ink-write
-        className="mt-[clamp(1.25rem,4svh,2.5rem)] max-w-[17ch] font-sf text-[clamp(2rem,min(6.4cqw,12svh),7rem)] leading-[0.98] font-extrabold tracking-[-0.055em] text-balance"
+      <div
+        data-about-track
+        className={clsx(
+          "flex",
+          lateral ? "h-full w-max items-center will-change-transform" : "flex-col gap-[14svh]",
+        )}
       >
-        {about.lead}
-      </p>
-      <div className="mt-[clamp(1.5rem,6svh,4rem)] grid gap-x-[5cqw] gap-y-5 text-[clamp(1rem,1.5cqw,1.375rem)] leading-[1.5] @3xl:grid-cols-2">
-        {paragraphs.map((paragraph) => (
-          <p key={paragraph} data-ink-write className="max-w-[46ch] text-pretty">
-            {paragraph}
-          </p>
+        {ABOUT_PHRASES.map((phrase) => (
+          <div key={phrase} className="w-[100cqw] shrink-0 px-[8cqw]">
+            <p
+              data-about-phrase
+              className={clsx(
+                "w-fit font-sf leading-[0.98] font-extrabold tracking-[-0.055em] text-balance",
+                phraseSize(phrase),
+              )}
+            >
+              {phrase}
+            </p>
+          </div>
         ))}
       </div>
+      {lateral && (
+        <span
+          aria-hidden="true"
+          data-about-stroke
+          className="absolute inset-x-[8cqw] bottom-[9svh] h-2 origin-left scale-x-0 bg-[url(/ink/stroke.svg)] bg-size-[100%_100%] bg-no-repeat"
+        />
+      )}
     </div>
   );
 }

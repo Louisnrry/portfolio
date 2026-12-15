@@ -10,6 +10,7 @@ import { Projects } from "@/components/sections/Projects";
 import { SkillText } from "@/components/sections/SkillText";
 import { skills } from "@/data/skills";
 import { useEffectsLevel } from "@/hooks/useEffectsLevel";
+import { ABOUT_PHRASES, ABOUT_SCROLL, isPhraseReached, phrasePosition } from "@/lib/aboutTrack";
 import { depthsScene } from "@/lib/depths";
 import { ASCENT_LEAVE, ASCENT_PAGE_AT, ASCENT_SCROLL, FLIGHT_SCROLL, PAGE_AT } from "@/lib/flight";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
@@ -28,8 +29,8 @@ const MountainView = dynamic(() => import("@/components/canvas/mountain/Mountain
 const SCROLL_PER_PATCH = 180;
 /** Longueur de scroll du parcours des compétences, en % de hauteur d'écran. */
 const TOUR_SCROLL = (TOUR_LENGTH - TOUR_START) * SCROLL_PER_PATCH;
-/** Scène épinglée : parcours des compétences, descente en parapente, puis remontée. */
-const PIN_SCROLL = TOUR_SCROLL + FLIGHT_SCROLL + ASCENT_SCROLL;
+/** Scène épinglée : compétences, descente en parapente, remontée, puis phrases d'« À propos ». */
+const PIN_SCROLL = TOUR_SCROLL + FLIGHT_SCROLL + ASCENT_SCROLL + ABOUT_SCROLL;
 /**
  * Position de la page « Projets » (dans le nuage) dans la scène épinglée, même unité. Un
  * cheveu après PAGE_AT : sans marge, un arrondi laisserait l'arrêt juste avant la page.
@@ -47,15 +48,15 @@ const STOPS = [
 const WRITE_AT = 0.999;
 
 /**
- * Écriture à l'encre d'une page en HTML : ses éléments [data-ink-write] et ses filets
- * [data-ink-line], dans l'ordre du document, à vitesse régulière. En pause au départ.
+ * Écriture à l'encre de textes HTML et de filets ([data-ink-line]), dans l'ordre donné,
+ * à vitesse régulière. En pause au départ.
  */
-function inkWriting(page: HTMLElement | null, duration: number) {
+function inkWriting(elements: Iterable<HTMLElement>, duration: number) {
   const writing = gsap.timeline({ paused: true });
-  page?.querySelectorAll<HTMLElement>("[data-ink-write], [data-ink-line]").forEach((element) => {
+  for (const element of elements) {
     if (element.hasAttribute("data-ink-line")) {
       writing.from(element, { scaleX: 0, duration: 0.6, ease: "power2.out" }, ">-0.3");
-      return;
+      continue;
     }
     element.classList.add("ink-writing");
     writing.fromTo(
@@ -71,7 +72,7 @@ function inkWriting(page: HTMLElement | null, duration: number) {
       },
       ">-0.2",
     );
-  });
+  }
   return writing.duration(duration);
 }
 
@@ -88,7 +89,8 @@ function inkWriting(page: HTMLElement | null, duration: number) {
  *   sommet et dévale la montagne comme en parapente, jusque dans les nuages, qui
  *   deviennent une page blanche (src/lib/flight.ts) où s'écrivent les projets. Elle
  *   repart alors du fond de la vallée, sous les nuages, et remonte le même couloir jusqu'au
- *   sommet, caché dans le nuage : dernière page blanche, « À propos » ;
+ *   sommet, caché dans le nuage : dernière page blanche, « À propos », dont les phrases
+ *   défilent latéralement (src/lib/aboutTrack.ts) ;
  * - Statique et sans JS : le rendu Blender en image, sans flocons, puis les compétences
  *   sur des pages blanches à la suite, la vue depuis le sommet, les projets et « À propos ».
  *
@@ -118,8 +120,20 @@ export function Depths({ projects }: Props) {
       const { tour, flight, ascent } = depthsScene;
       const projectsPage = projectsRef.current;
       const aboutPage = aboutRef.current;
-      const writing = inkWriting(projectsPage, durations.projectsWrite);
-      const aboutWriting = inkWriting(aboutPage, durations.aboutWrite);
+      const within = (page: HTMLElement | null, selector: string) =>
+        Array.from(page?.querySelectorAll<HTMLElement>(selector) ?? []);
+      const writing = inkWriting(
+        within(projectsPage, "[data-ink-write], [data-ink-line]"),
+        durations.projectsWrite,
+      );
+      // « À propos » : une écriture par phrase ; le titre s'écrit avec la première
+      const aboutTrack = within(aboutPage, "[data-about-track]");
+      const aboutStroke = within(aboutPage, "[data-about-stroke]");
+      const aboutWritings = within(aboutPage, "[data-about-phrase]").map((phrase, i) =>
+        i === 0
+          ? inkWriting([...within(aboutPage, "[data-about-title]"), phrase], durations.aboutWrite)
+          : inkWriting([phrase], durations.phraseWrite),
+      );
 
       // Position précédente dans la scène épinglée et frein en cours
       let previous = 0;
@@ -144,7 +158,10 @@ export function Depths({ projects }: Props) {
         const s = Math.min(TOUR_START + scrolled / SCROLL_PER_PATCH, TOUR_LENGTH);
         Object.assign(tour, { s }, tourState(s));
         flight.f = Math.min(1, Math.max(0, (scrolled - TOUR_SCROLL) / FLIGHT_SCROLL));
-        ascent.a = Math.max(0, (scrolled - TOUR_SCROLL - FLIGHT_SCROLL) / ASCENT_SCROLL);
+        ascent.a = Math.min(
+          1,
+          Math.max(0, (scrolled - TOUR_SCROLL - FLIGHT_SCROLL) / ASCENT_SCROLL),
+        );
         // On quitte la page « Projets » : le texte s'élève et s'efface, il ne reste que le papier
         const leaving = Math.min(1, ascent.a / (ASCENT_LEAVE * 0.85));
         if (projectsPage?.firstElementChild) {
@@ -160,7 +177,13 @@ export function Depths({ projects }: Props) {
           gsap.to(page, { value: 1, duration: durations.pageWrite, ease: "power1.inOut" });
         }
         if (scrolled >= PROJECTS_SCROLL) writing.play();
-        if (scrolled >= SUMMIT_SCROLL) aboutWriting.play();
+        // « À propos » : le scroll fait glisser les phrases de droite à gauche, une par écran
+        const phrase = phrasePosition((scrolled - SUMMIT_SCROLL) / (PIN_SCROLL - SUMMIT_SCROLL));
+        gsap.set(aboutTrack, { xPercent: (-100 * phrase) / ABOUT_PHRASES.length });
+        gsap.set(aboutStroke, { scaleX: (phrase + 1) / ABOUT_PHRASES.length });
+        if (scrolled >= SUMMIT_SCROLL) {
+          aboutWritings.forEach((item, i) => isPhraseReached(i, phrase) && item.play());
+        }
       };
       const tourTrigger = ScrollTrigger.create({
         trigger: stage,
@@ -291,7 +314,7 @@ export function Depths({ projects }: Props) {
             aria-labelledby="about-title"
             className="@container pointer-events-none absolute inset-0 flex flex-col justify-center bg-paper text-ink opacity-0"
           >
-            <About />
+            <About lateral />
           </section>
         )}
       </div>
@@ -336,7 +359,7 @@ export function Depths({ projects }: Props) {
           aria-labelledby="about-title"
           className="@container flex min-h-svh flex-col justify-center bg-paper py-24 text-ink"
         >
-          <About />
+          <About lateral={false} />
         </section>
       )}
     </section>

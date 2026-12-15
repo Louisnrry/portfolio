@@ -226,11 +226,15 @@ Après la page « Projets », on se retrouve **tout en bas de la montagne**, sou
 
 #### La page « À propos », au sommet
 
-Écrite sur la dernière page blanche, dans le nuage qui cache le sommet. Choix de Louis : **première phrase en très gros**, les deux autres paragraphes dessous en taille de lecture, **texte seul** sur papier uni. Elle termine le site pour l'instant ; Contact viendra juste après.
+Écrite sur la dernière page blanche, dans le nuage qui cache le sommet. Choix de Louis : **phrase par phrase, en défilement latéral**. Une seule phrase à l'écran, en énorme, qui part vers la gauche pendant que la suivante arrive par la droite. Une première version (grosse phrase, puis deux paragraphes sur un seul écran) a été abandonnée : elle ressemblait trop à « Projets ». Elle termine le site pour l'instant ; Contact viendra juste après.
 
-- **Même principe que « Projets »** : vrai HTML (`About.tsx`, textes dans `src/data/about.ts`), découvert par `MountainView` à `ASCENT_PAGE_AT`, quand l'écran est blanc à coup sûr. Écriture à l'encre (`inkWriting` dans `Depths.tsx`) en `durations.aboutWrite` (1,6 s), une seule fois, avec le coup de frein à l'arrivée.
-- **Formation** : masquée tant que `about.education` vaut `null` (`TODO(contenu)`).
-- **Niveaux** : identique en Complet et Allégé ; en Statique et sans JS, une section `#a-propos` à la suite des projets.
+- **Même principe que « Projets »** : vrai HTML (`About.tsx`, phrases dans `src/data/about.ts`), découvert par `MountainView` à `ASCENT_PAGE_AT`, quand l'écran est blanc à coup sûr, avec le coup de frein à l'arrivée.
+- **Défilement** (`src/lib/aboutTrack.ts`) : même épinglage, `ABOUT_SCROLL` = 80 % d'écran par phrase suivante (320 % pour 5 phrases), piloté au scroll dans les deux sens. Le mouvement **ralentit sur chaque phrase** pour laisser le temps de la lire, sans jamais s'arrêter (`DWELL`).
+- **Écriture à l'encre** : le titre et la première phrase à l'arrivée (`durations.aboutWrite`, 1,2 s), les suivantes quand elles sont à moitié entrées (`durations.phraseWrite`, 0,8 s). Une seule fois.
+- **Taille** : plus la phrase est courte, plus elle est grosse (`phraseSize`). La chute, « Aujourd'hui, elle se fait sans moi. », est la plus grosse.
+- **Trait de pinceau** en bas : il s'allonge d'un cran par phrase et montre où l'on en est. Décoratif.
+- **Formation** : masquée tant que `about.education` vaut `null` (`TODO(contenu)`) ; une fois remplie, elle devient la deuxième phrase.
+- **Niveaux** : identique en Complet et Allégé ; en Statique et sans JS, une section `#a-propos` à la suite des projets, avec les phrases empilées de haut en bas.
 
 ### Alternance encre / papier
 

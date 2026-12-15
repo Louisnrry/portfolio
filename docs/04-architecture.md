@@ -60,6 +60,7 @@ portfolio/
 │       ├── intro.ts            # Séquence d'arrivée sur l'accueil + état de la plongée (heroZoom)
 │       ├── scrollLock.ts       # Demande de blocage du scroll (appliquée par SmoothScroll)
 │       ├── glyphDot.ts         # Position du point du « i » dans la police réellement utilisée
+│       ├── aboutTrack.ts       # Défilement latéral des phrases d'« À propos »
 │       ├── inkWords.ts         # Mots d'un texte HTML, placés et redessinés dans un canvas 2D
 │       ├── inkWater.ts         # Champ « encre dans l'eau » partagé (écrit par le curseur, lu par l'encre)
 │       ├── depths.ts           # État de la scène de la montagne (à l'écran, éclairage, parcours) partagé DOM ↔ WebGL

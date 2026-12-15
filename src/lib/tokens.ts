@@ -28,8 +28,10 @@ export const durations = {
   pageWrite: 1,
   /** Écriture de la page « Projets », dans le nuage. */
   projectsWrite: 1.2,
-  /** Écriture de la page « À propos », au sommet. */
-  aboutWrite: 1.6,
+  /** Écriture du titre et de la première phrase d'« À propos », au sommet. */
+  aboutWrite: 1.2,
+  /** Écriture de chacune des phrases suivantes, quand elle entre à l'écran. */
+  phraseWrite: 0.8,
 } as const;
 
 /** Courbes équivalentes à --ease-ink / --ease-drop, au format GSAP. */
