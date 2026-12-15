@@ -10,6 +10,8 @@ import data from "./skills.json";
 export type Skill = {
   title: string;
   body: string;
+  /** Dessin à l'encre : public/skills/<drawing>.webp. Il suit la compétence si on la déplace. */
+  drawing: string;
 };
 
 export const skills: Skill[] = data;

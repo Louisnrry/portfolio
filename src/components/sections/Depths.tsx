@@ -132,7 +132,7 @@ export function Depths() {
       data-skill-page
       aria-labelledby={`skill-${i}`}
       className={clsx(
-        "flex flex-col justify-center px-[8vw]",
+        "@container flex flex-col justify-center",
         animated
           ? "absolute inset-0 text-transparent select-none"
           : "relative min-h-svh bg-paper py-24 text-ink",

@@ -6,9 +6,11 @@
 portfolio/
 ├── docs/                       # Cette documentation
 ├── assets/                     # Sources des visuels, non servies
+│   ├── skills/                 # Dessins à l'encre des compétences (PNG 1080 px)
 │   ├── flower/                 # source.webp : dessin d'origine de la fleur
 │   └── mountain/               # mountain.blend : scène Blender de la montagne (voir 05-design)
 ├── scripts/
+│   ├── skills/drawings.py      # assets/skills → public/skills (WebP transparent, recadré)
 │   ├── flower/                 # gen_growth_map.py + requirements.txt + run.mjs (lance Python sur Windows comme sur Mac) : textures de la fleur (voir 05-design)
 │   └── mountain/               # hd.py (dans Blender) : montagne haute définition, cartes, matières et GLB ; heightmap.mjs + flight-path.mjs : trajet de la descente en parapente ; render-summit.py : rendu Statique du sommet
 ├── content/
@@ -29,7 +31,7 @@ portfolio/
 │   │   ├── not-found.tsx       # (à venir) page 404
 │   │   └── sitemap.ts, robots.ts  # (à venir)
 │   ├── components/
-│   │   ├── sections/           # Sections de page : Hero (fleurs + nom + plongée dans le « i »), HeroFlower, Depths (section noire + parcours des compétences + descente en parapente), SkillText (textes d'une compétence)
+│   │   ├── sections/           # Sections de page : Hero (fleurs + nom + plongée dans le « i »), HeroFlower, Depths (section noire + parcours des compétences + descente en parapente), SkillText (textes et dessin d'une compétence)
 │   │   ├── admin/              # Back-office : SkillsEditor, SkillPreview, PublishPanel
 │   │   ├── canvas/             # Tout le WebGL (R3F), tous "use client"
 │   │   │   ├── GlobalCanvas.tsx    # Le canvas unique, au-dessus de <main>
@@ -46,7 +48,7 @@ portfolio/
 │   ├── hooks/                  # useEffectsLevel
 │   ├── data/
 │   │   ├── site.ts             # Nom, liens sociaux, navigation
-│   │   ├── skills.ts + skills.json  # Les 5 compétences écrites sur la neige de la montagne (type + textes)
+│   │   ├── skills.ts + skills.json  # Les 5 compétences écrites sur la neige de la montagne (type + textes + nom du dessin)
 │   │   └── flower.json         # Dimensions du dessin de la fleur (généré par le script)
 │   └── lib/
 │       ├── admin/              # Back-office : accès local, lecture / écriture / git, vérification des contenus

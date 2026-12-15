@@ -33,6 +33,7 @@
 - [x] Montagne intégrée dans la section noire (Depths), avec ses flocons (voir [05-design](05-design.md#la-montagne))
 - [x] Montagne haute définition : relief fin, cartes de relief et de données 2048 px, matières roche / neige Poly Haven, plus de facettes de près
 - [x] Parcours des compétences sur la montagne : plongée dans 5 patchs de neige, pages écrites à l'encre (voir [05-design](05-design.md#le-parcours-des-compétences))
+- [x] Un dessin à l'encre par compétence, peint avec le texte
 - [x] Descente en parapente après les compétences : montée au sommet, descente du couloir à la première personne, mer de nuages qui finit en page blanche (voir [05-design](05-design.md#la-descente-en-parapente))
 - [ ] Section dans le nuage, sur la page blanche (contenu à définir, voir [05-design](05-design.md#la-suite-du-parcours-à-venir))
 - [ ] Sortie du nuage par le bas : la mer de nuages vue d'en dessous, en plafond qui cache le sommet

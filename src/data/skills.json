@@ -1,22 +1,27 @@
 [
   {
     "title": "Automatiser",
-    "body": "Ce qui se répète peut souvent se faire tout seul. Je construis la machine qui s'en charge."
+    "body": "Ce qui se répète peut souvent se faire tout seul. Je construis la machine qui s'en charge.",
+    "drawing": "automatiser"
   },
   {
     "title": "Connecter",
-    "body": "Vos outils ne se parlent pas ? Je fais circuler l'information de l'un à l'autre, sans copier-coller."
+    "body": "Vos outils ne se parlent pas ? Je fais circuler l'information de l'un à l'autre, sans copier-coller.",
+    "drawing": "connecter"
   },
   {
     "title": "Déléguer",
-    "body": "Lire, trier, résumer : je confie à l'IA ce qui prend du temps, avec des règles claires."
+    "body": "Lire, trier, résumer : je confie à l'IA ce qui prend du temps, avec des règles claires.",
+    "drawing": "deleguer"
   },
   {
     "title": "Fiabiliser",
-    "body": "Une panne ne doit pas tout arrêter. Je prévois toujours un plan B."
+    "body": "Une panne ne doit pas tout arrêter. Je prévois toujours un plan B.",
+    "drawing": "fiabiliser"
   },
   {
     "title": "Créer",
-    "body": "J'aime aussi imaginer des expériences qui marquent. Vous êtes en train d'en parcourir une."
+    "body": "J'aime aussi imaginer des expériences qui marquent. Vous êtes en train d'en parcourir une.",
+    "drawing": "creer"
   }
 ]

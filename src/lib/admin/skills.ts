@@ -18,6 +18,8 @@ export function parseSkills(value: unknown): Skill[] {
     const title = typeof item?.title === "string" ? clean(item.title) : "";
     const body = typeof item?.body === "string" ? clean(item.body) : "";
     if (!title || !body) throw new Error(`Compétence ${i + 1} : titre et texte obligatoires.`);
-    return { title, body };
+    const drawing = typeof item?.drawing === "string" ? item.drawing : "";
+    if (!/^[a-z0-9-]+$/.test(drawing)) throw new Error(`Compétence ${i + 1} : dessin inconnu.`);
+    return { title, body, drawing };
   });
 }

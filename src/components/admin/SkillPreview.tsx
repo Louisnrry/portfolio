@@ -44,7 +44,7 @@ export function SkillPreview({ skill, index, label, width, height }: Props) {
           className="@container absolute top-0 left-0 flex origin-top-left flex-col justify-center"
           style={{ width, height, transform: `scale(${scale})` }}
         >
-          <div ref={textRef} className="px-[8cqw]">
+          <div ref={textRef}>
             <SkillText skill={skill} index={index} />
           </div>
         </div>

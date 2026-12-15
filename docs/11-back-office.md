@@ -15,7 +15,7 @@ Page `/admin` pour modifier les contenus du site sans toucher au code. Elle n'ex
 
 | Contenu | Page | Fichier | Contraintes |
 |---------|------|---------|-------------|
-| Compétences | `/admin/competences` | `src/data/skills.json` | Exactement 5 (une par patch de neige), titre et texte obligatoires |
+| Compétences | `/admin/competences` | `src/data/skills.json` | Exactement 5 (une par patch de neige), titre et texte obligatoires. Le dessin (`drawing`) n'est pas modifiable, mais il suit sa compétence quand on la déplace |
 
 **Quand un nouveau contenu arrive sur le site, l'ajouter au back-office dans la même tâche.**
 
@@ -24,7 +24,7 @@ Page `/admin` pour modifier les contenus du site sans toucher au code. Elle n'ex
 - **Routes en `.dev.tsx`** : `next.config.ts` n'ajoute cette extension que pour `next dev`. Au build, `/admin` n'est pas une route (404) et son code n'est pas embarqué.
 - **Local seulement** : le serveur de dev est joignable depuis le réseau (test sur téléphone). `isLocalRequest()` refuse toute adresse autre que localhost ; chaque page et chaque Server Action doit l'appeler.
 - **Git** : `src/lib/admin/repo.ts` lit, écrit et commite un fichier de contenu, et envoie sur GitHub. Le travail en cours dans d'autres fichiers n'est jamais embarqué dans le commit.
-- **Aperçu** : `SkillText` est partagé entre le site et l'aperçu. Ses tailles sont en `cqw` : largeur de l'écran sur le site, largeur de l'écran simulé dans l'aperçu.
+- **Aperçu** : `SkillText` (textes et dessin) est partagé entre le site et l'aperçu. Ses tailles sont en `cqw` : largeur de l'écran sur le site, largeur de l'écran simulé dans l'aperçu.
 
 ## Ajouter un contenu
 
