@@ -30,7 +30,7 @@ portfolio/
 │   │   ├── not-found.tsx       # (à venir) page 404
 │   │   └── sitemap.ts, robots.ts  # (à venir)
 │   ├── components/
-│   │   ├── sections/           # Sections de page : Hero (fleurs + nom + plongée dans le « i »), HeroFlower, Depths (section noire + parcours des compétences + descente en parapente), SkillText (textes et dessin d'une compétence), Projects (page « Projets » dans le nuage)
+│   │   ├── sections/           # Sections de page : Hero (fleurs + nom + plongée dans le « i »), HeroFlower, Depths (section noire + parcours des compétences + descente en parapente), SkillText (textes et dessin d'une compétence), Projects (page « Projets » dans le nuage), About (page « À propos » au sommet)
 │   │   ├── admin/              # Back-office : SkillsEditor, SkillPreview, ProjectEditor, PublishPanel
 │   │   ├── canvas/             # Tout le WebGL (R3F), tous "use client"
 │   │   │   ├── GlobalCanvas.tsx    # Le canvas unique, au-dessus de <main>
@@ -47,6 +47,7 @@ portfolio/
 │   ├── hooks/                  # useEffectsLevel
 │   ├── data/
 │   │   ├── site.ts             # Nom, liens sociaux, navigation
+│   │   ├── about.ts            # Textes de la page « À propos »
 │   │   ├── skills.ts + skills.json  # Les 5 compétences écrites sur la neige de la montagne (type + textes + nom du dessin)
 │   │   └── flower.json         # Dimensions du dessin de la fleur (généré par le script)
 │   └── lib/

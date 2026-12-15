@@ -94,6 +94,13 @@ const toward = new Vector3();
 const point = new Vector3();
 const pose: FlightPose = { position: new Vector3(), lookAt: new Vector3(), fov: 0 };
 
+/** Découvre ou cache une page en HTML, sous le canvas. */
+function showPage(page: HTMLElement | null, shown: boolean) {
+  if (!page) return;
+  page.style.opacity = shown ? "1" : "0";
+  page.style.pointerEvents = shown ? "auto" : "none";
+}
+
 /**
  * Calcule à chaque image où et comment la scène est dessinée (depthsScene), puis fait
  * tourner la montagne. Rien n'est dessiné tant qu'elle n'est pas apparue.
@@ -103,6 +110,7 @@ function SceneController({
   scenery,
   cloudOctaves,
   projectsRef,
+  aboutRef,
 }: {
   mountain: ReactNode;
   /** Ce qui ne tourne pas avec la montagne : flocons, nuages. */
@@ -110,6 +118,8 @@ function SceneController({
   /** Octaves du relief de la mer de nuages (pour savoir quand on y entre). */
   cloudOctaves: number;
   projectsRef: RefObject<HTMLElement | null>;
+  /** Page « À propos » (HTML), découverte au sommet. */
+  aboutRef: RefObject<HTMLElement | null>;
 }) {
   const ref = useRef<Group>(null);
   const turn = useRef<Group>(null);
@@ -151,19 +161,17 @@ function SceneController({
     scene.light += (target - scene.light) * (1 - Math.exp(-rate * delta));
     if (scene.visible === 0) scene.light = 0;
 
-    // Page « Projets » (HTML, sous le canvas) : dans le nuage, l'écran est uniformément
-    // papier ; la scène n'est plus dessinée et laisse voir la page, sur le même papier.
+    // Pages « Projets » et « À propos » (HTML, sous le canvas) : dans le nuage, l'écran est
+    // uniformément papier ; la scène n'est plus dessinée et laisse voir la page.
     // Les deux changent dans la même image : le relais est invisible
     const { a } = scene.ascent;
     const ascending = a >= ASCENT_LEAVE;
     const onProjects = scene.inDepths && scene.flight.f >= PAGE_AT && !ascending;
-    const projects = projectsRef.current;
-    if (projects) {
-      projects.style.opacity = onProjects ? "1" : "0";
-      projects.style.pointerEvents = onProjects ? "auto" : "none";
-    }
+    const onAbout = scene.inDepths && a >= ASCENT_PAGE_AT;
+    showPage(projectsRef.current, onProjects);
+    showPage(aboutRef.current, onAbout);
 
-    const shown = scene.visible > 0 && !onProjects;
+    const shown = scene.visible > 0 && !onProjects && !onAbout;
     if (ref.current) ref.current.visible = shown;
     if (!shown || !turn.current) return;
 
@@ -239,6 +247,8 @@ type Props = {
   pagesRef: RefObject<HTMLElement | null>;
   /** Page « Projets » (HTML), découverte quand la caméra est dans le nuage. */
   projectsRef: RefObject<HTMLElement | null>;
+  /** Page « À propos » (HTML), découverte au sommet. */
+  aboutRef: RefObject<HTMLElement | null>;
   className?: string;
 };
 
@@ -248,7 +258,7 @@ type Props = {
  * qu'on scrolle dans la section (la montagne tourne lentement sur elle-même).
  * Chargée à la demande (next/dynamic, ssr: false) par Depths.
  */
-export default function MountainView({ level, pagesRef, projectsRef, className }: Props) {
+export default function MountainView({ level, pagesRef, projectsRef, aboutRef, className }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const full = level === "full";
   const pages = usePageTextures(pagesRef, full ? 2048 : 1280);
@@ -262,6 +272,7 @@ export default function MountainView({ level, pagesRef, projectsRef, className }
           <SceneController
             cloudOctaves={full ? 5 : 3}
             projectsRef={projectsRef}
+            aboutRef={aboutRef}
             mountain={
               <Suspense fallback={null}>
                 <MountainMesh full={full} pages={pages} />

@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useRef } from "react";
 
+import { About } from "@/components/sections/About";
 import { Projects } from "@/components/sections/Projects";
 import { SkillText } from "@/components/sections/SkillText";
 import { skills } from "@/data/skills";
@@ -46,6 +47,35 @@ const STOPS = [
 const WRITE_AT = 0.999;
 
 /**
+ * Écriture à l'encre d'une page en HTML : ses éléments [data-ink-write] et ses filets
+ * [data-ink-line], dans l'ordre du document, à vitesse régulière. En pause au départ.
+ */
+function inkWriting(page: HTMLElement | null, duration: number) {
+  const writing = gsap.timeline({ paused: true });
+  page?.querySelectorAll<HTMLElement>("[data-ink-write], [data-ink-line]").forEach((element) => {
+    if (element.hasAttribute("data-ink-line")) {
+      writing.from(element, { scaleX: 0, duration: 0.6, ease: "power2.out" }, ">-0.3");
+      return;
+    }
+    element.classList.add("ink-writing");
+    writing.fromTo(
+      element,
+      { maskPosition: "500% 0" },
+      {
+        maskPosition: "0% 0",
+        duration: 0.5,
+        ease: "power1.inOut",
+        clearProps: "maskPosition",
+        // Une fois écrit, plus de masque : il rognerait le contour du focus
+        onComplete: () => element.classList.remove("ink-writing"),
+      },
+      ">-0.2",
+    );
+  });
+  return writing.duration(duration);
+}
+
+/**
  * Section noire où l'on arrive après la plongée dans le point du « i » (Hero).
  * Même noir que l'encre du nom : le raccord avec la fin du zoom est invisible.
  *
@@ -58,12 +88,12 @@ const WRITE_AT = 0.999;
  *   sommet et dévale la montagne comme en parapente, jusque dans les nuages, qui
  *   deviennent une page blanche (src/lib/flight.ts) où s'écrivent les projets. Elle
  *   repart alors du fond de la vallée, sous les nuages, et remonte le même couloir jusqu'au
- *   sommet, caché dans le nuage : dernière page blanche ;
+ *   sommet, caché dans le nuage : dernière page blanche, « À propos » ;
  * - Statique et sans JS : le rendu Blender en image, sans flocons, puis les compétences
- *   sur des pages blanches à la suite, la vue depuis le sommet et les projets.
+ *   sur des pages blanches à la suite, la vue depuis le sommet, les projets et « À propos ».
  *
  * Les compétences sont de vrais <article> : en Complet / Allégé leur texte est
- * transparent (mise en page et lecteurs d'écran) et redessiné en WebGL. Les projets, eux,
+ * transparent (mise en page et lecteurs d'écran) et redessiné en WebGL. Les projets et « À propos »
  * restent en HTML : le canvas s'efface pour les laisser voir (MountainView).
  */
 type Props = { projects: ProjectSummary[] };
@@ -75,6 +105,7 @@ export function Depths({ projects }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const pagesRef = useRef<HTMLDivElement>(null);
   const projectsRef = useRef<HTMLDivElement>(null);
+  const aboutRef = useRef<HTMLDivElement>(null);
   const lenisRef = useLenis();
   /** Va directement à la page « Projets » (retour depuis un projet, touche Tab). */
   const goToProjectsRef = useRef(() => {});
@@ -85,32 +116,10 @@ export function Depths({ projects }: Props) {
       const stage = stageRef.current;
       if (!animated || !section || !stage) return;
       const { tour, flight, ascent } = depthsScene;
-      // Écriture de la page « Projets » : dans l'ordre du document, à vitesse régulière
       const projectsPage = projectsRef.current;
-      const writing = gsap.timeline({ paused: true });
-      projectsPage
-        ?.querySelectorAll<HTMLElement>("[data-ink-write], [data-ink-line]")
-        .forEach((element) => {
-          if (element.hasAttribute("data-ink-line")) {
-            writing.from(element, { scaleX: 0, duration: 0.6, ease: "power2.out" }, ">-0.3");
-            return;
-          }
-          element.classList.add("ink-writing");
-          writing.fromTo(
-            element,
-            { maskPosition: "500% 0" },
-            {
-              maskPosition: "0% 0",
-              duration: 0.5,
-              ease: "power1.inOut",
-              clearProps: "maskPosition",
-              // Une fois écrit, plus de masque : il rognerait le contour du focus
-              onComplete: () => element.classList.remove("ink-writing"),
-            },
-            ">-0.2",
-          );
-        });
-      writing.duration(durations.projectsWrite);
+      const aboutPage = aboutRef.current;
+      const writing = inkWriting(projectsPage, durations.projectsWrite);
+      const aboutWriting = inkWriting(aboutPage, durations.aboutWrite);
 
       // Position précédente dans la scène épinglée et frein en cours
       let previous = 0;
@@ -151,6 +160,7 @@ export function Depths({ projects }: Props) {
           gsap.to(page, { value: 1, duration: durations.pageWrite, ease: "power1.inOut" });
         }
         if (scrolled >= PROJECTS_SCROLL) writing.play();
+        if (scrolled >= SUMMIT_SCROLL) aboutWriting.play();
       };
       const tourTrigger = ScrollTrigger.create({
         trigger: stage,
@@ -200,9 +210,10 @@ export function Depths({ projects }: Props) {
       return () => {
         cancelAnimationFrame(opening);
         goToProjectsRef.current = () => {};
-        projectsPage
-          ?.querySelectorAll(".ink-writing")
-          .forEach((element) => element.classList.remove("ink-writing"));
+        for (const page of [projectsPage, aboutPage])
+          page
+            ?.querySelectorAll(".ink-writing")
+            .forEach((element) => element.classList.remove("ink-writing"));
         releaseBrake();
         depthsScene.inDepths = false;
         Object.assign(tour, { s: 0 }, tourState(0));
@@ -273,6 +284,16 @@ export function Depths({ projects }: Props) {
             <Projects projects={projects} />
           </section>
         )}
+        {animated && (
+          /* Au sommet, dans le nuage : la page « À propos », découverte par MountainView */
+          <section
+            ref={aboutRef}
+            aria-labelledby="about-title"
+            className="@container pointer-events-none absolute inset-0 flex flex-col justify-center bg-paper text-ink opacity-0"
+          >
+            <About />
+          </section>
+        )}
       </div>
       {/* Hors de la scène épinglée : un parent transformé par l'épinglage casserait le
           `fixed`, et la montagne ne serait plus à l'écran pendant la plongée (Hero) */}
@@ -281,6 +302,7 @@ export function Depths({ projects }: Props) {
           level={level}
           pagesRef={pagesRef}
           projectsRef={projectsRef}
+          aboutRef={aboutRef}
           className="effects-animated-only pointer-events-none fixed inset-0"
         />
       )}
@@ -306,6 +328,15 @@ export function Depths({ projects }: Props) {
           className="@container flex min-h-svh flex-col justify-center bg-paper py-24 text-ink"
         >
           <Projects projects={projects} />
+        </section>
+      )}
+      {!animated && (
+        <section
+          id="a-propos"
+          aria-labelledby="about-title"
+          className="@container flex min-h-svh flex-col justify-center bg-paper py-24 text-ink"
+        >
+          <About />
         </section>
       )}
     </section>

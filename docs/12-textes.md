@@ -8,7 +8,7 @@
 | Arrivée | Sous le nom | Non |
 | Compétences | 5 pages de neige | Oui, dans une version plus récente (`src/data/skills.json`) |
 | Projets | Page blanche dans le nuage, en descendant | Oui (`content/projects/`) |
-| À propos | Dernière page blanche, au sommet | Non |
+| À propos | Dernière page blanche, au sommet | Oui, sauf formation, masquée (`src/data/about.ts`) |
 | Contact | Juste après « À propos » | Non |
 | Veille IA automatisée | Page du projet | Oui, sauf visuels et fin de page (`content/projects/veille-ia.mdx`) |
 

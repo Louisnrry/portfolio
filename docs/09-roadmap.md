@@ -38,7 +38,8 @@
 - [x] Section **Projets** dans le nuage, sur la page blanche (voir [05-design](05-design.md#la-page--projets--dans-le-nuage))
 - [ ] Projets 2 et 3, et visuels du projet 1
 - [x] Départ au pied de la montagne, sous les nuages, et remontée du couloir de la descente jusqu'à la page blanche du sommet (voir [05-design](05-design.md#la-remontée-sous-les-nuages))
-- [ ] Dernière page blanche, au sommet : **À propos**, puis **Contact**
+- [x] **À propos** sur la dernière page blanche, au sommet (voir [05-design](05-design.md#la-page--à-propos--au-sommet))
+- [ ] **Contact**, juste après « À propos »
 - [x] Textes des 5 compétences (dans le [back-office](11-back-office.md))
 - [ ] Prototype : encre qui se diffuse
 - [ ] Prototype : texte qui boit l'encre
@@ -54,7 +55,7 @@
 - [x] Chargement des projets MDX (`src/lib/projects.ts`) + page de chaque projet
 - [ ] Menu toujours visible : Projets, À propos, Contact
 - [ ] Phrase d'accroche sous le nom
-- [ ] À propos (étape de l'accueil)
+- [x] À propos (étape de l'accueil) ; formation à fournir
 - [ ] Contact (étape de l'accueil) : formulaire et service d'envoi à choisir
 - [ ] 404
 - [x] Back-office local `/admin` : compétences et projets (ADR 0004)
