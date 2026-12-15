@@ -25,9 +25,7 @@ portfolio/
 │   │   ├── (site)/             # Pages publiques : layout.tsx (lien « Aller au contenu », providers, canvas), page.tsx (accueil : <Hero /> puis <Depths />)
 │   │   ├── admin/              # Back-office, en dev uniquement (routes en .dev.tsx, voir 11-back-office)
 │   │   ├── globals.css         # Tailwind + design tokens + styles des niveaux d'effets et du hero
-│   │   ├── (site)/projets/     # (à venir) page.tsx : liste ; [slug]/page.tsx : détail (generateStaticParams)
-│   │   ├── (site)/a-propos/page.tsx  # (à venir)
-│   │   ├── (site)/contact/page.tsx   # (à venir)
+│   │   ├── (site)/projets/     # (à venir) [slug]/page.tsx : page d'un projet (generateStaticParams)
 │   │   ├── not-found.tsx       # (à venir) page 404
 │   │   └── sitemap.ts, robots.ts  # (à venir)
 │   ├── components/

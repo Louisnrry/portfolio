@@ -16,17 +16,12 @@ Le scroll est **l'élément central de la navigation** : le visiteur ne fait pas
  ↓ vertical      Dans le noir : la montagne (apparue dans le point du « i »), qui tourne lentement, et ses flocons (en place, voir 05-design.md)
  ↓ épinglé       Compétences : plongées successives dans 5 patchs de neige, une page blanche écrite à l'encre par compétence (en place, 9,5 écrans de scroll, démarre dès la fin de la plongée, coup de frein à chaque page, voir 05-design.md « Le parcours des compétences »)
  ↓ épinglé       Descente en parapente : montée au sommet, puis on dévale le couloir à la première personne (caméra sans tangage) jusqu'à raser les nuages, et le papier se referme en page blanche (en place, 9,6 écrans de scroll, même épinglage, rotation de caméra régulière, voir 05-design.md « La descente en parapente »)
- ↓ à définir     Dans le nuage : section écrite sur la page blanche (à construire, voir 05-design.md « La suite du parcours »)
+ ↓ à définir     Dans le nuage : section Projets écrite sur la page blanche (à construire, voir 05-design.md « La suite du parcours »)
  ↓ à définir     Sortie du nuage par le bas : la mer de nuages fait un plafond qui cache le sommet (à faire)
- ↓ à définir     Remontée le long de la paroi jusqu'au plafond de nuages, retraversée, page toute blanche (à faire)
- ↓ vertical      Intro / manifeste (texte qui boit l'encre)
- → horizontal    Galerie de projets (épinglée, défile de gauche à droite)
- ↓ vertical      Compétences / parcours
- → horizontal    Frise du parcours (optionnel)
- ↓ vertical      Contact (l'encre recouvre la page)
+ ↓ à définir     Remontée le long de la paroi jusqu'au plafond de nuages, retraversée, page toute blanche : À propos, puis Contact (à faire)
 ```
 
-> Exemple indicatif : la carte définitive sera faite en maquette.
+> Le sens de défilement de la section Projets (vertical, horizontal ou page fixe) reste à choisir. Les textes de chaque étape sont dans [12-textes.md](12-textes.md).
 
 ## Motifs de scroll envisagés
 

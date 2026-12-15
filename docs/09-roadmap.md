@@ -35,10 +35,10 @@
 - [x] Parcours des compétences sur la montagne : plongée dans 5 patchs de neige, pages écrites à l'encre (voir [05-design](05-design.md#le-parcours-des-compétences))
 - [x] Un dessin à l'encre par compétence, peint avec le texte
 - [x] Descente en parapente après les compétences : montée au sommet, descente du couloir à la première personne, mer de nuages qui finit en page blanche (voir [05-design](05-design.md#la-descente-en-parapente))
-- [ ] Section dans le nuage, sur la page blanche (contenu à définir, voir [05-design](05-design.md#la-suite-du-parcours-à-venir))
+- [ ] Section **Projets** dans le nuage, sur la page blanche (textes dans [12-textes](12-textes.md), mise en page à définir, voir [05-design](05-design.md#la-suite-du-parcours-à-venir))
 - [ ] Sortie du nuage par le bas : la mer de nuages vue d'en dessous, en plafond qui cache le sommet
-- [ ] Remontée le long de la paroi jusqu'au sommet, retraversée du nuage, page toute blanche
-- [ ] Textes des 5 compétences (à écrire dans le [back-office](11-back-office.md), lorem ipsum pour l'instant)
+- [ ] Remontée le long de la paroi jusqu'au sommet, retraversée du nuage, page toute blanche : **À propos**, puis **Contact**
+- [x] Textes des 5 compétences (dans le [back-office](11-back-office.md))
 - [ ] Prototype : encre qui se diffuse
 - [ ] Prototype : texte qui boit l'encre
 - [ ] Prototype : transition de page en lavis
@@ -50,12 +50,15 @@
 ## Étape 3 — Pages et contenu
 
 - [ ] Accueil — arrivée en place (fleurs collées → écartement → nom écrit à l'encre ; nom et fleurs fendus par le curseur comme de l'encre dans l'eau) ; reste du contenu à venir (nom en `<h1>` masqué pour les lecteurs d'écran) ; textes, projets et contact à remettre plus tard
-- [ ] Chargement des projets MDX (`src/lib/projects.ts`) + page liste + page détail
-- [ ] À propos
-- [ ] Contact
+- [ ] Chargement des projets MDX (`src/lib/projects.ts`) + page de chaque projet
+- [ ] Menu toujours visible : Projets, À propos, Contact
+- [ ] Phrase d'accroche sous le nom
+- [ ] À propos (étape de l'accueil)
+- [ ] Contact (étape de l'accueil) : formulaire et service d'envoi à choisir
 - [ ] 404
 - [x] Back-office local `/admin` : compétences (ADR 0004)
 - [ ] Back-office : ajouter chaque nouveau contenu quand il arrive sur le site
+- [x] Rédaction des textes ([12-textes](12-textes.md)), hors `TODO(contenu)`
 - [ ] Intégration des vrais contenus
 
 ## Étape 4 — Finitions

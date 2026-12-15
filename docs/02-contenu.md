@@ -1,22 +1,26 @@
 # 02 — Contenu
 
-## Plan du site (proposé)
+> Les textes rédigés sont dans [12-textes.md](12-textes.md). Ce fichier décrit leur place et leur format.
+
+## Plan du site
 
 ```
-/                → Accueil (hero, aperçu des projets, CTA contact)
-/projets         → Liste de tous les projets (filtrables par catégorie)
-/projets/[slug]  → Étude de cas d'un projet
-/a-propos        → Parcours, compétences, CV
-/contact         → Liens et formulaire (ou simple mailto)
+/                → Accueil : tout le parcours (arrivée, compétences, projets, à propos, contact)
+/projets/[slug]  → Page d'un projet
 /404             → Page introuvable
 ```
 
+« Projets », « À propos » et « Contact » sont des **étapes du parcours de l'accueil**, pas des pages à part : le menu, toujours visible, y mène.
+
 ## Accueil
 
-- **Hero** : nom, titre en une ligne, phrase d'accroche, bouton vers les projets et vers le contact
-- **Projets mis en avant** : 3 à 4 projets (champ `featured: true`)
-- **Compétences clés** : 5 compétences (titre + court paragraphe) écrites sur la neige de la montagne, dans `src/data/skills.json`, modifiables depuis le [back-office](11-back-office.md) (voir [05-design.md](05-design.md), « Le parcours des compétences »)
-- **Pied de page** : liens sociaux, copyright, lien vers le code source du site
+Dans l'ordre du scroll (voir [10-scroll.md](10-scroll.md)) :
+
+1. **Arrivée** : nom, fleurs et phrase d'accroche sous le nom
+2. **Compétences** : 5 compétences (titre + court paragraphe) écrites sur la neige de la montagne, dans `src/data/skills.json`, modifiables depuis le [back-office](11-back-office.md) (voir [05-design.md](05-design.md), « Le parcours des compétences »)
+3. **Projets** : sur la page blanche **dans le nuage**, en descendant. 3 projets numérotés : nom, une phrase, un chiffre fort, lien « Voir le projet ». Seul le premier est rédigé
+4. **À propos** : sur la dernière page blanche, au sommet
+5. **Contact** : juste après « À propos ». Formulaire de 3 champs (nom, e-mail, tâche à ne plus faire), message de confirmation et autres moyens de contact
 
 ## Fiche projet
 
@@ -41,27 +45,33 @@ draft: false
 ---
 ```
 
-Corps de la fiche (structure recommandée) :
+Corps de la page (structure du premier projet, « Veille IA automatisée ») :
 
-1. **Contexte** — le problème ou la demande
-2. **Mon rôle** — ce que j'ai fait concrètement
-3. **Démarche** — étapes, choix, outils
-4. **Résultat** — visuels, chiffres, retours
-5. **Ce que j'en retiens**
+1. **Résumé**
+2. **En chiffres** : 3 ou 4 chiffres forts
+3. **Le problème**
+4. **La solution**
+5. **Un exemple réel**, daté et chiffré
+6. **En cas de panne**
+7. **Ce que ça peut devenir pour vous** : ouvrir vers les besoins du visiteur
+8. **Mon rôle** et **outils**
+9. **Visuels** et **liens**
+10. **Fin de page** : renvoi vers le contact
 
-## À propos
-
-- Photo
-- Court texte de présentation (5–8 lignes)
-- Parcours (formations, expériences) sous forme de frise
-- Compétences groupées (langages, outils, soft skills)
-- CV en PDF : `public/cv-louis-nourry.pdf`
+Le frontmatter ci-dessus date d'avant ce texte : il reste à l'adapter (chiffre fort affiché sur l'accueil, catégorie « automatisation ») au moment de construire les projets.
 
 ## Contenus à fournir par Louis
 
-- [ ] Texte d'accroche et bio
-- [ ] Liste des projets (titre, résumé, visuels, liens)
-- [ ] Photo
-- [ ] CV PDF
-- [ ] Liens réseaux (LinkedIn, GitHub, autres)
-- [ ] Adresse email de contact publique
+- [x] Texte d'accroche et présentation
+- [x] Textes du projet 1, « Veille IA automatisée »
+- [ ] Projets 2 et 3
+- [ ] Visuels du projet 1 : calendrier Notion, fiche article, workflow n8n, vidéo de démonstration
+- [ ] Lien du post LinkedIn du projet 1
+- [ ] Formation
+- [x] GitHub
+- [ ] LinkedIn et adresse e-mail de contact publique
+- [ ] Photo et CV PDF (absents des textes fournis : à confirmer s'ils sont toujours voulus)
+
+## Questions ouvertes
+
+- [ ] Envoi du formulaire de contact : le site est statique, il faut choisir un service ou une route serveur (ADR à écrire)

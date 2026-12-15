@@ -163,7 +163,7 @@ Les compétences sont écrites **sur la neige de la montagne**. La section est �
 
 **Une page écrite le reste** : en remontant, les traces restent sur la neige et le texte n'est pas réécrit.
 
-- **Contenu** : `src/data/skills.json` (titre + paragraphe + dessin, dans l'ordre du parcours). TODO(contenu) : textes provisoires en lorem ipsum.
+- **Contenu** : `src/data/skills.json` (titre + paragraphe + dessin, dans l'ordre du parcours).
 - **Patchs et découpage** (`src/lib/skillsTour.ts`) : 5 patchs trouvés sur le GLB (grandes zones de neige peu courbées, dégagées, à des azimuts ~6°, 79°, 140°, 191° et 297°). Pour chacun : centre, direction de la caméra et distance (taille de la page sur la neige). Centre et distance sont réglés pour que, caméra posée, **la neige remplisse tout l'écran sans un pixel de roche**, en paysage comme en portrait (mesuré sur le rendu) : on plonge vraiment dans la neige. `tourState(s)` découpe chaque étape : sortie du patch précédent (0 → 0,3), rotation (0,1 → 0,5), plongée (0,3 → 0,8), page blanche (0,8 → 1, `arrivalOf(k)` donne l'arrivée sur le patch k).
 - **Le texte est projeté** sur la montagne depuis la pose de caméra de son patch (projection de texture, `applyPage` dans `src/shaders/mountain.ts`). Vu depuis cette pose, il tombe exactement à sa place à l'écran ; vu de loin, il épouse le relief. Il ne s'applique qu'aux surfaces tournées vers le patch et proches de lui en profondeur (il ne traverse pas la montagne).
 - **Papier** : aucune forme dessinée sur la neige (pas de rectangle ni de masque, qui se voyaient comme un carré blanc). La roche sort du cadre vers 85 % de la plongée ; de 82 à 98 %, toute la neige à l'écran blanchit d'un bloc jusqu'au papier (`uWhiten`). À l'arrivée, une page plein écran (`SkillPage.tsx`, `src/shaders/page.ts`) prend le relais au pixel près, pour un papier parfait même là où la montagne laisserait voir le fond.
@@ -199,10 +199,10 @@ Une fois toutes les compétences explorées, on **monte au sommet** puis on **d�
 Après la descente en parapente, le parcours continue autour de la **même mer de nuages** :
 
 1. **Traversée du nuage** (en place) : la caméra pique dans la mer de nuages et l'écran devient la page blanche (voir « La descente en parapente », étape 4).
-2. **Section dans le nuage** (à construire plus tard) : le contenu s'écrit **sur la page blanche du nuage**, on est à l'intérieur. Contenu à définir (`TODO(contenu)`).
+2. **Section dans le nuage** (à construire plus tard) : la section **Projets** s'écrit **sur la page blanche du nuage**, on est à l'intérieur. Textes dans [12-textes.md](12-textes.md) (projets 2 et 3 à fournir). Mise en page et animation à définir.
 3. **Sortie du nuage par le bas** : la section finie, on continue de descendre et on ressort **sous** la mer de nuages. Le blanc s'ouvre et laisse voir le bas de la montagne. Vu d'en dessous, la mer de nuages fait un **plafond** qui coupe la montagne et **cache le sommet** (c'est la même couche, pas une nouvelle).
 4. **Remontée vers le sommet** : la caméra **remonte en longeant la paroi au plus près**, comme la montée actuelle (spirale autour du pic, à ~2 unités du relief, caméra sans tangage, horizon droit).
-5. **Retraversée du nuage** : en montant, la caméra passe à travers le plafond de nuages qui cache le sommet, et l'écran redevient **une page toute blanche**. La suite après cette page blanche est à définir.
+5. **Retraversée du nuage** : en montant, la caméra passe à travers le plafond de nuages qui cache le sommet, et l'écran redevient **une page toute blanche**. Cette dernière page blanche, au sommet, porte **À propos**, puis **Contact** juste après (textes dans [12-textes.md](12-textes.md)).
 
 Points encore ouverts :
 

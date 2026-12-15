@@ -36,7 +36,7 @@ Créer le portfolio personnel de Louis Nourry : un site qui présente son profil
 
 ## Questions ouvertes
 
-- [ ] Positionnement principal : développeur, designer, créatif 3D, autre ?
+- [x] Positionnement principal : **automatisation des tâches répétitives, avec n8n et l'IA**
 - [x] Ton : expérimental / créatif — DA « encre », noir et blanc, animations et 3D poussées
 - [ ] Nom de domaine ?
-- [ ] Langue principale du site : FR ou EN ?
+- [x] Langue principale du site : **français** (textes dans [12-textes.md](12-textes.md))

@@ -15,11 +15,12 @@ Point d'entrée de toute la documentation du projet. Avant de contribuer (humain
 | 9 | [09-roadmap.md](09-roadmap.md) | Étapes du projet et tâches à venir |
 | 10 | [10-scroll.md](10-scroll.md) | Expérience de scroll (vertical + horizontal) |
 | 11 | [11-back-office.md](11-back-office.md) | Modifier les contenus depuis `/admin`, en local |
+| 12 | [12-textes.md](12-textes.md) | Textes du site, rédigés par Louis |
 | — | [decisions/](decisions/) | Journal des décisions techniques (ADR) |
 
 ## Statut
 
-> 🟡 **Socle technique en place, accueil en cours** : arrivée (fleurs dessinées trait par trait, qui s'écartent sur le nom écrit à l'encre), plongée au scroll dans le point du « i », montagne 3D dans le noir et parcours des 5 compétences écrites sur sa neige (textes encore en lorem ipsum), puis montée au sommet et descente en parapente dans les nuages. Pas encore de pages projets, à propos ni contact. Stack validée : **Next.js + Tailwind**. Les autres choix marqués *« proposé »* ou *« à définir »* ne sont pas encore validés.
+> 🟡 **Socle technique en place, accueil en cours** : arrivée (fleurs dessinées trait par trait, qui s'écartent sur le nom écrit à l'encre), plongée au scroll dans le point du « i », montagne 3D dans le noir et parcours des 5 compétences écrites sur sa neige, puis montée au sommet et descente en parapente dans les nuages. Pas encore de projets, d'à propos ni de contact, mais leurs textes sont rédigés ([12-textes.md](12-textes.md)). Stack validée : **Next.js + Tailwind**. Les autres choix marqués *« proposé »* ou *« à définir »* ne sont pas encore validés.
 
 ## Règle d'or
 
