@@ -10,7 +10,7 @@ import { SkillText } from "@/components/sections/SkillText";
 import { skills } from "@/data/skills";
 import { useEffectsLevel } from "@/hooks/useEffectsLevel";
 import { depthsScene } from "@/lib/depths";
-import { FLIGHT_SCROLL, PAGE_AT } from "@/lib/flight";
+import { ASCENT_LEAVE, ASCENT_PAGE_AT, ASCENT_SCROLL, FLIGHT_SCROLL, PAGE_AT } from "@/lib/flight";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import type { ProjectSummary } from "@/lib/projectSchema";
 import { opensOnProjects } from "@/lib/projectsPage";
@@ -27,17 +27,20 @@ const MountainView = dynamic(() => import("@/components/canvas/mountain/Mountain
 const SCROLL_PER_PATCH = 180;
 /** Longueur de scroll du parcours des compétences, en % de hauteur d'écran. */
 const TOUR_SCROLL = (TOUR_LENGTH - TOUR_START) * SCROLL_PER_PATCH;
-/** Scène épinglée : parcours des compétences, puis descente en parapente. */
-const PIN_SCROLL = TOUR_SCROLL + FLIGHT_SCROLL;
+/** Scène épinglée : parcours des compétences, descente en parapente, puis remontée. */
+const PIN_SCROLL = TOUR_SCROLL + FLIGHT_SCROLL + ASCENT_SCROLL;
 /**
  * Position de la page « Projets » (dans le nuage) dans la scène épinglée, même unité. Un
  * cheveu après PAGE_AT : sans marge, un arrondi laisserait l'arrêt juste avant la page.
  */
 const PROJECTS_SCROLL = TOUR_SCROLL + (PAGE_AT + 0.0005) * FLIGHT_SCROLL;
+/** Position de la dernière page blanche, au sommet, même unité. */
+const SUMMIT_SCROLL = TOUR_SCROLL + FLIGHT_SCROLL + (ASCENT_PAGE_AT + 0.0005) * ASCENT_SCROLL;
 /** Pages blanches où l'élan du scroll est coupé, en descendant. */
 const STOPS = [
   ...PATCHES.map((_, i) => (arrivalOf(i) - TOUR_START) * SCROLL_PER_PATCH),
   PROJECTS_SCROLL,
+  SUMMIT_SCROLL,
 ];
 /** La page n'est écrite qu'une fois la caméra posée sur le patch (écran entièrement blanc). */
 const WRITE_AT = 0.999;
@@ -53,7 +56,9 @@ const WRITE_AT = 0.999;
  *   plonge tour à tour dans 5 patchs de neige : chacun devient une page blanche où une
  *   compétence s'écrit à l'encre (src/lib/skillsTour.ts). Enfin, la caméra monte au
  *   sommet et dévale la montagne comme en parapente, jusque dans les nuages, qui
- *   deviennent une page blanche (src/lib/flight.ts) où s'écrivent les projets ;
+ *   deviennent une page blanche (src/lib/flight.ts) où s'écrivent les projets. Elle
+ *   ressort alors sous les nuages et remonte le même couloir jusqu'au sommet, caché dans
+ *   le nuage : dernière page blanche ;
  * - Statique et sans JS : le rendu Blender en image, sans flocons, puis les compétences
  *   sur des pages blanches à la suite, la vue depuis le sommet et les projets.
  *
@@ -79,7 +84,7 @@ export function Depths({ projects }: Props) {
       const section = sectionRef.current;
       const stage = stageRef.current;
       if (!animated || !section || !stage) return;
-      const { tour, flight } = depthsScene;
+      const { tour, flight, ascent } = depthsScene;
       // Écriture de la page « Projets » : dans l'ordre du document, à vitesse régulière
       const projectsPage = projectsRef.current;
       const writing = gsap.timeline({ paused: true });
@@ -130,6 +135,15 @@ export function Depths({ projects }: Props) {
         const s = Math.min(TOUR_START + scrolled / SCROLL_PER_PATCH, TOUR_LENGTH);
         Object.assign(tour, { s }, tourState(s));
         flight.f = Math.min(1, Math.max(0, (scrolled - TOUR_SCROLL) / FLIGHT_SCROLL));
+        ascent.a = Math.max(0, (scrolled - TOUR_SCROLL - FLIGHT_SCROLL) / ASCENT_SCROLL);
+        // On quitte la page « Projets » : le texte s'élève et s'efface, il ne reste que le papier
+        const leaving = Math.min(1, ascent.a / (ASCENT_LEAVE * 0.85));
+        if (projectsPage?.firstElementChild) {
+          gsap.set(projectsPage.firstElementChild, {
+            yPercent: -18 * leaving * leaving,
+            opacity: 1 - leaving,
+          });
+        }
         // Arrivé sur la page blanche : le texte s'écrit (une fois pour toutes)
         const page = tour.reveal[tour.active];
         if (page && tour.dive >= WRITE_AT && !page.started) {
@@ -193,6 +207,9 @@ export function Depths({ projects }: Props) {
         depthsScene.inDepths = false;
         Object.assign(tour, { s: 0 }, tourState(0));
         flight.f = 0;
+        ascent.a = 0;
+        if (projectsPage?.firstElementChild)
+          gsap.set(projectsPage.firstElementChild, { clearProps: "transform,opacity" });
       };
     },
     { dependencies: [animated] },
@@ -246,9 +263,10 @@ export function Depths({ projects }: Props) {
           <section
             ref={projectsRef}
             aria-labelledby="projects-title"
-            // Au clavier, un lien atteint avant l'heure amène sur la page
+            // Au clavier, un lien atteint avant ou après la page y ramène
             onFocus={() => {
-              if (depthsScene.flight.f < PAGE_AT) goToProjectsRef.current();
+              const { flight, ascent } = depthsScene;
+              if (flight.f < PAGE_AT || ascent.a > 0) goToProjectsRef.current();
             }}
             className="@container pointer-events-none absolute inset-0 flex flex-col justify-center bg-paper text-ink opacity-0"
           >

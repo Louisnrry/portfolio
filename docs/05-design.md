@@ -21,6 +21,7 @@ Le site est pensé comme une **feuille de papier sur laquelle l'encre vit** : el
 | **Fleur qui pousse** (validé, en place) | Hero d'accueil | Shader + carte de croissance, voir ci-dessous |
 | **Montagne** (en place) | Section noire après la plongée (Depths) | Modèle GLB exporté de Blender + shader maison, flocons en shader, voir « La montagne » |
 | **Descente en parapente** (en place) | Après le parcours des compétences (Depths) | Caméra sur une courbe au-dessus du relief, mer de nuages et flocons en shader, voir « La descente en parapente » |
+| **Remontée sous les nuages** (en place) | Après la page « Projets » (Depths) | Même couche de nuages vue d'en dessous, couloir à l'envers, voir « La remontée, sous les nuages » |
 | Encre qui se diffuse dans l'eau (volume 3D) | À placer | Shader de fluide ou de bruit volumétrique (Three.js / React Three Fiber) |
 | **Curseur d'encre** (en place) | Global (niveau Complet, souris) | Rond + petite traînée, shaders maison, voir « Le curseur d'encre » |
 | **Nom écrit à l'encre** (en place) | Accueil | Texte en texture + shader, voir « L'arrivée sur l'accueil » |
@@ -198,32 +199,26 @@ Une fois toutes les compétences explorées, on **monte au sommet** puis on **d�
 
 - **Vrai HTML** (`Projects.tsx`), pas de redessin en WebGL, pour des liens cliquables et un texte net. À partir de `PAGE_AT` (98,5 % de la descente, où l'écran est blanc à coup sûr), `MountainView` cesse de dessiner la scène et découvre la page, **dans la même image**.
 - **Écriture** : un masque au bord irrégulier (`public/ink/front.svg`, classe `ink-writing`) passe sur chaque élément `[data-ink-write]`, dans l'ordre de lecture, et les filets `[data-ink-line]` se tirent, en `durations.projectsWrite` (1,2 s). Une seule fois : la page reste écrite.
-- **Coup de frein** à l'arrivée, comme pour les compétences. La page termine le site pour l'instant.
+- **Coup de frein** à l'arrivée, comme pour les compétences. En continuant, on quitte la page vers la remontée.
 - **Survol et clavier** : un trait de pinceau souligne le nom (`ink-underline`, `public/ink/stroke.svg`). Toute la ligne est cliquable et ouvre `/projets/<slug>`.
 - **Retour** : `/#projets` (`src/lib/projectsPage.ts`) saute l'arrivée et se place directement sur la page, déjà écrite. Le clic sur un projet inscrit cette adresse dans l'historique : le bouton « précédent » y ramène aussi.
 - **Niveaux** : identique en Complet et Allégé ; en Statique et sans JS, une section à la suite de la vue depuis le sommet.
 
 La **page d'un projet** est une page papier sans 3D : grand titre, résumé, chiffres, puis titres à gauche et textes à droite.
 
-#### La suite du parcours (à venir)
+#### La remontée, sous les nuages
 
-> Statut : **ordre validé par Louis**, seules les étapes 1 et 2 sont construites. Les détails (longueurs de scroll, contenu, rendu sous les nuages) restent à définir.
+Après la page « Projets », on ressort **sous** la mer de nuages et on **remonte par le couloir de la descente, en sens inverse** (demandé par Louis : pas de spirale autour du pic), jusqu'à entrer dans le nuage qui cache le sommet : **nouvelle page blanche**. Même épinglage, `ASCENT_SCROLL` = 500 % d'écran, piloté au scroll dans les deux sens. Progression `a` (`depthsScene.ascent`) :
 
-Après la descente en parapente, le parcours continue autour de la **même mer de nuages** :
+1. **Départ** (0 → 8 %, `ASCENT_LEAVE`) : le texte « Projets » s'élève et s'efface, il ne reste que le papier. Pendant que l'écran est blanc, la couche de nuages passe de `CLOUD_TOP` (2,6) à `CEILING_TOP` (8,6), sans que cela se voie : à sa hauteur d'origine, il ne resterait presque rien à remonter dessous ;
+2. **Sortie par le bas** : la caméra sort du plafond au large, côté vallée, la brume s'ouvre sur toute la montagne, le sommet coupé par les nuages. Elle plonge vers la vallée, vite, puis ralentit (`ascentDistance`) ;
+3. **Remontée** : le couloir à l'envers, à moins d'une unité de la paroi par endroits. Le regard vise toujours l'axe du pic et ne fait que se lever : ni virage, ni roulis ;
+4. **Entrée dans le nuage** : le blanc monte sur la dernière demi-unité sous le plafond, et l'écran est blanc à coup sûr à 97 % (`ASCENT_PAGE_AT`), avec un coup de frein. La page est **vide pour l'instant** : elle portera À propos, puis Contact ([12-textes.md](12-textes.md)).
 
-1. **Traversée du nuage** (en place) : la caméra pique dans la mer de nuages et l'écran devient la page blanche (voir « La descente en parapente », étape 4).
-2. **Section dans le nuage** (en place, voir plus haut) : la section **Projets** s'écrit **sur la page blanche du nuage**, on est à l'intérieur. Textes dans [12-textes.md](12-textes.md) (projets 2 et 3 à fournir).
-3. **Sortie du nuage par le bas** : la section finie, on continue de descendre et on ressort **sous** la mer de nuages. Le blanc s'ouvre et laisse voir le bas de la montagne. Vu d'en dessous, la mer de nuages fait un **plafond** qui coupe la montagne et **cache le sommet** (c'est la même couche, pas une nouvelle).
-4. **Remontée vers le sommet** : la caméra **remonte en longeant la paroi au plus près**, comme la montée actuelle (spirale autour du pic, à ~2 unités du relief, caméra sans tangage, horizon droit).
-5. **Retraversée du nuage** : en montant, la caméra passe à travers le plafond de nuages qui cache le sommet, et l'écran redevient **une page toute blanche**. Cette dernière page blanche, au sommet, porte **À propos**, puis **Contact** juste après (textes dans [12-textes.md](12-textes.md)).
-
-Points encore ouverts :
-
-- Rendu sous les nuages : lumière (le dessous de la couche est-il sombre, encré ?), fond (noir comme le reste de la montagne ou papier ?), flocons ou pluie.
-- Le dessous de la mer de nuages n'existe pas encore : aujourd'hui la couche n'est dessinée et calculée (`cloudEntry()`) que pour une caméra qui arrive par le dessus. Il faudra gérer la sortie par le bas et l'entrée par le dessous, en gardant `src/shaders/clouds.ts` et `src/lib/clouds.ts` identiques.
-- Longueur de chaque étape (en écrans de scroll), et si tout reste dans le même épinglage que les compétences et la descente.
-- Côté de la montagne par lequel on remonte (même face que la montée actuelle ou une autre).
-- Niveaux Allégé (moins de tranches de nuages, comme aujourd'hui) et Statique / sans JS (probablement une image de la montagne vue sous le plafond de nuages, puis les sections à la suite sur papier).
+- **Plafond** : c'est la même couche (`Clouds.tsx`, `uBelow`), retournée (les dômes pendent), sans trou (`CEILING_FILL`) et sombre comme un lavis d'encre. La matière du lavis est calculée une fois par image dans la carte de relief (canal `g`), pas dans chaque tranche : 28 → 60 images/s sur un M2. Le blanc suit `ceilingEntry()` (`src/lib/clouds.ts`), calé sur le même relief.
+- **Pied de la montagne** : la mer de nuages ne le cache plus, son fondu dans le noir descend donc plus bas (`BASE_FADE_ASCENT`).
+- **Trajet** : `ASCENT` dans `src/lib/flight.ts`, vérifié par `pnpm mountain:flight` (marge minimale ~1,2 unité).
+- **Niveaux** : Complet et Allégé jouent la remontée (nuages et flocons allégés comme pour la descente) ; en Statique et sans JS, elle n'existe pas : la page s'arrête après « Projets », tant que la dernière page est vide.
 
 ### Alternance encre / papier
 

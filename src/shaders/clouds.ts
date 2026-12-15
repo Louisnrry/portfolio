@@ -6,6 +6,9 @@
  * image dans une texture (cloudsHeight*), puis une pile de plans horizontaux, du bas de
  * la couche au dessus (CLOUD_TOP), le lit : chaque plan est opaque là où le nuage
  * dépasse sa hauteur. Vus de loin comme au ras, on voit des dômes avec leur relief.
+ *
+ * Remontée (uBelow) : la même couche, vue d'en dessous, sert de plafond. Elle est
+ * retournée (les dômes pendent), sans trou, et sombre comme un lavis d'encre.
  */
 
 const cloudNoise = /* glsl */ `
@@ -59,6 +62,7 @@ precision highp float;
 uniform float uTime;
 uniform float uHalf;       // la texture couvre [-uHalf, uHalf]² au sol (monde)
 uniform int uOctaves;
+uniform float uBelow;      // 1 = plafond vu d'en dessous : matière du lavis en plus (g)
 
 varying vec2 vUv;
 
@@ -70,13 +74,17 @@ void main() {
   float n = cloudFbm(p, uOctaves);
   float billow = cloudFbm(p * 2.7 + 5.0, 3);
   float h = smoothstep(0.2, 0.72, n) * (0.68 + 0.45 * billow);
-  gl_FragColor = vec4(h, 0.0, 0.0, 1.0);
+  // Lavis du plafond : calculé ici une fois par image, pas dans chaque tranche
+  float grain = 0.0;
+  if (uBelow > 0.5) grain = cloudFbm(p * 5.0 + cloudFbm(p * 3.2, 3) * 1.5, 5);
+  gl_FragColor = vec4(h, grain, 0.0, 1.0);
 }
 `;
 
 export const cloudsVertexShader = /* glsl */ `
 uniform float uLayers;
 uniform float uThickness;
+uniform float uBelow;        // 1 = plafond vu d'en dessous
 
 varying vec3 vWorld;
 varying float vLayer;
@@ -87,7 +95,9 @@ void main() {
   vLayer = layer;
   vec3 p = position;
   // Plan couché (rotation de -90° autour de x) : z local = hauteur dans le monde
-  p.z -= uThickness * (1.0 - layer);
+  // Vu d'en dessous, la pile est retournée : la dernière tranche dessinée reste la plus
+  // proche de la caméra
+  p.z -= uThickness * mix(1.0 - layer, layer, uBelow);
   vec4 world = modelMatrix * vec4(p, 1.0);
   vWorld = world.xyz;
   gl_Position = projectionMatrix * viewMatrix * world;
@@ -109,6 +119,8 @@ uniform float uLayers;
 uniform float uOpacity;
 uniform vec3 uPaper;       // sRGB
 uniform vec3 uCamera;
+uniform float uBelow;      // 1 = plafond vu d'en dessous
+uniform float uFill;       // plafond : épaisseur minimale (aucun trou)
 uniform vec2 uSun;         // direction du soleil au sol (monde, normalisée)
 
 varying vec3 vWorld;
@@ -121,12 +133,15 @@ float heightAt(vec2 xz) {
 }
 
 void main() {
+  // Plafond : sans trou, ses tranches du haut sont toujours cachées par celles du bas
+  if (uBelow > 0.5 && vLayer < 0.4) discard;
   // Au loin, la mer de nuages se perd dans le noir ; tout près, elle s'ouvre
   float far = 1.0 - smoothstep(14.0, 36.0, length(vWorld.xz));
   float near = smoothstep(0.05, 0.3, length(vWorld - uCamera));
   if (far * near * uOpacity <= 0.0) discard;
 
   float h = heightAt(vWorld.xz);
+  h = mix(h, uFill + (1.0 - uFill) * h, uBelow);
   // De près, un grain de relief plus fin que la texture
   float close = 1.0 - smoothstep(1.0, 6.0, distance(vWorld, uCamera));
   if (close > 0.0) h += (cloudNoise(vWorld.xz * 2.4) - 0.5) * 0.12 * close * step(0.02, h);
@@ -146,8 +161,16 @@ void main() {
 #ifdef SHADOWS
   // Ombre des dômes voisins, côté opposé au soleil
   float blocker = heightAt(vWorld.xz + uSun * 1.1);
-  lit *= 1.0 - 0.3 * smoothstep(vLayer + 0.05, vLayer + 0.35, blocker);
+  lit *= 1.0 - 0.3 * (1.0 - uBelow) * smoothstep(vLayer + 0.05, vLayer + 0.35, blocker);
 #endif
+
+  // Dessous : lavis d'encre, plus sombre là où le nuage est épais, plus clair où il est fin
+  // (matière plus fine que la carte, pour que le plafond ne soit jamais un aplat)
+  if (uBelow > 0.5) {
+    float grain = texture2D(uHeight, vWorld.xz / (2.0 * uHalf) + 0.5).g;
+    float thick = clamp(h + (grain - 0.48) * 0.9, 0.0, 1.0);
+    lit = mix(0.5, 0.09, smoothstep(0.5, 1.0, thick)) * mix(0.8, 1.15, vLayer);
+  }
 
   float alpha = inside * mix(0.85, 0.6, vLayer) * far * near * uOpacity;
   if (alpha < 0.004) discard;

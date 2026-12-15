@@ -37,8 +37,8 @@
 - [x] Descente en parapente après les compétences : montée au sommet, descente du couloir à la première personne, mer de nuages qui finit en page blanche (voir [05-design](05-design.md#la-descente-en-parapente))
 - [x] Section **Projets** dans le nuage, sur la page blanche (voir [05-design](05-design.md#la-page--projets--dans-le-nuage))
 - [ ] Projets 2 et 3, et visuels du projet 1
-- [ ] Sortie du nuage par le bas : la mer de nuages vue d'en dessous, en plafond qui cache le sommet
-- [ ] Remontée le long de la paroi jusqu'au sommet, retraversée du nuage, page toute blanche : **À propos**, puis **Contact**
+- [x] Sortie du nuage par le bas et remontée du couloir de la descente jusqu'à la page blanche du sommet (voir [05-design](05-design.md#la-remontée-sous-les-nuages))
+- [ ] Dernière page blanche, au sommet : **À propos**, puis **Contact**
 - [x] Textes des 5 compétences (dans le [back-office](11-back-office.md))
 - [ ] Prototype : encre qui se diffuse
 - [ ] Prototype : texte qui boit l'encre

@@ -1,4 +1,4 @@
-import { CLOUD_TOP } from "./flight";
+import { CEILING_TOP, CLOUD_TOP } from "./flight";
 
 /**
  * Mer de nuages en volume (descente en parapente) : même relief que la carte calculée
@@ -54,16 +54,21 @@ const smoothstep = (x: number, a: number, b: number) => {
   return t * t * (3 - 2 * t);
 };
 
+/** Hauteur du dôme (0 → 1) au point (x, z) du sol, à l'instant `time` (s). */
+function domeAt(x: number, z: number, time: number, octaves: number) {
+  const px = x * 0.22 + time * 0.012;
+  const py = z * 0.22 + time * 0.004;
+  const n = fbm(px, py, octaves);
+  const billow = fbm(px * 2.7 + 5, py * 2.7 + 5, 3);
+  return smoothstep(n, 0.2, 0.72) * (0.68 + 0.45 * billow);
+}
+
 /**
  * Hauteur (monde) du dessus du nuage au point (x, z) du sol, à l'instant `time` (s), ou
  * -Infinity s'il y a un trou à cet endroit.
  */
 export function cloudSurfaceAt(x: number, z: number, time: number, octaves: number) {
-  const px = x * 0.22 + time * 0.012;
-  const py = z * 0.22 + time * 0.004;
-  const n = fbm(px, py, octaves);
-  const billow = fbm(px * 2.7 + 5, py * 2.7 + 5, 3);
-  const h = smoothstep(n, 0.2, 0.72) * (0.68 + 0.45 * billow);
+  const h = domeAt(x, z, time, octaves);
   if (h < HOLE) return -Infinity;
   return CLOUD_TOP - CLOUD_THICKNESS * (1 - h);
 }
@@ -83,4 +88,19 @@ export function cloudEntry(x: number, y: number, z: number, time: number, octave
   const deep =
     1 - smoothstep(y, CLOUD_TOP - CLOUD_THICKNESS * 0.65, CLOUD_TOP - CLOUD_THICKNESS * 0.5);
   return Math.max(inside, deep);
+}
+
+/** Remontée : épaisseur minimale du plafond (0 → 1), sans trou, pour cacher le sommet. */
+export const CEILING_FILL = 0.5;
+/** Brume sous le plafond (unités) : le blanc monte en l'approchant, sans éclair. */
+const MIST = 0.5;
+
+/**
+ * Remontée : présence dans le plafond de nuages (0 → 1) pour une caméra en (x, y, z). La
+ * couche est la même, mais ses dômes pendent vers le bas (shaders/clouds.ts, uBelow).
+ */
+export function ceilingEntry(x: number, y: number, z: number, time: number, octaves: number) {
+  const dome = CEILING_FILL + (1 - CEILING_FILL) * domeAt(x, z, time, octaves);
+  const bottom = CEILING_TOP - CLOUD_THICKNESS * Math.min(1, dome);
+  return smoothstep(y, bottom - MIST, bottom + ENTER);
 }

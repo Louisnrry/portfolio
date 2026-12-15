@@ -5,15 +5,15 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { MathUtils, Vector3, type Group, type PerspectiveCamera as Camera } from "three";
 
-import { cloudEntry } from "@/lib/clouds";
+import { ceilingEntry, cloudEntry } from "@/lib/clouds";
 import { depthsScene } from "@/lib/depths";
-import { PAGE_AT } from "@/lib/flight";
+import { ASCENT_LEAVE, ASCENT_PAGE_AT, PAGE_AT } from "@/lib/flight";
 import { heroZoom, ZOOM_BLACK } from "@/lib/intro";
 import { r3f } from "@/lib/r3fTunnel";
 import { PATCHES, TOUR_START } from "@/lib/skillsTour";
 
 import { Clouds, Whiteout } from "./Clouds";
-import { flightPose, type FlightPose } from "./flightCamera";
+import { ascentPose, flightPose, type FlightPose } from "./flightCamera";
 import { MountainMesh } from "./MountainMesh";
 import { usePageTextures } from "./pageTextures";
 import { SkillPage } from "./SkillPage";
@@ -154,7 +154,9 @@ function SceneController({
     // Page « Projets » (HTML, sous le canvas) : dans le nuage, l'écran est uniformément
     // papier ; la scène n'est plus dessinée et laisse voir la page, sur le même papier.
     // Les deux changent dans la même image : le relais est invisible
-    const onProjects = scene.inDepths && scene.flight.f >= PAGE_AT;
+    const { a } = scene.ascent;
+    const ascending = a >= ASCENT_LEAVE;
+    const onProjects = scene.inDepths && scene.flight.f >= PAGE_AT && !ascending;
     const projects = projectsRef.current;
     if (projects) {
       projects.style.opacity = onProjects ? "1" : "0";
@@ -176,12 +178,17 @@ function SceneController({
     scene.flight.angle = angle;
 
     // Caméra : de la vue d'ensemble à la pose du patch (page plein écran), en plongée,
-    // puis, après le parcours, la descente en parapente
+    // puis, après le parcours, la descente en parapente et la remontée
     const camera = state.camera as Camera;
     const patch = PATCHES[tour.active];
     const { flight } = scene;
     let fov = scene.fov;
-    if (flight.f > 0) {
+    if (ascending) {
+      ascentPose((a - ASCENT_LEAVE) / (1 - ASCENT_LEAVE), angle, pose);
+      camera.position.copy(pose.position);
+      lookAt.copy(pose.lookAt);
+      fov = pose.fov;
+    } else if (flight.f > 0) {
       flightPose(flight.f, angle, CAMERA_POSITION, CAMERA_TARGET, scene.fov, pose);
       camera.position.copy(pose.position);
       lookAt.copy(pose.lookAt);
@@ -206,9 +213,13 @@ function SceneController({
       camera.fov = fov;
       camera.updateProjectionMatrix();
     }
-    // Page blanche : dès que la caméra entre dans la mer de nuages
+    // Page blanche : dès que la caméra entre dans la mer de nuages (ou, en remontant, dans
+    // le plafond qui cache le sommet)
     const { x, y, z } = camera.position;
-    flight.whiteout = flight.f > 0 ? cloudEntry(x, y, z, state.clock.elapsedTime, cloudOctaves) : 0;
+    const time = state.clock.elapsedTime;
+    if (a >= ASCENT_PAGE_AT) flight.whiteout = 1;
+    else if (ascending) flight.whiteout = ceilingEntry(x, y, z, time, cloudOctaves);
+    else flight.whiteout = flight.f > 0 ? cloudEntry(x, y, z, time, cloudOctaves) : 0;
   });
 
   return (

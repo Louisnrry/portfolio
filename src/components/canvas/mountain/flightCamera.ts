@@ -1,6 +1,15 @@
 import { CatmullRomCurve3, MathUtils, Vector3 } from "three";
 
-import { CLIMB, CLIMB_END, DESCENT, DROP, flightDistance, SUMMIT } from "@/lib/flight";
+import {
+  ASCENT,
+  ascentDistance,
+  CLIMB,
+  CLIMB_END,
+  DESCENT,
+  DROP,
+  flightDistance,
+  SUMMIT,
+} from "@/lib/flight";
 
 /**
  * Caméra de la descente en parapente : trajet de src/lib/flight.ts, du point de vue
@@ -230,5 +239,32 @@ function finish(f: number, baseFov: number, out: FlightPose) {
   out.fov =
     MathUtils.lerp(baseFov, FLIGHT_FOV, MathUtils.smoothstep(f, 0.02, CLIMB_END * 0.8)) +
     FOV_BOOST * Math.pow(MathUtils.smoothstep(f, DROP, 1), 1.5);
+  return out;
+}
+
+/** Hauteur visée sur l'axe du pic : à mi-pente en sortant du nuage, puis là où il le cache. */
+const ASCENT_LOOK_LOW = 4.8;
+const ASCENT_LOOK_HIGH = 8;
+/** Trajet de la remontée, dans le repère de l'objet (il ne dépend d'aucune rotation). */
+const ascentCurve = new CatmullRomCurve3(
+  ASCENT.map((p) => new Vector3(...p)),
+  false,
+  "centripetal",
+);
+ascentCurve.arcLengthDivisions = 2000;
+
+/**
+ * Pose de la caméra pendant la remontée (t : 0 → 1, de la sortie du nuage au sommet). Le
+ * regard vise toujours l'axe du pic : il ne fait que se lever, sans virage ni roulis.
+ */
+export function ascentPose(t: number, angle: number, out: FlightPose) {
+  ascentCurve.getPointAt(ascentDistance(t), out.position).applyAxisAngle(UP, angle);
+  const height = MathUtils.lerp(
+    ASCENT_LOOK_LOW,
+    ASCENT_LOOK_HIGH,
+    MathUtils.smootherstep(t, 0.1, 0.9),
+  );
+  out.lookAt.set(SUMMIT[0], height, SUMMIT[2]).applyAxisAngle(UP, angle);
+  out.fov = FLIGHT_FOV;
   return out;
 }

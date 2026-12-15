@@ -16,9 +16,9 @@ Le scroll est **l'élément central de la navigation** : le visiteur ne fait pas
  ↓ vertical      Dans le noir : la montagne (apparue dans le point du « i »), qui tourne lentement, et ses flocons (en place, voir 05-design.md)
  ↓ épinglé       Compétences : plongées successives dans 5 patchs de neige, une page blanche écrite à l'encre par compétence (en place, 9,5 écrans de scroll, démarre dès la fin de la plongée, coup de frein à chaque page, voir 05-design.md « Le parcours des compétences »)
  ↓ épinglé       Descente en parapente : montée au sommet, puis on dévale le couloir à la première personne (caméra sans tangage) jusqu'à raser les nuages, et le papier se referme en page blanche (en place, 9,6 écrans de scroll, même épinglage, rotation de caméra régulière, voir 05-design.md « La descente en parapente »)
- ↓ épinglé       Dans le nuage : page « Projets » écrite sur la page blanche (en place, coup de frein, fin du site pour l'instant, voir 05-design.md « La page « Projets », dans le nuage »)
- ↓ à définir     Sortie du nuage par le bas : la mer de nuages fait un plafond qui cache le sommet (à faire)
- ↓ à définir     Remontée le long de la paroi jusqu'au plafond de nuages, retraversée, page toute blanche : À propos, puis Contact (à faire)
+ ↓ épinglé       Dans le nuage : page « Projets » écrite sur la page blanche (en place, coup de frein, voir 05-design.md « La page « Projets », dans le nuage »)
+ ↓ épinglé       Remontée : sortie sous les nuages, puis le couloir de la descente à l'envers jusqu'au plafond qui cache le sommet (en place, 5 écrans, même épinglage, voir 05-design.md « La remontée, sous les nuages »)
+ ↓ épinglé       Au sommet, dans le nuage : page blanche (en place, coup de frein, vide et fin du site pour l'instant ; À propos, puis Contact à faire)
 ```
 
 > Les textes de chaque étape sont dans [12-textes.md](12-textes.md).
@@ -63,7 +63,7 @@ Le scroll horizontal épinglé est plus délicat au doigt. Règles :
 - Ne jamais changer brutalement la vitesse de scroll ni bloquer le scroll (pas de « scroll-jacking » qui empêche d'avancer).
   - **Exception, demandée par Louis** :
   - pendant l'arrivée sur l'accueil (Complet / Allégé), le scroll est bloqué jusqu'à ce que « Louis Nourry » soit entièrement écrit (~5 s, une sécurité débloque si une fleur ne signale jamais sa fin). Le blocage est demandé via `src/lib/scrollLock.ts` et appliqué par `SmoothScroll` (`lenis.stop()`, avec retour en haut de page). Jamais en niveau Statique.
-  - à l'arrivée sur chaque page blanche (compétences et projets), en descendant (Complet / Allégé), un **coup de frein** coupe l'élan : le scroll est calé sur la page et bloqué 0,15 s, puis la fin de l'élan du même geste (inertie du trackpad) est ignorée, 1,5 s au plus ; un nouveau geste (après 80 ms de silence, ou plus fort que le précédent) repart aussitôt. `brakeScroll(y)` et `swallowWheel` dans `src/lib/scrollLock.ts`, appliqués par `SmoothScroll` (`lenis.scrollTo(y)` puis `lenis.stop()`, et option `virtualScroll` de Lenis). Jamais en niveau Statique.
+  - à l'arrivée sur chaque page blanche (compétences, projets et sommet), en avançant (Complet / Allégé), un **coup de frein** coupe l'élan : le scroll est calé sur la page et bloqué 0,15 s, puis la fin de l'élan du même geste (inertie du trackpad) est ignorée, 1,5 s au plus ; un nouveau geste (après 80 ms de silence, ou plus fort que le précédent) repart aussitôt. `brakeScroll(y)` et `swallowWheel` dans `src/lib/scrollLock.ts`, appliqués par `SmoothScroll` (`lenis.scrollTo(y)` puis `lenis.stop()`, et option `virtualScroll` de Lenis). Jamais en niveau Statique.
 - Le zoom navigateur et le redimensionnement de la fenêtre doivent fonctionner : `ScrollTrigger.refresh()` après chargement des polices et des images.
 
 ## Performance

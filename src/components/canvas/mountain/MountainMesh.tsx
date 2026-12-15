@@ -10,6 +10,7 @@ import {
   NoColorSpace,
   PerspectiveCamera,
   RepeatWrapping,
+  Vector2,
   Vector3,
   type Mesh,
   type ShaderMaterial,
@@ -17,6 +18,7 @@ import {
 } from "three";
 
 import { depthsScene } from "@/lib/depths";
+import { ASCENT_LEAVE } from "@/lib/flight";
 import { PATCHES } from "@/lib/skillsTour";
 import { colors, hexToRgb01 } from "@/lib/tokens";
 import { mountainFragmentShader, mountainVertexShader } from "@/shaders/mountain";
@@ -83,6 +85,11 @@ type Props = {
   pages: RefObject<(Texture | null)[]>;
 };
 
+/** Fondu de la base dans le noir du fond (hauteurs, coordonnées de l'objet). */
+const BASE_FADE = [0.4, 3.4] as const;
+/** Remontée : plus de mer de nuages sur le pied, on éclaire la vallée plus bas. */
+const BASE_FADE_ASCENT = [0.3, 2.4] as const;
+
 /** La montagne, avec le matériau Blender refait en shader. Doit vivre dans une <View>. */
 export function MountainMesh({ full, pages }: Props) {
   const files = mountainFiles(full);
@@ -127,6 +134,7 @@ export function MountainMesh({ full, pages }: Props) {
       uSun: { value: SUN },
       uFill: { value: FILL },
       uLight: { value: 0 },
+      uBase: { value: new Vector2(...BASE_FADE) },
       uWhiten: { value: 0 },
       uPageMatrix: { value: PATCHES.map(() => new Matrix4()) },
       uPageEye: { value: PATCHES.map(() => new Vector3()) },
@@ -143,6 +151,7 @@ export function MountainMesh({ full, pages }: Props) {
     if (!material) return;
     const u = material.uniforms as typeof uniforms;
     u.uLight.value = depthsScene.light * depthsScene.visible;
+    u.uBase.value.fromArray(depthsScene.ascent.a >= ASCENT_LEAVE ? BASE_FADE_ASCENT : BASE_FADE);
     updateFrameUniforms(u, state.gl);
 
     // Projecteurs : même champ (hors élargissement de la descente) et même format que la

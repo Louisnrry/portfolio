@@ -55,6 +55,7 @@ uniform vec3 uInk;          // fond (linéaire)
 uniform vec3 uSun;          // direction vers le soleil
 uniform vec3 uFill;         // direction vers la lumière d'appoint
 uniform float uLight;       // éclairage : assombrie dans le point, 1 dans le noir
+uniform vec2 uBase;         // fondu de la base dans le noir : de y = x à y = y
 uniform vec3 uPaper;        // couleur des pages (linéaire)
 uniform float uWhiten;      // fin de plongée : toute la neige à l'écran blanchit jusqu'au papier
 
@@ -239,7 +240,7 @@ void main() {
   vec3 lit = albedo * light;
 
   // 6. La base se fond dans le noir du fond
-  float fade = smoothstep(0.4, 3.4, vObject.y);
+  float fade = smoothstep(uBase.x, uBase.y, vObject.y);
   vec3 color = mix(uInk, lit, fade);
 
   // 7. Fin de plongée : la neige, qui remplit alors l'écran, blanchit d'un bloc

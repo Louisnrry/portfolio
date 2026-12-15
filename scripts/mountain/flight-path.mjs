@@ -7,7 +7,7 @@
 // (-0,6 ; -0,9). Tous les départs proches convergent vers la même vallée, plein ouest.
 import { CatmullRomCurve3, Vector3 } from "three";
 
-import { CLIMB, CLOUD_TOP, DESCENT, SUMMIT } from "../../src/lib/flight.ts";
+import { ASCENT, CLIMB, CLOUD_TOP, DESCENT, SUMMIT } from "../../src/lib/flight.ts";
 import { PATCHES } from "../../src/lib/skillsTour.ts";
 import { heightmap } from "./heightmap.mjs";
 
@@ -57,3 +57,23 @@ for (let i = 0; i <= n; i++) {
   }
 }
 console.log(`marge minimale ${minClear.toFixed(2)}, relief le plus proche ${minNear.toFixed(2)}`);
+
+// Remontée : mêmes mesures le long de ASCENT
+const ascent = new CatmullRomCurve3(
+  ASCENT.map((p) => new Vector3(...p)),
+  false,
+  "centripetal",
+);
+console.log(`\nremontée, longueur ${ascent.getLength().toFixed(1)}`);
+let ascentClear = Infinity;
+for (let i = 0; i <= 200; i++) {
+  const p = ascent.getPointAt(i / 200);
+  const clear = p.y - map.sample(p.x, p.z);
+  ascentClear = Math.min(ascentClear, clear);
+  if (i % 10 === 0 || clear < 0.4) {
+    console.log(
+      `${(i / 200).toFixed(3)}  (${p.x.toFixed(2)}, ${p.y.toFixed(2)}, ${p.z.toFixed(2)})  marge ${clear.toFixed(2)}  relief à ${nearest(p).toFixed(2)}`,
+    );
+  }
+}
+console.log(`marge minimale de la remontée ${ascentClear.toFixed(2)}`);

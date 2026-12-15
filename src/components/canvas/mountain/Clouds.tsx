@@ -4,13 +4,14 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import {
   ClampToEdgeWrapping,
+  DoubleSide,
   HalfFloatType,
   LinearFilter,
   MathUtils,
   Mesh,
   OrthographicCamera,
   PlaneGeometry,
-  RedFormat,
+  RGFormat,
   Scene,
   ShaderMaterial,
   Vector2,
@@ -21,8 +22,8 @@ import {
 } from "three";
 
 import { depthsScene } from "@/lib/depths";
-import { CLOUD_THICKNESS } from "@/lib/clouds";
-import { CLOUD_TOP } from "@/lib/flight";
+import { CEILING_FILL, CLOUD_THICKNESS } from "@/lib/clouds";
+import { ASCENT_LEAVE, CEILING_TOP, CLOUD_TOP } from "@/lib/flight";
 import { colors, hexToRgb01 } from "@/lib/tokens";
 import {
   cloudsFragmentShader,
@@ -54,7 +55,7 @@ class CloudsHeight {
   constructor(size: number, octaves: number) {
     this.target = new WebGLRenderTarget(size, size, {
       type: HalfFloatType,
-      format: RedFormat,
+      format: RGFormat,
       minFilter: LinearFilter,
       magFilter: LinearFilter,
       wrapS: ClampToEdgeWrapping,
@@ -68,6 +69,7 @@ class CloudsHeight {
         uTime: { value: 0 },
         uHalf: { value: HALF },
         uOctaves: { value: octaves },
+        uBelow: { value: 0 },
       },
       depthTest: false,
       depthWrite: false,
@@ -77,7 +79,8 @@ class CloudsHeight {
     this.scene.add(quad);
   }
 
-  update(renderer: WebGLRenderer, time: number) {
+  update(renderer: WebGLRenderer, time: number, below: boolean) {
+    this.material.uniforms.uBelow.value = below ? 1 : 0;
     this.material.uniforms.uTime.value = time;
     const previous = renderer.getRenderTarget();
     renderer.setRenderTarget(this.target);
@@ -107,7 +110,8 @@ type Props = {
  * Mer de nuages couleur papier, en volume, dans les vallées, pendant la descente en
  * parapente. Une pile de plans horizontaux (un seul appel de dessin, instancié) sous
  * CLOUD_TOP lit le relief des nuages : la montagne la perce, et elle cache le pied, déjà
- * fondu dans le noir. Doit vivre dans la <View> de la montagne, hors du groupe qui tourne.
+ * fondu dans le noir. Pendant la remontée, la même couche est près du sommet (CEILING_TOP)
+ * et vue d'en dessous : elle change de place pendant que l'écran est blanc. Doit vivre dans la <View> de la montagne, hors du groupe qui tourne.
  */
 export function Clouds({ octaves, layers, resolution, shadows }: Props) {
   const meshRef = useRef<InstancedMesh>(null);
@@ -126,6 +130,8 @@ export function Clouds({ octaves, layers, resolution, shadows }: Props) {
       uPaper: { value: hexToRgb01(colors.paper) },
       uCamera: { value: new Vector3() },
       uSun: { value: SUN_GROUND },
+      uBelow: { value: 0 },
+      uFill: { value: CEILING_FILL },
     }),
     [height, layers],
   );
@@ -141,8 +147,11 @@ export function Clouds({ octaves, layers, resolution, shadows }: Props) {
       depthsScene.visible;
     mesh.visible = opacity > 0;
     if (!mesh.visible) return;
-    height.update(state.gl, state.clock.elapsedTime);
     const u = material.uniforms as typeof uniforms;
+    const below = depthsScene.ascent.a >= ASCENT_LEAVE;
+    height.update(state.gl, state.clock.elapsedTime, below);
+    mesh.position.y = below ? CEILING_TOP : CLOUD_TOP;
+    u.uBelow.value = below ? 1 : 0;
     u.uOpacity.value = opacity;
     u.uCamera.value.copy(state.camera.position);
   });
@@ -165,6 +174,7 @@ export function Clouds({ octaves, layers, resolution, shadows }: Props) {
         uniforms={uniforms}
         vertexShader={cloudsVertexShader}
         fragmentShader={cloudsFragmentShader}
+        side={DoubleSide}
         transparent
         depthWrite={false}
       />

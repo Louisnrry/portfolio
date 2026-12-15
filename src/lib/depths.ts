@@ -22,6 +22,8 @@ import { PATCHES } from "./skillsTour";
  *   - f        : progression, écrite par Depths au scroll (0 → 1) ;
  *   - whiteout : entrée dans les nuages (0 → 1, page blanche), calculée par MountainView ;
  *   - angle    : rotation de la montagne pendant la descente, écrite par MountainView.
+ * - ascent : remontée après la page « Projets » (src/lib/flight.ts, ASCENT) :
+ *   - a : progression, écrite par Depths au scroll (0 → 1).
  * - fov : champ vertical de base de la caméra (sans l'élargissement de la vitesse), lu
  *   par les projecteurs des pages.
  */
@@ -42,4 +44,5 @@ export const depthsScene = {
     reveal: PATCHES.map(() => ({ value: 0, started: false })),
   },
   flight: { f: 0, whiteout: 0, angle: 0 },
+  ascent: { a: 0 },
 };
