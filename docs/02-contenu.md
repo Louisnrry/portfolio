@@ -11,13 +11,13 @@
 /404             → Page introuvable
 ```
 
-« Projets » et « À propos » sont des **étapes du parcours de l'accueil**, pas des pages à part. « Contact » a sa page, où mènent le menu de l'arrivée et la dernière phrase d'« À propos ».
+« Projets » et « À propos » sont des **étapes du parcours de l'accueil**, pas des pages à part. « Contact » a sa page, où mènent le menu et la dernière phrase d'« À propos ».
 
 ## Accueil
 
 Dans l'ordre du scroll (voir [10-scroll.md](10-scroll.md)) :
 
-1. **Arrivée** : nom, fleurs et mention « · création d'automatisations · » sous le nom (`site.title`, dans `src/data/site.ts`). En haut à droite, le menu : « Mes compétences », « Mes projets » (`site.nav`) et le bouton noir « Me contacter » (`contact.cta`). Il n'est visible que sur cet écran. En bas, en petit : « Scroll to explore » (`site.scrollHint`)
+1. **Arrivée** : nom, fleurs et mention « · création d'automatisations · » sous le nom (`site.title`, dans `src/data/site.ts`). En haut à droite, le menu : « Mes compétences », « Mes projets » (`site.nav`) et le bouton noir « Me contacter » (`contact.cta`). Sur l'accueil, il n'est visible que sur cet écran ; il est aussi sur les pages de projet et sur `/contact`. En bas, en petit : « Scroll to explore » (`site.scrollHint`)
 2. **Compétences** : 5 compétences (titre + court paragraphe) écrites sur la neige de la montagne, dans `src/data/skills.json`, modifiables depuis le [back-office](11-back-office.md) (voir [05-design.md](05-design.md), « Le parcours des compétences »)
 3. **Projets** : sur la page blanche **dans le nuage**, en descendant. 3 projets numérotés : nom, une phrase, un chiffre fort, lien « Voir le projet ». Seul le premier est rédigé, les deux autres affichent « À venir »
 4. **À propos** : sur la dernière page blanche, au sommet

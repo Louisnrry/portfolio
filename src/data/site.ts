@@ -9,7 +9,7 @@ export const site = {
   /** Invitation à scroller, en bas de l’écran d’arrivée (Hero). En anglais, choix de Louis. */
   scrollHint: "Scroll to explore",
   description: "Portfolio de Louis Nourry.",
-  /** Menu de l'arrivée (HeroNav), de gauche à droite ; le bouton de contact vient après. */
+  /** Menu (SiteNav), de gauche à droite ; le bouton de contact vient après. */
   nav: [
     { prefix: "Mes", label: "compétences", href: "#competences" },
     { prefix: "Mes", label: "projets", href: "#projets" },

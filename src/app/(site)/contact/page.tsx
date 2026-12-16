@@ -2,15 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ContactForm } from "@/components/sections/ContactForm";
+import { SiteNav } from "@/components/ui/SiteNav";
 import { contact } from "@/data/contact";
 import { CONTACT_HASH } from "@/lib/landing";
 
 export const metadata: Metadata = { title: "Contact", description: contact.intro };
 
-/** Page de contact : encre sur papier, sans scène 3D. On y arrive par la fin d'« À propos ». */
+/** Page de contact : encre sur papier, sans scène 3D. On y arrive par le menu ou la fin d'« À propos ». */
 export default function ContactPage() {
   return (
-    <article className="mx-auto max-w-[1500px] px-[8vw] pt-10 pb-28">
+    <article className="mx-auto max-w-[1500px] px-[8vw] pt-24 pb-28 sm:pt-8">
+      <SiteNav />
       <Link data-ink-water href={`/${CONTACT_HASH}`} className="text-lg">
         <span aria-hidden="true">← </span>
         <span className="ink-underline">Retour</span>

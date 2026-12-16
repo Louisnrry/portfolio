@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, type CSSProperties } from "react";
 
+import { SiteNav } from "@/components/ui/SiteNav";
 import flower from "@/data/flower.json";
 import { site } from "@/data/site";
 import { useEffectsLevel } from "@/hooks/useEffectsLevel";
@@ -22,7 +23,6 @@ import { setScrollLocked } from "@/lib/scrollLock";
 import { colors, durations } from "@/lib/tokens";
 
 import { HeroFlower } from "./HeroFlower";
-import { HeroNav } from "./HeroNav";
 
 const NameView = dynamic(() => import("@/components/canvas/name/NameView"), { ssr: false });
 
@@ -306,7 +306,7 @@ export function Hero() {
       aria-labelledby="hero-title"
       className="hero-section relative z-[1] grid min-h-svh place-items-center overflow-hidden bg-paper"
     >
-      <HeroNav ref={navRef} />
+      <SiteNav ref={navRef} className="hero-nav" />
       <div ref={zoomRef} className="relative">
         <div
           ref={stageRef}

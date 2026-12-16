@@ -2,7 +2,7 @@
  * Adresses qui ouvrent l'accueil directement à une étape du parcours : l'accueil saute
  * alors l'arrivée (Hero) et Depths s'y place. C'est le retour depuis la page d'un projet
  * (« Projets ») ou depuis la page de contact (dernière phrase d'« À propos »), et la cible
- * des liens du menu d'arrivée (HeroNav).
+ * des liens du menu (SiteNav).
  */
 export const SKILLS_HASH = "#competences";
 export const PROJECTS_HASH = "#projets";

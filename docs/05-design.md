@@ -68,11 +68,12 @@ Technique :
 - **Scroll bloqué pendant l'arrivée** (Complet / Allégé) : on ne peut pas scroller tant que le nom n'est pas entièrement écrit, pour ne pas déclencher la plongée dans le « i » avant la fin de l'intro (voir `docs/10-scroll.md`).
 - En développement, **R** rejoue toute l'arrivée.
 
-**Le menu** (`HeroNav.tsx`), en haut à droite, s'écrit à l'encre **en même temps que le nom**, après les fleurs (choix de Louis). Avant, il n'est ni cliquable ni atteignable au clavier :
+**Le menu** (`SiteNav.tsx`), en haut à droite, s'écrit à l'encre **en même temps que le nom**, après les fleurs (choix de Louis). Avant, il n'est ni cliquable ni atteignable au clavier :
 
 - De gauche à droite : « Mes compétences », « Mes projets » (texte noir sur papier, trait de pinceau au survol), puis « Me contacter » en **pilule noire**, l'élément mis en avant (choix de Louis). Sur petit écran, « Mes » est masqué à l'œil pour que tout tienne.
-- **Seulement à l'arrivée** (choix de Louis) : il s'efface au tout début de la plongée (`NAV_GONE`), puis n'est plus cliquable ni atteignable au clavier.
+- **Sur l'accueil, seulement à l'arrivée** (choix de Louis) : il s'efface au tout début de la plongée (`NAV_GONE`), puis n'est plus cliquable ni atteignable au clavier.
 - **Saut immédiat** vers la première compétence ou la page « Projets » (`requestStep`, `src/lib/landing.ts`) : l'arrivée en cours se termine d'un coup, le scroll se débloque, et le focus passe sur le titre de l'étape. « Me contacter » ouvre `/contact`.
+- **Pages de projet et `/contact`** : même menu, au même endroit, visible tout de suite. Les liens rouvrent l'accueil directement à l'étape (`/#competences`, `/#projets`). Sur petit écran, le lien de retour passe sous le menu.
 - **Statique et sans JS** : simples ancres `#competences` et `#projets`.
 
 **L'invitation à scroller** « Scroll to explore » (en anglais, choix de Louis), petite et centrée en bas de l'écran : elle s'écrit à l'encre avec le nom, donc lisible quand le scroll se débloque, puis s'efface avec le menu. En Statique et sans JS, elle est simplement affichée.

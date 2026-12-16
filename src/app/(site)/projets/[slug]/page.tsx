@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import * as runtime from "react/jsx-runtime";
 
+import { SiteNav } from "@/components/ui/SiteNav";
 import { readProject, projectSlugs } from "@/lib/projects";
 import { PROJECTS_HASH } from "@/lib/landing";
 
@@ -49,7 +50,8 @@ export default async function ProjectPage(props: Props) {
   const { default: Body } = await evaluate(body, runtime);
 
   return (
-    <article data-ink-water className="mx-auto max-w-[1500px] px-[8vw] pt-10 pb-28">
+    <article data-ink-water className="mx-auto max-w-[1500px] px-[8vw] pt-24 pb-28 sm:pt-8">
+      <SiteNav />
       <Link data-ink-water href={`/${PROJECTS_HASH}`} className="text-lg">
         <span aria-hidden="true">← </span>
         <span className="ink-underline">Projets</span>
