@@ -5,7 +5,7 @@
 | Texte | Où sur le site | Intégré |
 |-------|----------------|---------|
 | Menu | Toujours visible | Non |
-| Arrivée | Sous le nom | Non |
+| Arrivée | Sous le nom | Oui, dans une version plus récente (`src/data/site.ts`) |
 | Compétences | 5 pages de neige | Oui, dans une version plus récente (`src/data/skills.json`) |
 | Projets | Page blanche dans le nuage, en descendant | Oui (`content/projects/`) |
 | À propos | Dernière page blanche, au sommet | Oui, sauf formation, masquée (`src/data/about.ts`) |
@@ -18,7 +18,9 @@ Projets · À propos · Contact
 
 ## Arrivée (avec le nom et les fleurs)
 
-**Sous le nom :** J'automatise les tâches répétitives, avec n8n et l'IA.
+**Sous le nom :** · création d'automatisations ·
+
+> **Version non retenue**, gardée comme réserve : J'automatise les tâches répétitives, avec n8n et l'IA.
 
 ## Compétences (les 5 pages de neige)
 

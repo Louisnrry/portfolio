@@ -57,7 +57,8 @@ function splitOnDot(line: string) {
 
 /**
  * Accueil : deux fleurs collées (l'originale et son miroir) se dessinent,
- * puis s'écartent et laissent apparaître « Louis Nourry » écrit à l'encre.
+ * puis s'écartent et laissent apparaître « Louis Nourry » écrit à l'encre,
+ * avec ce qu'il fait en petit dessous (site.title).
  * Le nom est un vrai <h1> ; en Complet / Allégé il est redessiné en WebGL (NameView).
  * Au scroll (Complet / Allégé), on plonge dans le point du « i » jusqu'au noir complet.
  */
@@ -69,6 +70,7 @@ export function Hero() {
   const blackRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLHeadingElement>(null);
+  const titleRef = useRef<HTMLParagraphElement>(null);
 
   // Largeur réelle du nom → écartement exact des fleurs (tous niveaux)
   useEffect(() => {
@@ -86,22 +88,40 @@ export function Hero() {
   // Le scroll reste bloqué jusqu'à ce que le nom soit entièrement écrit.
   useGSAP(
     () => {
-      if (!animated || !stageRef.current) return;
+      const title = titleRef.current;
+      if (!animated || !stageRef.current || !title) return;
       // Retour sur une étape du parcours : pas d'arrivée à jouer ni de scroll à bloquer
       if (landingHash()) {
         nameReveal.value = 1;
         gsap.set(stageRef.current, { "--parted": 1 });
+        gsap.set(title, { opacity: 1 });
         return;
       }
       nameReveal.value = 0;
+      // Mention masquée par le front d'encre (.ink-writing) jusqu'à son écriture
+      title.classList.add("ink-writing");
+      gsap.set(title, { opacity: 1 });
       setScrollLocked(true);
       const timeline = gsap
-        .timeline({ paused: true, onComplete: () => setScrollLocked(false) })
+        .timeline({
+          paused: true,
+          onComplete: () => {
+            title.classList.remove("ink-writing");
+            setScrollLocked(false);
+          },
+        })
         .to(stageRef.current, { "--parted": 1, duration: durations.part, ease: "power3.inOut" })
         .to(
           nameReveal,
           { value: 1, duration: durations.nameWrite, ease: "power1.inOut" },
           durations.part * 0.45,
+        )
+        // La mention s'écrit en même temps que le nom
+        .fromTo(
+          title,
+          { maskPosition: "500% 0" },
+          { maskPosition: "0% 0", duration: durations.nameWrite, ease: "power1.inOut" },
+          "<",
         );
 
       let drawn = 0;
@@ -115,6 +135,7 @@ export function Hero() {
       const onReset = () => {
         drawn = 0;
         timeline.pause(0);
+        title.classList.add("ink-writing");
         setScrollLocked(true);
       };
       const safety = gsap.delayedCall(SAFETY_DELAY, open);
@@ -124,6 +145,7 @@ export function Hero() {
       return () => {
         safety.kill();
         setScrollLocked(false);
+        title.classList.remove("ink-writing");
         introEvents.removeEventListener(FLOWER_DRAWN, onDrawn);
         introEvents.removeEventListener(INTRO_RESET, onReset);
       };
@@ -175,6 +197,8 @@ export function Hero() {
         heroZoom.dotY = dotSpot.y + shift.y * centered;
         heroZoom.dotRadius = dotSpot.radius * scale;
         name.style.color = swapped ? colors.ink : "";
+        // L'encre dans l'eau redessine les textes sans zoom : la mention n'y réagit qu'à l'arrêt
+        titleRef.current?.parentElement?.toggleAttribute("data-ink-water", !swapped);
         // Fin : le point couvre déjà l'écran, on verrouille un noir parfait (bords anticrénelés)
         black.style.opacity = String(
           gsap.utils.clamp(0, 1, (p - ZOOM_COVER) / (ZOOM_BLACK - ZOOM_COVER)),
@@ -278,6 +302,20 @@ export function Hero() {
                   className="absolute -inset-x-[0.6em] -inset-y-[0.45em]"
                 />
               )}
+              {/* Hors du flux : le nom reste centré entre les fleurs. Le décalage passe sous le « y » */}
+              <div
+                data-ink-water
+                className="absolute top-full left-1/2 -translate-x-1/2 pt-[0.34em] whitespace-nowrap"
+              >
+                <p
+                  ref={titleRef}
+                  className="hero-title text-[clamp(0.875rem,1.5vw,1.375rem)] leading-normal"
+                >
+                  <span aria-hidden="true">· </span>
+                  {site.title}
+                  <span aria-hidden="true"> ·</span>
+                </p>
+              </div>
             </div>
           </div>
         </div>
