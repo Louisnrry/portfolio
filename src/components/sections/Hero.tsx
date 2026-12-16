@@ -43,7 +43,7 @@ const ZOOM_OVERSHOOT = 1.25;
 /** Zoom à partir duquel le texte HTML prend le relais du nom WebGL. */
 const NAME_SWAP_SCALE = 1.03;
 
-/** Avancement de la plongée où le menu a fini de s'effacer. */
+/** Avancement de la plongée où le menu et l'invitation à scroller ont fini de s'effacer. */
 const NAV_GONE = 0.06;
 
 /** Découpe une ligne du nom pour isoler la première lettre à point (repère de la plongée). */
@@ -62,7 +62,7 @@ function splitOnDot(line: string) {
 /**
  * Accueil : deux fleurs collées (l'originale et son miroir) se dessinent,
  * puis s'écartent et laissent apparaître « Louis Nourry » écrit à l'encre,
- * avec ce qu'il fait en petit dessous (site.title).
+ * avec ce qu'il fait en petit dessous (site.title) et une invitation à scroller en bas.
  * Le nom est un vrai <h1> ; en Complet / Allégé il est redessiné en WebGL (NameView).
  * Au scroll (Complet / Allégé), on plonge dans le point du « i » jusqu'au noir complet.
  */
@@ -76,6 +76,8 @@ export function Hero() {
   const nameRef = useRef<HTMLHeadingElement>(null);
   const titleRef = useRef<HTMLParagraphElement>(null);
   const navRef = useRef<HTMLElement>(null);
+  const hintRef = useRef<HTMLDivElement>(null);
+  const hintTextRef = useRef<HTMLParagraphElement>(null);
 
   // Largeur réelle du nom → écartement exact des fleurs (tous niveaux)
   useEffect(() => {
@@ -94,24 +96,28 @@ export function Hero() {
   useGSAP(
     () => {
       const title = titleRef.current;
-      if (!animated || !stageRef.current || !title) return;
+      const hintText = hintTextRef.current;
+      if (!animated || !stageRef.current || !title || !hintText) return;
+      const texts = [title, hintText];
       // Retour sur une étape du parcours : pas d'arrivée à jouer ni de scroll à bloquer
       if (landingHash()) {
         nameReveal.value = 1;
         gsap.set(stageRef.current, { "--parted": 1 });
-        gsap.set(title, { opacity: 1 });
+        gsap.set(texts, { opacity: 1 });
         return;
       }
       nameReveal.value = 0;
-      // Mention masquée par le front d'encre (.ink-writing) jusqu'à son écriture
-      title.classList.add("ink-writing");
-      gsap.set(title, { opacity: 1 });
+      // Textes masqués par le front d'encre (.ink-writing) jusqu'à leur écriture
+      const setMasked = (masked: boolean) =>
+        texts.forEach((text) => text.classList.toggle("ink-writing", masked));
+      setMasked(true);
+      gsap.set(texts, { opacity: 1 });
       setScrollLocked(true);
       const timeline = gsap
         .timeline({
           paused: true,
           onComplete: () => {
-            title.classList.remove("ink-writing");
+            setMasked(false);
             setScrollLocked(false);
           },
         })
@@ -121,9 +127,10 @@ export function Hero() {
           { value: 1, duration: durations.nameWrite, ease: "power1.inOut" },
           durations.part * 0.45,
         )
-        // La mention s'écrit en même temps que le nom
+        // La mention et l'invitation s'écrivent en même temps que le nom : l'invitation est
+        // lisible pile quand le scroll se débloque
         .fromTo(
-          title,
+          texts,
           { maskPosition: "500% 0" },
           { maskPosition: "0% 0", duration: durations.nameWrite, ease: "power1.inOut" },
           "<",
@@ -140,7 +147,7 @@ export function Hero() {
       const onReset = () => {
         drawn = 0;
         timeline.pause(0);
-        title.classList.add("ink-writing");
+        setMasked(true);
         setScrollLocked(true);
       };
       const safety = gsap.delayedCall(SAFETY_DELAY, open);
@@ -157,7 +164,7 @@ export function Hero() {
         offStep();
         safety.kill();
         setScrollLocked(false);
-        title.classList.remove("ink-writing");
+        setMasked(false);
         introEvents.removeEventListener(FLOWER_DRAWN, onDrawn);
         introEvents.removeEventListener(INTRO_RESET, onReset);
       };
@@ -174,8 +181,9 @@ export function Hero() {
       const black = blackRef.current;
       const name = nameRef.current;
       const nav = navRef.current;
+      const hint = hintRef.current;
       const dot = name?.querySelector<HTMLElement>("[data-dot]");
-      if (!animated || !section || !zoom || !black || !name || !nav || !dot) return;
+      if (!animated || !section || !zoom || !black || !name || !nav || !hint || !dot) return;
 
       const centerEase = gsap.parseEase("power2.inOut");
       const zoomEase = gsap.parseEase("power1.in");
@@ -210,9 +218,9 @@ export function Hero() {
         heroZoom.dotY = dotSpot.y + shift.y * centered;
         heroZoom.dotRadius = dotSpot.radius * scale;
         name.style.color = swapped ? colors.ink : "";
-        // Le menu n'appartient qu'à l'arrivée : effacé, il n'est plus cliquable ni au clavier
+        // Menu et invitation n'appartiennent qu'à l'arrivée : effacé, le menu n'est plus cliquable ni au clavier
         const navOpacity = Math.max(0, 1 - p / NAV_GONE);
-        gsap.set(nav, {
+        gsap.set([nav, hint], {
           opacity: navOpacity,
           visibility: navOpacity > 0 ? "visible" : "hidden",
         });
@@ -273,7 +281,7 @@ export function Hero() {
         heroZoom.progress = 0;
         heroZoom.swapped = false;
         name.style.color = "";
-        gsap.set(nav, { clearProps: "opacity,visibility" });
+        gsap.set([nav, hint], { clearProps: "opacity,visibility" });
       };
     },
     { dependencies: [animated] },
@@ -340,6 +348,19 @@ export function Hero() {
             </div>
           </div>
         </div>
+      </div>
+      <div
+        ref={hintRef}
+        data-ink-water
+        className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap sm:bottom-7"
+      >
+        <p
+          ref={hintTextRef}
+          lang="en"
+          className="hero-scroll-hint font-sf text-xs leading-normal sm:text-sm"
+        >
+          {site.scrollHint}
+        </p>
       </div>
       {/* Fin de la plongée : noir plein, raccord avec la section suivante */}
       <div

@@ -56,6 +56,7 @@
 - [x] Chargement des projets MDX (`src/lib/projects.ts`) + page de chaque projet
 - [x] Menu de l'arrivée : Mes compétences, Mes projets, Me contacter (visible seulement sur le premier écran, choix de Louis)
 - [x] Mention de l'activité sous le nom
+- [x] Invitation à scroller en bas de l'arrivée
 - [x] À propos (étape de l'accueil) ; formation à fournir
 - [x] Contact : page et formulaire
 - [x] Contact : limite d'envois du formulaire

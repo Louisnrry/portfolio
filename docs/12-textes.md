@@ -20,6 +20,8 @@ Mes compétences · Mes projets · **Me contacter** (bouton)
 
 **Sous le nom :** · création d'automatisations ·
 
+**En bas de l'écran :** Scroll to explore
+
 > **Version non retenue**, gardée comme réserve : J'automatise les tâches répétitives, avec n8n et l'IA.
 
 ## Compétences (les 5 pages de neige)

@@ -95,9 +95,9 @@ html[data-effects="lite"] .hero-name {
   color: transparent;
 }
 
-/* Animé : la mention sous le nom reste cachée jusqu'à ce que Hero l'écrive avec le nom */
-html[data-effects="full"] .hero-title,
-html[data-effects="lite"] .hero-title {
+/* Animé : la mention et l'invitation à scroller restent cachées jusqu'à ce que Hero les écrive avec le nom */
+html[data-effects="full"] :is(.hero-title, .hero-scroll-hint),
+html[data-effects="lite"] :is(.hero-title, .hero-scroll-hint) {
   opacity: 0;
 }
 

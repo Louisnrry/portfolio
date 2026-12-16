@@ -75,6 +75,8 @@ Technique :
 - **Saut immédiat** vers la première compétence ou la page « Projets » (`requestStep`, `src/lib/landing.ts`) : l'arrivée en cours se termine d'un coup, le scroll se débloque, et le focus passe sur le titre de l'étape. « Me contacter » ouvre `/contact`.
 - **Statique et sans JS** : simples ancres `#competences` et `#projets`.
 
+**L'invitation à scroller** « Scroll to explore » (en anglais, choix de Louis), petite et centrée en bas de l'écran : elle s'écrit à l'encre avec le nom, donc lisible quand le scroll se débloque, puis s'efface avec le menu. En Statique et sans JS, elle est simplement affichée.
+
 ### La plongée dans le « i »
 
 Au scroll, on **entre dans le point du « i » de « Louis »** jusqu'à un écran noir (`Hero.tsx`, puis la section noire `Depths.tsx`) :
