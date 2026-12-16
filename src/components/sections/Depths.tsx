@@ -8,6 +8,7 @@ import { useRef } from "react";
 import { About } from "@/components/sections/About";
 import { Projects } from "@/components/sections/Projects";
 import { SkillText } from "@/components/sections/SkillText";
+import { SiteNav } from "@/components/ui/SiteNav";
 import { skills } from "@/data/skills";
 import { useEffectsLevel } from "@/hooks/useEffectsLevel";
 import {
@@ -142,10 +143,12 @@ export function Depths({ projects }: Props) {
       const aboutPage = aboutRef.current;
       const within = (page: HTMLElement | null, selector: string) =>
         Array.from(page?.querySelectorAll<HTMLElement>(selector) ?? []);
-      const writing = inkWriting(
+      // « Projets » : la liste et le menu s'écrivent ensemble
+      const projectsNav = within(projectsPage, "nav");
+      const projectsWritings = [
         within(projectsPage, "[data-ink-write], [data-ink-line]"),
-        durations.projectsWrite,
-      );
+        projectsNav,
+      ].map((elements) => inkWriting(elements, durations.projectsWrite));
       // « À propos » : une écriture par phrase ; le titre s'écrit avec la première
       const aboutTrack = within(aboutPage, "[data-about-track]");
       const aboutStroke = within(aboutPage, "[data-about-stroke]");
@@ -195,6 +198,7 @@ export function Depths({ projects }: Props) {
             yPercent: -18 * leaving * leaving,
             opacity: 1 - leaving,
           });
+          gsap.set(projectsNav, { opacity: 1 - leaving });
         }
         // Arrivé sur la page blanche : le texte s'écrit (une fois pour toutes)
         const page = tour.reveal[tour.active];
@@ -202,7 +206,7 @@ export function Depths({ projects }: Props) {
           page.started = true;
           gsap.to(page, { value: 1, duration: durations.pageWrite, ease: "power1.inOut" });
         }
-        if (scrolled >= PROJECTS_SCROLL) writing.play();
+        if (scrolled >= PROJECTS_SCROLL) projectsWritings.forEach((item) => item.play());
         // « À propos » : le scroll fait glisser les phrases de droite à gauche, une par écran
         phrase = phrasePosition((scrolled - SUMMIT_SCROLL) / (PIN_SCROLL - SUMMIT_SCROLL));
         gsap.set(aboutTrack, { xPercent: (-100 * phrase) / ABOUT_PHRASES.length });
@@ -277,7 +281,7 @@ export function Depths({ projects }: Props) {
       };
       if (landing) showPage(landing);
       // Au retour d'une autre page, les textes sont déjà écrits
-      if (landing && landing !== SKILLS_HASH) writing.progress(1);
+      if (landing && landing !== SKILLS_HASH) projectsWritings.forEach((item) => item.progress(1));
       if (landing === CONTACT_HASH) aboutWritings.forEach((item) => item.progress(1));
       // Menu de l'arrivée : saut immédiat, et le focus suit (le menu disparaît)
       const offStep = onStepRequest((step) => {
@@ -303,6 +307,7 @@ export function Depths({ projects }: Props) {
         ascent.a = 0;
         if (projectsPage?.firstElementChild)
           gsap.set(projectsPage.firstElementChild, { clearProps: "transform,opacity" });
+        gsap.set(projectsNav, { clearProps: "opacity" });
       };
     },
     { dependencies: [animated] },
@@ -363,6 +368,7 @@ export function Depths({ projects }: Props) {
             className="@container pointer-events-none absolute inset-0 flex flex-col justify-center bg-paper text-ink opacity-0"
           >
             <Projects projects={projects} />
+            <SiteNav step={PROJECTS_HASH} />
           </section>
         )}
         {animated && (
@@ -408,9 +414,10 @@ export function Depths({ projects }: Props) {
         <section
           id="projets"
           aria-labelledby="projects-title"
-          className="@container flex min-h-svh flex-col justify-center bg-paper py-24 text-ink"
+          className="@container relative flex min-h-svh flex-col justify-center bg-paper py-24 text-ink"
         >
           <Projects projects={projects} />
+          <SiteNav step={PROJECTS_HASH} />
         </section>
       )}
       {!animated && (

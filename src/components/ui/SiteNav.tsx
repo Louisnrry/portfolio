@@ -9,13 +9,20 @@ import { contact } from "@/data/contact";
 import { site } from "@/data/site";
 import { requestStep, type LandingHash } from "@/lib/landing";
 
+type Props = {
+  ref?: Ref<HTMLElement>;
+  className?: string;
+  /** Étape du parcours où se trouve le menu : le retour du navigateur y ramène. */
+  step?: LandingHash;
+};
+
 /**
- * Menu, en haut à droite de l'écran d'arrivée, des pages de projet et de la page de contact :
+ * Menu, en haut à droite de l'écran d'arrivée, de la page « Projets » du parcours, des pages de projet et de la page de contact :
  * deux liens en texte vers les étapes du parcours (saut immédiat) et le bouton de contact,
  * plein, mis en avant. Sur l'arrivée, Hero l'écrit à l'encre avec le nom, puis l'efface dès
  * le début de la plongée. Placé par rapport au premier parent positionné.
  */
-export function SiteNav({ ref, className }: { ref?: Ref<HTMLElement>; className?: string }) {
+export function SiteNav({ ref, className, step }: Props) {
   const pathname = usePathname();
   const jump = (event: MouseEvent, step: LandingHash) => {
     // Nouvel onglet, nouvelle fenêtre… : on laisse faire le navigateur
@@ -53,6 +60,7 @@ export function SiteNav({ ref, className }: { ref?: Ref<HTMLElement>; className?
       ))}
       <Link
         href="/contact"
+        onNavigate={() => step && window.history.replaceState(null, "", step)}
         aria-current={pathname === "/contact" ? "page" : undefined}
         className="inline-flex min-h-11 items-center rounded-full bg-ink px-4 font-bold text-paper transition-colors duration-(--duration-fast) ease-ink hover:bg-ink-90 focus-visible:outline-ink sm:px-6"
       >

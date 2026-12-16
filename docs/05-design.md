@@ -71,8 +71,9 @@ Technique :
 **Le menu** (`SiteNav.tsx`), en haut à droite, s'écrit à l'encre **en même temps que le nom**, après les fleurs (choix de Louis). Avant, il n'est ni cliquable ni atteignable au clavier :
 
 - De gauche à droite : « Mes compétences », « Mes projets » (texte noir sur papier, trait de pinceau au survol), puis « Me contacter » en **pilule noire**, l'élément mis en avant (choix de Louis). Sur petit écran, « Mes » est masqué à l'œil pour que tout tienne.
-- **Sur l'accueil, seulement à l'arrivée** (choix de Louis) : il s'efface au tout début de la plongée (`NAV_GONE`), puis n'est plus cliquable ni atteignable au clavier.
+- **Sur l'accueil, à l'arrivée et sur la page « Projets »** (choix de Louis) : à l'arrivée, il s'efface au tout début de la plongée (`NAV_GONE`), puis n'est plus cliquable ni atteignable au clavier.
 - **Saut immédiat** vers la première compétence ou la page « Projets » (`requestStep`, `src/lib/landing.ts`) : l'arrivée en cours se termine d'un coup, le scroll se débloque, et le focus passe sur le titre de l'étape. « Me contacter » ouvre `/contact`.
+- **Page « Projets » du parcours** : même menu, qui s'écrit avec la liste et s'efface avec elle.
 - **Pages de projet et `/contact`** : même menu, au même endroit, visible tout de suite. Les liens rouvrent l'accueil directement à l'étape (`/#competences`, `/#projets`). Sur petit écran, le lien de retour passe sous le menu.
 - **Statique et sans JS** : simples ancres `#competences` et `#projets`.
 
