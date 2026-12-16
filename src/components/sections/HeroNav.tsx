@@ -8,7 +8,7 @@ import { requestStep, type LandingHash } from "@/lib/landing";
 /**
  * Menu de l'écran d'arrivée, en haut à droite : deux liens en texte vers les étapes du
  * parcours (saut immédiat) et le bouton de contact, plein, mis en avant.
- * Hero l'efface dès le début de la plongée.
+ * Hero l'écrit à l'encre avec le nom, puis l'efface dès le début de la plongée.
  */
 export function HeroNav({ ref }: { ref: Ref<HTMLElement> }) {
   const jump = (event: MouseEvent, step: LandingHash) => {
@@ -24,7 +24,7 @@ export function HeroNav({ ref }: { ref: Ref<HTMLElement> }) {
     <nav
       ref={ref}
       aria-label="Menu principal"
-      className="absolute top-3 right-4 z-10 flex items-center gap-4 font-sf text-sm font-medium tracking-[-0.01em] whitespace-nowrap sm:top-6 sm:right-8 sm:gap-8 sm:text-base"
+      className="hero-nav absolute top-3 right-4 z-10 flex items-center gap-4 font-sf text-sm font-medium tracking-[-0.01em] whitespace-nowrap sm:top-6 sm:right-8 sm:gap-8 sm:text-base"
     >
       {site.nav.map(({ prefix, label, href }) => (
         <a

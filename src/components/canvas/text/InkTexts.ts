@@ -99,8 +99,8 @@ export class InkTexts {
         box.top - PAD > zone.bottom
       )
         continue;
-      // Pas encore écrit (masque de Depths), ou page cachée
-      if (element.classList.contains("ink-writing")) continue;
+      // Pas encore écrit (masque de Hero ou de Depths), ou page cachée
+      if (element.closest(".ink-writing")) continue;
       const opacity = opacityOf(element);
       if (opacity < 0.01) continue;
 

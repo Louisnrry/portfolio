@@ -68,7 +68,7 @@ Technique :
 - **Scroll bloqué pendant l'arrivée** (Complet / Allégé) : on ne peut pas scroller tant que le nom n'est pas entièrement écrit, pour ne pas déclencher la plongée dans le « i » avant la fin de l'intro (voir `docs/10-scroll.md`).
 - En développement, **R** rejoue toute l'arrivée.
 
-**Le menu** (`HeroNav.tsx`), en haut à droite, dès le premier instant :
+**Le menu** (`HeroNav.tsx`), en haut à droite, s'écrit à l'encre **en même temps que le nom**, après les fleurs (choix de Louis). Avant, il n'est ni cliquable ni atteignable au clavier :
 
 - De gauche à droite : « Mes compétences », « Mes projets » (texte noir sur papier, trait de pinceau au survol), puis « Me contacter » en **pilule noire**, l'élément mis en avant (choix de Louis). Sur petit écran, « Mes » est masqué à l'œil pour que tout tienne.
 - **Seulement à l'arrivée** (choix de Louis) : il s'efface au tout début de la plongée (`NAV_GONE`), puis n'est plus cliquable ni atteignable au clavier.

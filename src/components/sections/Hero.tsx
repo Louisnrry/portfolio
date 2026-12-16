@@ -97,8 +97,9 @@ export function Hero() {
     () => {
       const title = titleRef.current;
       const hintText = hintTextRef.current;
-      if (!animated || !stageRef.current || !title || !hintText) return;
-      const texts = [title, hintText];
+      const nav = navRef.current;
+      if (!animated || !stageRef.current || !title || !hintText || !nav) return;
+      const texts = [title, hintText, nav];
       // Retour sur une étape du parcours : pas d'arrivée à jouer ni de scroll à bloquer
       if (landingHash()) {
         nameReveal.value = 1;
@@ -107,9 +108,12 @@ export function Hero() {
         return;
       }
       nameReveal.value = 0;
-      // Textes masqués par le front d'encre (.ink-writing) jusqu'à leur écriture
-      const setMasked = (masked: boolean) =>
+      // Textes masqués par le front d'encre (.ink-writing) jusqu'à leur écriture ; d'ici là,
+      // le menu n'est ni cliquable ni atteignable au clavier
+      const setMasked = (masked: boolean) => {
         texts.forEach((text) => text.classList.toggle("ink-writing", masked));
+        nav.inert = masked;
+      };
       setMasked(true);
       gsap.set(texts, { opacity: 1 });
       setScrollLocked(true);
@@ -127,12 +131,19 @@ export function Hero() {
           { value: 1, duration: durations.nameWrite, ease: "power1.inOut" },
           durations.part * 0.45,
         )
-        // La mention et l'invitation s'écrivent en même temps que le nom : l'invitation est
-        // lisible pile quand le scroll se débloque
+        // La mention, l'invitation et le menu s'écrivent en même temps que le nom : l'invitation
+        // est lisible pile quand le scroll se débloque
         .fromTo(
           texts,
           { maskPosition: "500% 0" },
-          { maskPosition: "0% 0", duration: durations.nameWrite, ease: "power1.inOut" },
+          {
+            maskPosition: "0% 0",
+            duration: durations.nameWrite,
+            ease: "power1.inOut",
+            onStart: () => {
+              nav.inert = false;
+            },
+          },
           "<",
         );
 
