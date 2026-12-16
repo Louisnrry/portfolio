@@ -17,11 +17,12 @@ import {
   ZOOM_COVER,
 } from "@/lib/intro";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { landingHash } from "@/lib/landing";
+import { landingHash, onStepRequest } from "@/lib/landing";
 import { setScrollLocked } from "@/lib/scrollLock";
 import { colors, durations } from "@/lib/tokens";
 
 import { HeroFlower } from "./HeroFlower";
+import { HeroNav } from "./HeroNav";
 
 const NameView = dynamic(() => import("@/components/canvas/name/NameView"), { ssr: false });
 
@@ -41,6 +42,9 @@ const ZOOM_SCROLL = "+=206%";
 const ZOOM_OVERSHOOT = 1.25;
 /** Zoom à partir duquel le texte HTML prend le relais du nom WebGL. */
 const NAME_SWAP_SCALE = 1.03;
+
+/** Avancement de la plongée où le menu a fini de s'effacer. */
+const NAV_GONE = 0.06;
 
 /** Découpe une ligne du nom pour isoler la première lettre à point (repère de la plongée). */
 function splitOnDot(line: string) {
@@ -71,6 +75,7 @@ export function Hero() {
   const stageRef = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLHeadingElement>(null);
   const titleRef = useRef<HTMLParagraphElement>(null);
+  const navRef = useRef<HTMLElement>(null);
 
   // Largeur réelle du nom → écartement exact des fleurs (tous niveaux)
   useEffect(() => {
@@ -142,7 +147,14 @@ export function Hero() {
 
       introEvents.addEventListener(FLOWER_DRAWN, onDrawn);
       introEvents.addEventListener(INTRO_RESET, onReset);
+      // Le menu mène ailleurs sans attendre la fin de l'arrivée : elle se termine d'un coup,
+      // ce qui débloque le scroll
+      const offStep = onStepRequest(() => {
+        safety.kill();
+        timeline.progress(1);
+      });
       return () => {
+        offStep();
         safety.kill();
         setScrollLocked(false);
         title.classList.remove("ink-writing");
@@ -161,8 +173,9 @@ export function Hero() {
       const zoom = zoomRef.current;
       const black = blackRef.current;
       const name = nameRef.current;
+      const nav = navRef.current;
       const dot = name?.querySelector<HTMLElement>("[data-dot]");
-      if (!animated || !section || !zoom || !black || !name || !dot) return;
+      if (!animated || !section || !zoom || !black || !name || !nav || !dot) return;
 
       const centerEase = gsap.parseEase("power2.inOut");
       const zoomEase = gsap.parseEase("power1.in");
@@ -197,6 +210,12 @@ export function Hero() {
         heroZoom.dotY = dotSpot.y + shift.y * centered;
         heroZoom.dotRadius = dotSpot.radius * scale;
         name.style.color = swapped ? colors.ink : "";
+        // Le menu n'appartient qu'à l'arrivée : effacé, il n'est plus cliquable ni au clavier
+        const navOpacity = Math.max(0, 1 - p / NAV_GONE);
+        gsap.set(nav, {
+          opacity: navOpacity,
+          visibility: navOpacity > 0 ? "visible" : "hidden",
+        });
         // L'encre dans l'eau redessine les textes sans zoom : la mention n'y réagit qu'à l'arrêt
         titleRef.current?.parentElement?.toggleAttribute("data-ink-water", !swapped);
         // Fin : le point couvre déjà l'écran, on verrouille un noir parfait (bords anticrénelés)
@@ -254,6 +273,7 @@ export function Hero() {
         heroZoom.progress = 0;
         heroZoom.swapped = false;
         name.style.color = "";
+        gsap.set(nav, { clearProps: "opacity,visibility" });
       };
     },
     { dependencies: [animated] },
@@ -267,6 +287,7 @@ export function Hero() {
       aria-labelledby="hero-title"
       className="hero-section relative z-[1] grid min-h-svh place-items-center overflow-hidden bg-paper"
     >
+      <HeroNav ref={navRef} />
       <div ref={zoomRef} className="relative">
         <div
           ref={stageRef}

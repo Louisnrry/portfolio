@@ -71,7 +71,7 @@ portfolio/
 │       ├── flight.ts           # Descente en parapente : trajet, mer de nuages, vitesse le long du trajet
 │       ├── utils.ts            # cn() : fusion des classes Tailwind
 │       ├── projectSchema.ts    # Schéma Zod et types d'un projet
-│       ├── landing.ts          # Adresses qui ouvrent l'accueil à une étape (/#projets, /#contact)
+│       ├── landing.ts          # Adresses qui ouvrent l'accueil à une étape (/#competences, /#projets, /#contact)
 │       ├── contactEmail.ts     # Envoi d'un message de contact (Resend), serveur uniquement
 │       ├── sendLimit.ts        # Limite d'envois du formulaire de contact, par visiteur et par jour
 │       └── projects.ts         # Lecture des fichiers MDX (serveur)

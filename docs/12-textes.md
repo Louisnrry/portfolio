@@ -4,7 +4,7 @@
 
 | Texte | Où sur le site | Intégré |
 |-------|----------------|---------|
-| Menu | Toujours visible | Non |
+| Menu | Écran d'arrivée, en haut à droite | Oui (`src/data/site.ts`, `src/data/contact.ts`) |
 | Arrivée | Sous le nom | Oui, dans une version plus récente (`src/data/site.ts`) |
 | Compétences | 5 pages de neige | Oui, dans une version plus récente (`src/data/skills.json`) |
 | Projets | Page blanche dans le nuage, en descendant | Oui (`content/projects/`) |
@@ -12,9 +12,9 @@
 | Contact | Dernière phrase d'« À propos » et page `/contact` | Oui (`src/data/contact.ts`) |
 | Veille IA automatisée | Page du projet | Oui, sauf visuels et fin de page (`content/projects/veille-ia.mdx`) |
 
-## Menu (toujours visible)
+## Menu (écran d'arrivée)
 
-Projets · À propos · Contact
+Mes compétences · Mes projets · **Me contacter** (bouton)
 
 ## Arrivée (avec le nom et les fleurs)
 

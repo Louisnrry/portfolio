@@ -21,7 +21,14 @@ import { depthsScene } from "@/lib/depths";
 import { ASCENT_LEAVE, ASCENT_PAGE_AT, ASCENT_SCROLL, FLIGHT_SCROLL, PAGE_AT } from "@/lib/flight";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import type { ProjectSummary } from "@/lib/projectSchema";
-import { CONTACT_HASH, landingHash } from "@/lib/landing";
+import {
+  CONTACT_HASH,
+  landingHash,
+  onStepRequest,
+  PROJECTS_HASH,
+  SKILLS_HASH,
+  type LandingHash,
+} from "@/lib/landing";
 import { brakeScroll } from "@/lib/scrollLock";
 import { arrivalOf, PATCHES, TOUR_LENGTH, TOUR_START, tourState } from "@/lib/skillsTour";
 import { durations } from "@/lib/tokens";
@@ -50,6 +57,12 @@ const STOPS = [
   PROJECTS_SCROLL,
   SUMMIT_SCROLL,
 ];
+/** Où mène chaque adresse d'étape (src/lib/landing.ts), même unité, et le titre qui s'y trouve. */
+const STEPS: Record<LandingHash, { scroll: number; titleId: string }> = {
+  [SKILLS_HASH]: { scroll: STOPS[0], titleId: "skill-0" },
+  [PROJECTS_HASH]: { scroll: PROJECTS_SCROLL, titleId: "projects-title" },
+  [CONTACT_HASH]: { scroll: PIN_SCROLL, titleId: "about-title" },
+};
 /** La page n'est écrite qu'une fois la caméra posée sur le patch (écran entièrement blanc). */
 const WRITE_AT = 0.999;
 
@@ -252,18 +265,30 @@ export function Depths({ projects }: Props) {
       };
       // Lenis est créé après cet effet : on attend l'image suivante
       const landing = landingHash();
-      const onContact = landing === CONTACT_HASH;
-      const opening = landing
-        ? requestAnimationFrame(() => goTo(onContact ? PIN_SCROLL : PROJECTS_SCROLL))
-        : 0;
-      if (landing) {
-        // Page affichée sans attendre le canvas, déjà écrite
-        const page = onContact ? aboutPage : projectsPage;
-        if (page) page.style.opacity = "1";
-        writing.progress(1);
-        if (onContact) aboutWritings.forEach((item) => item.progress(1));
-      }
+      const opening = landing ? requestAnimationFrame(() => goTo(STEPS[landing].scroll)) : 0;
+      // Page en HTML affichée sans attendre le canvas (les compétences, elles, y sont dessinées)
+      const showPage = (step: LandingHash) => {
+        const page = {
+          [SKILLS_HASH]: null,
+          [PROJECTS_HASH]: projectsPage,
+          [CONTACT_HASH]: aboutPage,
+        };
+        page[step]?.style.setProperty("opacity", "1");
+      };
+      if (landing) showPage(landing);
+      // Au retour d'une autre page, les textes sont déjà écrits
+      if (landing && landing !== SKILLS_HASH) writing.progress(1);
+      if (landing === CONTACT_HASH) aboutWritings.forEach((item) => item.progress(1));
+      // Menu de l'arrivée : saut immédiat, et le focus suit (le menu disparaît)
+      const offStep = onStepRequest((step) => {
+        goTo(STEPS[step].scroll);
+        showPage(step);
+        const title = document.getElementById(STEPS[step].titleId);
+        title?.setAttribute("tabindex", "-1");
+        title?.focus({ preventScroll: true });
+      });
       return () => {
+        offStep();
         cancelAnimationFrame(opening);
         goToProjectsRef.current = () => {};
         goToContactRef.current = () => {};
@@ -286,6 +311,8 @@ export function Depths({ projects }: Props) {
   const pages = skills.map((skill, i) => (
     <article
       key={i}
+      // Sans épinglage, l'ancre du navigateur suffit
+      id={!animated && i === 0 ? SKILLS_HASH.slice(1) : undefined}
       data-skill-page
       aria-labelledby={`skill-${i}`}
       className={clsx(
