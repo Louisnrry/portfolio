@@ -9,7 +9,7 @@
 | Compétences | 5 pages de neige | Oui, dans une version plus récente (`src/data/skills.json`) |
 | Projets | Page blanche dans le nuage, en descendant | Oui (`content/projects/`) |
 | À propos | Dernière page blanche, au sommet | Oui, sauf formation, masquée (`src/data/about.ts`) |
-| Contact | Dernière phrase d'« À propos » et page `/contact` | Oui, sauf e-mail et LinkedIn (`src/data/contact.ts`) |
+| Contact | Dernière phrase d'« À propos » et page `/contact` | Oui (`src/data/contact.ts`) |
 | Veille IA automatisée | Page du projet | Oui, sauf visuels et fin de page (`content/projects/veille-ia.mdx`) |
 
 ## Menu (toujours visible)
@@ -88,8 +88,8 @@ J'ai commencé par mon propre problème : une heure de veille chaque jour. Aujou
 - Trop de messages ont été envoyés. Votre texte est toujours là : réessayez un peu plus tard.
 
 **Autres moyens de me joindre**
-- E-mail : TODO(contenu)
-- LinkedIn : TODO(contenu)
+- E-mail : louisnourry07@gmail.com
+- LinkedIn : https://www.linkedin.com/in/louis-nourry-a87952292/
 - GitHub : https://github.com/Louisnrry
 
 ## Page projet : Veille IA automatisée

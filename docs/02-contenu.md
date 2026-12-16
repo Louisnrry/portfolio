@@ -70,7 +70,7 @@ Résumé, chiffres, rôle, outils et lien viennent du frontmatter, le reste du c
 - [ ] Lien du post LinkedIn du projet 1
 - [ ] Formation
 - [x] GitHub
-- [ ] LinkedIn et adresse e-mail de contact publique
+- [x] LinkedIn et adresse e-mail de contact publique
 - [ ] Photo et CV PDF (absents des textes fournis : à confirmer s'ils sont toujours voulus)
 
 ## Questions ouvertes

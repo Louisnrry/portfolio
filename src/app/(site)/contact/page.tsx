@@ -23,15 +23,28 @@ export default function ContactPage() {
           <p className="mt-8 max-w-[38ch] text-[clamp(1.125rem,1.6vw,1.5rem)] leading-[1.5]">
             {contact.intro}
           </p>
-          <ul className="mt-10 flex gap-6 text-lg">
-            {contact.links.map(({ label, href }) => (
-              <li key={href}>
-                <a href={href} className="font-bold">
-                  <span className="ink-underline">{label}</span>
-                  <span aria-hidden="true"> ↗</span>
-                </a>
-              </li>
-            ))}
+          <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-lg">
+            {contact.links.map(({ label, href }) => {
+              // Nouvel onglet : le message en cours de saisie n'est pas perdu
+              const external = href.startsWith("https:");
+              return (
+                <li key={href}>
+                  <a
+                    href={href}
+                    {...(external && { target: "_blank", rel: "noopener noreferrer" })}
+                    className="font-bold"
+                  >
+                    <span className="ink-underline">{label}</span>
+                    {external && (
+                      <>
+                        <span aria-hidden="true"> ↗</span>
+                        <span className="sr-only"> (nouvel onglet)</span>
+                      </>
+                    )}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </header>
         <ContactForm />

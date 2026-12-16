@@ -21,6 +21,10 @@ export const contact = {
     limited:
       "Trop de messages ont été envoyés. Votre texte est toujours là : réessayez un peu plus tard.",
   },
-  /** TODO(contenu) : e-mail public et LinkedIn. */
-  links: [{ label: "GitHub", href: "https://github.com/Louisnrry" }],
+  /** Autres moyens de joindre Louis, du plus direct au moins direct. */
+  links: [
+    { label: "louisnourry07@gmail.com", href: "mailto:louisnourry07@gmail.com" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/louis-nourry-a87952292/" },
+    { label: "GitHub", href: "https://github.com/Louisnrry" },
+  ],
 } as const;
