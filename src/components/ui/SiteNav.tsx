@@ -17,7 +17,7 @@ type Props = {
 };
 
 /**
- * Menu, en haut à droite de l'écran d'arrivée, de la page « Projets » du parcours, des pages de projet et de la page de contact :
+ * Menu, en haut à droite de l'écran d'arrivée, des pages « Projets » et « À propos » du parcours, des pages de projet et de la page de contact :
  * deux liens en texte vers les étapes du parcours (saut immédiat) et le bouton de contact,
  * plein, mis en avant. Sur l'arrivée, Hero l'écrit à l'encre avec le nom, puis l'efface dès
  * le début de la plongée. Placé par rapport au premier parent positionné.

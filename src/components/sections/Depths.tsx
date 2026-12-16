@@ -131,6 +131,7 @@ export function Depths({ projects }: Props) {
   const lenisRef = useLenis();
   /** Vont directement à une étape (retour depuis une autre page, touche Tab). */
   const goToProjectsRef = useRef(() => {});
+  const goToAboutRef = useRef(() => {});
   const goToContactRef = useRef(() => {});
 
   useGSAP(
@@ -161,6 +162,9 @@ export function Depths({ projects }: Props) {
           durations.aboutWrite,
         );
       });
+
+      // Le menu s'écrit avec la première phrase, puis reste en place
+      const aboutNavWriting = inkWriting(within(aboutPage, "nav"), durations.aboutWrite);
 
       // Phrase d'« À propos » à l'écran
       let phrase = 0;
@@ -212,6 +216,7 @@ export function Depths({ projects }: Props) {
         gsap.set(aboutTrack, { xPercent: (-100 * phrase) / ABOUT_PHRASES.length });
         gsap.set(aboutStroke, { scaleX: (phrase + 1) / ABOUT_PHRASES.length });
         if (scrolled >= SUMMIT_SCROLL) {
+          aboutNavWriting.play();
           aboutWritings.forEach((item, i) => isPhraseReached(i, phrase) && item.play());
         }
       };
@@ -264,6 +269,9 @@ export function Depths({ projects }: Props) {
       goToProjectsRef.current = () => {
         if (flight.f < PAGE_AT || ascent.a > 0) goTo(PROJECTS_SCROLL);
       };
+      goToAboutRef.current = () => {
+        if (ascent.a < ASCENT_PAGE_AT) goTo(SUMMIT_SCROLL);
+      };
       goToContactRef.current = () => {
         if (!isPhraseReached(LAST_PHRASE, phrase)) goTo(PIN_SCROLL);
       };
@@ -282,7 +290,9 @@ export function Depths({ projects }: Props) {
       if (landing) showPage(landing);
       // Au retour d'une autre page, les textes sont déjà écrits
       if (landing && landing !== SKILLS_HASH) projectsWritings.forEach((item) => item.progress(1));
-      if (landing === CONTACT_HASH) aboutWritings.forEach((item) => item.progress(1));
+      if (landing === CONTACT_HASH) {
+        for (const item of [aboutNavWriting, ...aboutWritings]) item.progress(1);
+      }
       // Menu de l'arrivée : saut immédiat, et le focus suit (le menu disparaît)
       const offStep = onStepRequest((step) => {
         goTo(STEPS[step].scroll);
@@ -295,6 +305,7 @@ export function Depths({ projects }: Props) {
         offStep();
         cancelAnimationFrame(opening);
         goToProjectsRef.current = () => {};
+        goToAboutRef.current = () => {};
         goToContactRef.current = () => {};
         for (const page of [projectsPage, aboutPage])
           page
@@ -376,11 +387,14 @@ export function Depths({ projects }: Props) {
           <section
             ref={aboutRef}
             aria-labelledby="about-title"
-            // Au clavier, le bouton de contact est sur la dernière phrase
-            onFocus={() => goToContactRef.current()}
+            // Au clavier, le bouton de contact est sur la dernière phrase ; le menu, sur toutes
+            onFocus={({ target }) =>
+              (target.closest("nav") ? goToAboutRef : goToContactRef).current()
+            }
             className="@container pointer-events-none absolute inset-0 flex flex-col justify-center bg-paper text-ink opacity-0"
           >
             <About lateral />
+            <SiteNav step={CONTACT_HASH} />
           </section>
         )}
       </div>
@@ -424,9 +438,10 @@ export function Depths({ projects }: Props) {
         <section
           id="a-propos"
           aria-labelledby="about-title"
-          className="@container flex min-h-svh flex-col justify-center bg-paper py-24 text-ink"
+          className="@container relative flex min-h-svh flex-col justify-center bg-paper py-24 text-ink"
         >
           <About lateral={false} />
+          <SiteNav step={CONTACT_HASH} />
         </section>
       )}
     </section>

@@ -54,7 +54,7 @@
 
 - [ ] Accueil — arrivée en place (fleurs collées → écartement → nom écrit à l'encre ; nom et fleurs fendus par le curseur comme de l'encre dans l'eau) ; reste du contenu à venir (nom en `<h1>` masqué pour les lecteurs d'écran) ; textes, projets et contact à remettre plus tard
 - [x] Chargement des projets MDX (`src/lib/projects.ts`) + page de chaque projet
-- [x] Menu : Mes compétences, Mes projets, Me contacter (premier écran de l'accueil, étape « Projets », pages de projet et contact, choix de Louis)
+- [x] Menu : Mes compétences, Mes projets, Me contacter (premier écran de l'accueil, étapes « Projets » et « À propos », pages de projet et contact, choix de Louis)
 - [x] Mention de l'activité sous le nom
 - [x] Invitation à scroller en bas de l'arrivée
 - [x] À propos (étape de l'accueil) ; formation à fournir

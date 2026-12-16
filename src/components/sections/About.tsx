@@ -35,7 +35,10 @@ export function About({ lateral }: Props) {
         data-about-title
         className={clsx(
           "w-fit font-sf text-[clamp(1.125rem,1.6cqw,1.5rem)] font-bold tracking-[-0.02em]",
-          lateral ? "absolute top-[9svh] left-[8cqw]" : "mx-[8cqw] mb-[6svh]",
+          // Sur petit écran, sous le menu
+          lateral
+            ? "absolute top-[max(9svh,4.75rem)] left-[8cqw] sm:top-[9svh]"
+            : "mx-[8cqw] mb-[6svh]",
         )}
       >
         {about.title}
