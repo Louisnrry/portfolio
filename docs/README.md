@@ -16,6 +16,7 @@ Point d'entrée de toute la documentation du projet. Avant de contribuer (humain
 | 10 | [10-scroll.md](10-scroll.md) | Expérience de scroll (vertical + horizontal) |
 | 11 | [11-back-office.md](11-back-office.md) | Modifier les contenus depuis `/admin`, en local |
 | 12 | [12-textes.md](12-textes.md) | Textes du site, rédigés par Louis |
+| — | [audits/](audits/) | Audits du site ([UX, 16 décembre 2026](audits/2026-12-16-ux.md)) |
 | — | [decisions/](decisions/) | Journal des décisions techniques (ADR) |
 
 ## Statut
